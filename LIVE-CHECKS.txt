@@ -1,0 +1,19 @@
+OPTIONELE GEMACHTIGDE BESCHIKBAARHEIDSADAPTER (NIET INBEGREPEN)
+De worker accepteert een externe HTTPS-interface die je daadwerkelijk
+gerechtigd bent te gebruiken. Configureer alleen een vertrouwde endpoint.
+POST: Authorization: Bearer <PADEL_AVAILABILITY_TOKEN>
+JSON: {"date":"2027-01-03","duration":90,"courts":1,
+       "windowStart":"18:00","windowEnd":"20:00","preferredStart":null,
+       "region":["Joure","Balk","Sloten","Lemmer"]}
+Voor een tweede baan kan preferredStart gelijk zijn aan de geboekte eerste
+baan. Het tijdsvenster geldt voor de begintijd, niet voor de eindtijd.
+Verwacht antwoord:
+{"date":"2027-01-03","duration":90,
+ "slots":[{"club":"Naam locatie","start":"19:30","courts":1,"price":45,
+           "url":"https://voorbeeld.invalid/boeking"}]}
+Prijs is totaalbedrag in euro voor de vereiste banen en duur, of null.
+Slots moeten voor de volledige duur en het vereiste aantal banen gelijktijdig
+beschikbaar zijn. Lege slots = gecontroleerd, niet beschikbaar in de
+aangesloten bron. Retourneer nooit een lege lijst voor een mislukte check:
+gebruik dan een foutstatus. Bij een netwerkfout of afwijkende datum/duur
+wordt de bron als mislukt gemarkeerd. Laat secrets leeg als je geen adapter hebt.
