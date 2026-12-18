@@ -105,4 +105,9 @@ async function main(){
  console.log("Controle afgerond. Verzonden: "+notifications+"; mislukte pogingen: "+errors+".");
 }
 module.exports={rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts};
-if(require.main===module)main().catch(()=>{console.error("Controle mislukt. Controleer Firebase-rechten, configuratie en Secrets; er worden geen gevoelige gegevens gelogd.");process.exitCode=1});
+if(require.main===module)main().catch(e=>{
+  const known = ["Invalid group", "Wrong Firebase project", "Group not found", "Invalid site"];
+  console.error("Controle mislukt:", known.includes(e.message) ? e.message : e.name);
+  console.error("Foutcode:", e.code || "onbekend");
+  process.exitCode=1;
+});
