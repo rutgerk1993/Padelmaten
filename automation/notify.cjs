@@ -104,32 +104,51 @@ async function main(){
   await ref.set({vacancySince,departed:vacancy?(lost?prev.roster.filter(u=>!rs.includes(u)):prev.departed||[]):[],edition,count:n,allCount:all,roster:rs,allU,extra,booker:m.booker||"",book1,book2,round,bookRound:(prev.bookRound||0)+(book1!==prev.book1||book2!==prev.book2?1:0),liveCount:live?.state==="verified"?live.slots.length:-1,updatedAt:FieldValue.serverTimestamp()});
  }
  const weekRef=root.collection("notificationState").doc("weekly");
- if(!quiet)for(const doc of matchesSnap.docs){
-   const m=doc.data();if(!m.date||m.cancelled||m.date<dateShift(today,-7))continue;
+ const offsets16=new Map((await root.collection("offsets16").get()).docs.map(doc=>[doc.id,doc.data()]));
+ const gates16=new Map((await root.collection("courtAccess16").get()).docs.map(doc=>[doc.id,doc.data()]));
+ function time16(day,time){
+ const base=Date.parse(day+"T"+time+":00Z");if(!Number.isFinite(base))return NaN;
+ const hh=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Amsterdam",hour:"2-digit",hourCycle:"h23"}).format(base));
+ return base-((hh-new Date(base).getUTCHours()+24)%24)*3600000
+ }
+ for(const doc of matchesSnap.docs){
+   const m=doc.data();if(!m.date||m.cancelled||m.date<dateShift(today,-9))continue;
    const ref=root.collection("notificationState").doc(doc.id);
    for(const b of units(m,rosters(m,people,today))){
-    if(!b.booker||!b.price)continue;
-    for(const p of b.players){
-     if(p.old||p.key===b.booker||b.paid?.includes(p.key))continue;
-     if(pending(doc.id,b,p.key,m)){
-      const d=signals.get(doc.id+"_"+b.n+"_"+p.key);
-      await sendEvent(ref,"checkpayment|"+b.n+"|"+p.key+"|"+stamp(d.at),[b.booker],"Betaling controleren",shortDate(m.date)+" · Controleer de ontvangst bij Kosten.","payments");
-     }else if(b.tikkie&&m.date>=dateShift(today,-1))await sendEvent(ref,"tikkie|"+b.n+"|"+hash(b.tikkie)+"|"+p.key,[p.key],"Tikkie beschikbaar",shortDate(m.date)+" · Open Kosten voor je betaalverzoek.","payments");
+    if(!b.booker||b.booker==="removed-booker")continue;
+    const start=time16(m.date,b.time),end=start+m.duration*60000,age=now.getTime()-end,k=doc.id+"_"+b.n;
+    if(age<0&&b.players.length===4&&!b.players.some(p=>p.old)){
+     const gate={start,end,players:b.players.map(p=>p.key),day:m.date,time:b.time,booker:b.booker};
+     if(!eq(gates16.get(k),gate))await root.collection("courtAccess16").doc(k).set(gate);
+     gates16.delete(k)
     }
+    if(!b.price||quiet)continue;
+    let complete=b.players.length===b.seats;
+    for(const p of b.players){
+     if(p.old){if(!b.legacyPaid?.includes(p.name))complete=false;continue}
+     if(p.key===b.booker||b.paid?.includes(p.key))continue;
+     const key=k+"_"+p.key,o=offsets16.get(key),r=offsets16.get(o?.other);
+     const valid=o&&o.price===b.price&&o.booker===b.booker&&r?.other===key&&r.state===o.state;
+     const due=(Math.round(b.price*100/b.seats)-(valid&&o.state==="ok"?o.credit:0))/100;
+     if(due<=0)continue;
+     complete=false;
+     if(valid&&o.state==="ask")continue;
+     if(pending(doc.id,b,p.key,m)){
+      const d=signals.get(key);
+      await sendEvent(ref,"checkpayment|"+b.n+"|"+p.key+"|"+stamp(d.at),[b.booker],"Betaling controleren",shortDate(m.date)+" · Controleer de ontvangst bij Kosten.","payments");
+     }else if(age>=48*3600000){
+      const stage=age>=7*86400000?"due7":"due2";
+      await sendEvent(root.collection("notificationState").doc("payment-reminders"),stage+"|"+doc.id+"|"+b.n+"|"+p.key,[p.key],"Padelbetaling staat nog open",shortDate(m.date)+" · baan "+b.n+" · "+formatMoney(due)+" nog te betalen. Bekijk je kostenoverzicht.","payments")
+     }else if(!valid&&b.tikkie)await sendEvent(ref,"tikkie|"+b.n+"|"+hash(b.tikkie)+"|"+p.key,[p.key],"Tikkie beschikbaar",shortDate(m.date)+" · Open Kosten voor je betaalverzoek.","payments");
+    }
+    if(complete&&age<8*86400000)await sendEvent(ref,"settled16|"+b.n+"|"+b.booker,[b.booker],"Alles is betaald",shortDate(m.date)+" · Baan "+b.n+" is helemaal afgehandeld.","payments")
    }
  }
+ for(const k of gates16.keys())await root.collection("courtAccess16").doc(k).delete();
  if(weekday==="Sun"&&hour>=18){
   await sendEvent(weekRef,"week|"+today,active.filter(u=>!matchesSnap.docs.some(doc=>{const m=doc.data();return !m.cancelled&&m.date>today&&m.date<=dateShift(today,7)&&(m.signups?.[u]||m.maybeSignups?.[u])})),"🎾 Nieuwe padelweek","Vul je dagen voor de komende twee weken in.","reminders");
 
  }
- // One private reminder per unpaid court after two calendar days.
- // Do not retrospectively spam years of historical payments on first deployment:
- // remind between day 2 and day 7; deduplication persists in notificationState.
- if(hour>=9){for(const doc of matchesSnap.docs){
-   const m=doc.data();if(!m.date||m.date>dateShift(today,-2)||m.date<dateShift(today,-7))continue;
-   const ref=root.collection("notificationState").doc("payment-reminders");
-   for(const x of dueAmounts(m,people,today))if(x.amount>0&&!pending(doc.id,{...(x.n===2?m.second:m),n:x.n},x.uid,m))await sendEvent(ref,"due2|"+doc.id+"|"+x.n+"|"+x.uid,[x.uid],"Padelbetaling staat nog open",shortDate(m.date)+" · baan "+x.n+" · "+formatMoney(x.amount)+" nog te betalen. Bekijk je kostenoverzicht.","payments");
- }}
  for(const doc of requests.docs){const u=doc.id,t=stamp(doc.data().requestedAt);if(active.includes(u)&&t&&now.getTime()-t<7*86400000)await sendEvent(root.collection("notificationState").doc("test"),"test|"+u+"|"+t,[u],"🎾 PadelMaten testmelding","De meldingsdienst heeft je aanvraag verwerkt.","test")}
  await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors});
  console.log("Controle afgerond. Verzonden: "+notifications+"; mislukte pogingen: "+errors+".");
