@@ -1,9 +1,1 @@
-{
-  "name": "PadelMaten",
-  "short_name": "PadelMaten",
-  "display": "standalone",
-  "scope": "./",
-  "background_color": "#f0f3ed",
-  "theme_color": "#14372e",
-  "icons": [{"src":"padelmaten-icon.png","sizes":"192x192","type":"image/png","purpose":"any"}]
-}
+{"name":"PadelMaten","short_name":"PadelMaten","lang":"nl","scope":"./","display":"standalone","theme_color":"#25152e","background_color":"#18111f","icons":[{"src":"pm18-192.png","sizes":"192x192","type":"image/png"},{"src":"pm18-512.png","sizes":"512x512","type":"image/png"}]}
