@@ -50,7 +50,16 @@ async function start(){
  const form=el('request'),button=el('submit30')
  message(heading,text)
  form.hidden=false;el('codes').hidden=!reset
- for(const field of form.querySelectorAll('input'))field.disabled=!reset
+ for(const field of form.querySelectorAll('input')){
+  field.disabled=!reset
+  field.addEventListener('paste',e=>{
+   const value=e.clipboardData?.getData('text')||''
+   if(!/^[0-9]+$/.test(value)||field.value.length-(field.selectionEnd-field.selectionStart)+value.length>6){
+    e.preventDefault();field.value='';el('error').textContent='Plak alleen een pincode van zes cijfers.'
+   }
+  })
+  field.addEventListener('input',()=>{field.value=field.value.replace(/[^0-9]/g,'');el('error').textContent=''})
+ }
  button.textContent=label
  form.addEventListener('submit',async e=>{
  e.preventDefault();if(button.disabled||!code)return
