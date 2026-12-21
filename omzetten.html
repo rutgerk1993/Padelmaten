@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>PadelMaten · Pincode omzetten</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcf8f3;color:#311c32;font:16px/1.45 system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:16px}main{width:min(440px,100%);background:#fff;border:1px solid #ebdfe9;padding:clamp(18px,5vw,32px);border-radius:26px;box-shadow:0 12px 52px #3717300b}header{display:flex;align-items:center;font-size:23px;font-weight:800;letter-spacing:-.05em;gap:12px}img{border-radius:14px}h1{font-size:27px;line-height:1.15;letter-spacing:-.04em}label{display:block;font-weight:600;margin:12px 0}input,button{width:100%;font:inherit;border:1px solid #daccd9;border-radius:14px;padding:12px;margin-top:5px;color:inherit;background:#fcf8f3}button{color:white;background:#38223e;border:0;cursor:pointer;font-weight:700;min-height:50px}button:disabled{opacity:.55}#status{color:#762844}#status:empty{margin:0}small{display:block;font-weight:400}input[type=password]{letter-spacing:.24em}
+</style></head>
+<body><main><header><img src="pm192-192.png" alt="" width="44" height="44">PadelMaten</header><h1 id="title">Je oude pincode vervangen</h1>
+<form id="change" autocomplete="off">
+<p>Gebruik het bestaande account waarvan de User UID overeenkomt met de adminUid in Firestore.</p>
+<label>Identifier uit Firebase<small>Plak het volledige adres dat eindigt op @login.padelmaten.invalid.</small><input type="email" name="alias" required spellcheck="false" autocapitalize="none" autocomplete="off"></label>
+<label>Oude pincode<input type="password" name="old" required inputmode="numeric" pattern="[0-9]{7,12}" minlength="7" maxlength="12" autocomplete="current-password"></label>
+<label>Nieuwe pincode van 6 cijfers<input type="password" name="pin" inputmode="numeric" required pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password"></label>
+<label>Herhaal de nieuwe pincode<input type="password" name="again" inputmode="numeric" required pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password"></label>
+<button id="go" type="submit" disabled>Pincode vervangen</button></form>
+<p id="status" role="status">Verbinding maken…</p></main>
+<script src="./firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id),form=byId('change'),go=byId('go'),msg=byId('status')
+async function change(auth,address,old,pin,again){
+ const alias=address.trim().toLowerCase()
+ if(!/^[a-f0-9]{40}@login\.padelmaten\.invalid$/.test(alias))throw Error('Kopieer de hele Identifier van het oude account, inclusief het deel na @.')
+ if(!/^\d{7,12}$/.test(old))throw Error('Gebruik je oorspronkelijke code van 7 tot 12 cijfers.')
+ if(!/^\d{6}$/.test(pin)||pin!==again)throw Error('Vul twee keer dezelfde zes cijfers in.')
+ if(/^(\d)\1+$/.test(pin)||'01234567890123456789'.includes(pin)||'98765432109876543210'.includes(pin))throw Error('Kies een minder voorspelbare code.')
+ const {user}=await auth.signInWithEmailAndPassword(alias,old)
+ try{
+ if(user.email?.toLowerCase()!==alias||user.isAnonymous)throw Error('Accountcontrole mislukt.')
+ await user.updatePassword(pin)
+ }finally{await auth.signOut().catch(()=>{})}
+}
+async function start(){
+ if(location.protocol!=='https:'||location.hostname!=='rutgerk1993.github.io'||window.PADEL_CONFIG?.projectId!=='padelmaten')throw Error()
+ const auth=firebase.initializeApp(window.PADEL_CONFIG,'omzetten').auth()
+ await auth.setPersistence(firebase.auth.Auth.Persistence.NONE)
+ form.addEventListener('submit',async e=>{
+ e.preventDefault()
+ if(go.disabled)return
+ go.disabled=true;msg.textContent='Even geduld…'
+ const f=form.elements
+ try{
+ await change(auth,f.alias.value,f.old.value,f.pin.value,f.again.value)
+ form.reset();form.hidden=true;byId('title').textContent='Pincode gewijzigd'
+ msg.textContent='Open je bestaande groepslink. Kies Aanmelden → Oud account zonder e-mail. Gebruik je oorspronkelijke loginnaam en je nieuwe pincode. Koppel daarna je e-mailadres via je profiel.'
+ }catch(err){
+ go.disabled=false
+ msg.textContent=!err.code?err.message:err.code==='auth/too-many-requests'?'Te veel pogingen. Wacht even voordat je opnieuw probeert.':err.code==='auth/network-request-failed'?'Verbindingsprobleem. Controleer eerst of je nieuwe code al werkt.':['auth/invalid-credential','auth/invalid-login-credentials','auth/user-not-found','auth/wrong-password'].includes(err.code)?'De Identifier of oude pincode klopt niet. Controleer beide.':'Firebase meldt '+err.code+'. Deel alleen de foutcode met de beheerder.'
+ }
+ })
+ msg.textContent='';go.disabled=false
+}
+start().catch(()=>{msg.textContent='Open deze pagina via de PadelMaten-website op GitHub Pages. Controleer of firebase-config.js beschikbaar is.'})
+</script></body></html>
