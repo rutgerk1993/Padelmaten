@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#fcf8f3">
+<title>PadelMaten · Account</title><link rel="icon" href="pm192-48.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcf8f3;color:#311c32;font:16px/1.5 system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:18px}
+main{width:min(430px,100%);background:#fff;border:1px solid #ebdfe9;padding:clamp(20px,5vw,36px);border-radius:29px;box-shadow:0 12px 52px #3717300b}
+header{display:flex;align-items:center;font-size:23px;font-weight:800;letter-spacing:-.05em;gap:12px}
+img{border-radius:14px}h1{font-size:30px;letter-spacing:-.045em;line-height:1.1;margin:32px 0 12px}p{overflow-wrap:anywhere}label{display:block;font-weight:600;margin:12px 0}input,button{width:100%;font:inherit;border:1px solid #daccd9;border-radius:16px;padding:13px;margin-top:6px;color:inherit;background:#fcf8f3;letter-spacing:.3em;font-size:21px}
+button{color:white;background:#38223e;border:0;cursor:pointer;font-size:16px;letter-spacing:normal;font-weight:700;min-height:50px}
+button:disabled{opacity:.55}#error{color:#8e2138}#error:empty{margin:0}button:active{scale:.98}
+@media(prefers-reduced-motion:no-preference){main{animation:in .35s ease-out}button{transition:scale .18s}@keyframes in{from{opacity:.3;translate:0 12px}}}
+</style></head>
+<body><main><header><img src="pm192-192.png" alt="" width="50" height="50">PadelMaten</header><h1 id="title">Link controleren…</h1><p id="msg" role="status">Even geduld.</p>
+<form id="request" hidden><div id="codes" hidden>
+<label>Nieuwe pincode<input name="pin" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" type="password" required></label>
+<label>Herhaal de pincode<input name="again" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" type="password" required></label>
+</div><button id="submit30" type="submit">Bevestigen</button></form>
+<p id="error" role="alert"></p></main>
+<script>
+const params=new URLSearchParams(location.search)
+let code=params.get('oobCode')
+try{history.replaceState(null,'',location.pathname)}catch{}
+const el=id=>document.getElementById(id)
+function message(title,text){el('title').textContent=title;el('msg').textContent=text}
+function failure(e){
+ const expired=['auth/invalid-action-code','auth/expired-action-code','auth/user-disabled','auth/user-not-found'].includes(e?.code)
+ el('request').hidden=true
+ message(expired?'Link niet meer geldig':'Controle niet gelukt',expired?'Deze link is verlopen, is al gebruikt of hoort niet bij dit account. Vraag via de groepslink een nieuwe mail aan.':'Open de nieuwste link opnieuw vanuit je mail. Controleer je internetverbinding en of de beheerder Firebase heeft ingesteld.')
+}
+function validate(pin,again){
+ if(!/^[0-9]{6}$/.test(pin))return 'Kies precies zes cijfers.'
+ if(pin!==again)return 'De pincodes verschillen.'
+ if(/^(\d)\1+$/.test(pin)||'01234567890123456789'.includes(pin)||'98765432109876543210'.includes(pin))return 'Kies een minder voorspelbare pincode.'
+ return ''
+}
+</script>
+<script src="./firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+async function start(){
+ if(!code){message('Open de link uit je mail','Deze pagina werkt alleen met een persoonlijke link van PadelMaten.');return}
+ if(!window.PADEL_CONFIG?.apiKey||params.get('apiKey')&&params.get('apiKey')!==window.PADEL_CONFIG.apiKey)throw {code:'auth/invalid-action-code'}
+ firebase.initializeApp(window.PADEL_CONFIG)
+ const auth=firebase.auth(),info=await auth.checkActionCode(code),op=info.operation
+ const actions={PASSWORD_RESET:['Nieuwe pincode','Gebruik zes cijfers die je nergens anders gebruikt.','Pincode opslaan'], VERIFY_EMAIL:['E-mailadres bevestigen','Bevestig je adres voor PadelMaten.','Adres bevestigen'],VERIFY_AND_CHANGE_EMAIL:['E-mailadres koppelen','Koppel dit adres alleen als je dit zelf hebt aangevraagd.','Adres koppelen'],RECOVER_EMAIL:['Oud adres herstellen','Zet je eerdere e-mailadres terug als jij de wijziging niet hebt aangevraagd.','Oud adres terugzetten']}
+ if(!Object.hasOwn(actions,op))throw {code:'auth/invalid-action-code'}
+ const [heading,text,label]=actions[op],reset=op==='PASSWORD_RESET'
+ const form=el('request'),button=el('submit30')
+ message(heading,text)
+ form.hidden=false;el('codes').hidden=!reset
+ for(const field of form.querySelectorAll('input'))field.disabled=!reset
+ button.textContent=label
+ form.addEventListener('submit',async e=>{
+ e.preventDefault();if(button.disabled||!code)return
+ const pin=form.elements.pin.value
+ el('error').textContent=reset?validate(pin,form.elements.again.value):''
+ if(el('error').textContent)return
+ button.disabled=true;button.textContent='Even geduld…'
+ try{
+ if(reset)await auth.confirmPasswordReset(code,pin)
+ else await auth.applyActionCode(code)
+ code=null;form.reset();form.hidden=true
+ message(reset?'Pincode opgeslagen':op==='RECOVER_EMAIL'?'Adres hersteld':'Adres bevestigd',reset?'Open je eigen groepslink en meld je aan met je e-mailadres en je nieuwe pincode.':op==='RECOVER_EMAIL'?'Controleer je profiel en wijzig je pincode.':'Ga terug naar je groepslink. Tik bij je profiel op Koppeling controleren of meld je opnieuw aan met je e-mailadres.')
+ }catch(err){
+ if(['auth/invalid-action-code','auth/expired-action-code'].includes(err.code))return failure(err)
+ el('error').textContent=['auth/weak-password','auth/password-does-not-meet-requirements'].includes(err.code)?'Firebase accepteert deze code niet. Vraag de beheerder het wachtwoordbeleid te controleren.':'Dit is niet gelukt. Controleer je verbinding en probeer opnieuw.'
+ button.disabled=false;button.textContent=label
+ }
+ })
+}
+start().catch(failure)
+</script></body></html>

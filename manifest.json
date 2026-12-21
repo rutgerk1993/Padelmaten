@@ -8,12 +8,12 @@
   "background_color": "#fff8ef",
   "icons": [
     {
-      "src": "pm191-192.png",
+      "src": "pm192-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "pm191-512.png",
+      "src": "pm192-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
