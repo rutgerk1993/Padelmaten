@@ -15,9 +15,9 @@ async function checkAvailability(m,today,env,fetcher=fetch,target={phase:"first"
  if(!env.PADEL_AVAILABILITY_URL)return result;
  const endpoint=eligibleUrl(env.PADEL_AVAILABILITY_URL);
  if(!endpoint||!env.PADEL_AVAILABILITY_TOKEN)return {...result,state:"error"};
- try{const res=await fetcher(endpoint,{method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.PADEL_AVAILABILITY_TOKEN},body:JSON.stringify({date:m.date,duration:m.duration,courts:target.courts,windowStart:"18:00",windowEnd:"20:00",preferredStart:m.booker?m.time:null,region:["Joure","Balk","Sloten","Lemmer"]})});
+ try{const res=await fetcher(endpoint,{method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),headers:{"Content-Type":"application/json","Authorization":"Bearer "+env.PADEL_AVAILABILITY_TOKEN},body:JSON.stringify({date:m.date,duration:m.duration,courts:target.courts,windowStart:"08:00",windowEnd:"21:30",preferredStart:m.booker?m.time:null,region:["Joure","Lemmer","Sneek","Heerenveen"]})});
  if(!res.ok)throw Error();const p=await res.json();if(p.date!==m.date||p.duration!==m.duration||!Array.isArray(p.slots))throw Error();
- const slots=p.slots.slice(0,30).map(s=>{const url=eligibleUrl(s.url);if(!url||typeof s.club!=="string"||!s.club.trim()||typeof s.start!=="string"||!/^\d{2}:[0-5]\d$/.test(s.start)||s.start<"18:00"||s.start>"20:00"||!Number.isInteger(s.courts)||s.courts<target.courts)throw Error();return {club:s.club.slice(0,100),start:s.start,price:typeof s.price==="number"&&s.price>=0&&s.price<=1000?s.price:null,url}}).sort((a,b)=>(a.price??Infinity)-(b.price??Infinity)||a.start.localeCompare(b.start));return {...result,state:"verified",slots}
+ const slots=p.slots.slice(0,300).map(s=>{const url=eligibleUrl(s.url);if(!url||typeof s.club!=="string"||!s.club.trim()||typeof s.start!=="string"||!/^\d{2}:[0-5]\d$/.test(s.start)||s.start<"08:00"||s.start>"21:30"||!/:00$|:30$/.test(s.start)||!Number.isInteger(s.courts)||s.courts<target.courts)throw Error();return {club:s.club.slice(0,100),start:s.start,price:typeof s.price==="number"&&s.price>=0&&s.price<=1000?s.price:null,url}}).sort((a,b)=>(a.price??Infinity)-(b.price??Infinity)||a.start.localeCompare(b.start));return {...result,state:"verified",slots}
  }catch{return {...result,state:"error"}}
 }
 const pubFields=["date","time","duration","capacity","club","booker","bookerLabel","signups","legacy","legacyWait","cancelled"];
@@ -25,7 +25,7 @@ function pubMatch(m){const d=Object.fromEntries(pubFields.map(k=>[k,m[k]]));d.ma
 function norm(x){return x===null||typeof x!=="object"?x:typeof x.toMillis==="function"?x.toMillis():Array.isArray(x)?x.map(norm):Object.fromEntries(Object.keys(x).sort().map(k=>[k,norm(x[k])]))}
 const eq=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
 function units(m,r){const split=!!m.second?.booker,a={...m,n:1,players:r.first,seats:split?4:m.capacity};return split?[a,{...m.second,n:2,players:r.second,seats:4}]:[a]}
-function dueAmounts(m,people,today){if(m.cancelled||m.date>=today)return [];return units(m,rosters(m,people,today)).filter(b=>b.booker&&b.booker!=="removed-booker"&&b.price>0).flatMap(b=>b.players.filter(p=>!p.old&&p.key!==b.booker&&!(b.paid||[]).includes(p.key)).map(p=>({uid:p.key,amount:b.price/b.seats,n:b.n})))}
+function dueAmounts(m,people,today){if(m.cancelled||m.date>=today)return [];return units(m,rosters(m,people,today)).filter(b=>b.booker&&b.booker!=="removed-booker"&&b.price>0).flatMap(b=>b.players.filter(p=>!p.old&&p.key!==b.booker&&!(b.paid||[]).includes(p.key)).map(p=>({uid:p.key,amount:Math.floor(Math.round(b.price*100)/b.seats)/100,n:b.n})))}
 const formatMoney=n=>n.toLocaleString("nl-NL",{style:"currency",currency:"EUR"});
 async function main(){
  const env=process.env;if(!env.FIREBASE_SERVICE_ACCOUNT||!env.PADEL_GROUP){console.log("Meldingen nog niet geconfigureerd: voeg de twee GitHub Secrets toe.");return}
@@ -48,14 +48,14 @@ async function main(){
  function pending(id,b,u,m){const d=signals.get(id+"_"+b.n+"_"+u);return d&&d.price===b.price&&d.booker===b.booker&&d.date===m.date}
  const prefs=new Map(await Promise.all(active.map(async u=>[u,(await root.collection("prefs20").doc(u).collection("settings").doc("main").get()).data()||{}])));
  const towns=["Joure","Joure","Lemmer","Sneek","Heerenveen","Heerenveen","Sneek","Sneek","Sneek","Lemmer"];
- const [last,reported]=await Promise.all([root.collection("today20").where("date","==",today).get(),root.collection("slots20").where("date",">=",today).get()]);
- const available=last.docs.filter(d=>active.includes(d.id)&&stamp(d.data().at)>now.getTime()-86400000).map(d=>d.id);
+ const reported=await root.collection("slots20").where("date",">=",today).get();
+ const provider21=[];
  const byId=new Map(matchesSnap.docs.map(d=>[d.id,d.data()]));
 
  async function sendEvent(ref,key,recipients,title,body,kind="booking",radar20=null){
   if(quiet&&kind!=="test")return;
   const target=new URL(url),item=byId.get(ref.id);
-  if(radar20){target.searchParams.set("open","radar20");target.searchParams.set("keuze",[radar20.date,radar20.duration,radar20.period,radar20.courts].join("_"))}
+  if(radar20){target.searchParams.set("open","radar20");if(radar20.spec)target.searchParams.set("zoek",radar20.spec);target.searchParams.set("keuze",[radar20.date,radar20.duration,radar20.period,radar20.courts].join("_"))}
   else if(kind==="payments")target.searchParams.set("open","kosten");
   else if(ref.id==="weekly")target.searchParams.set("open","planning");
   else if(item){target.searchParams.set("dag",item.date);target.searchParams.set("wedstrijd",ref.id)}
@@ -64,7 +64,7 @@ async function main(){
   const event=ref.collection("events").doc(hash(key)),eventId=hash(ref.id+"|"+key);
   const claim=await db.runTransaction(async tx=>{const s=await tx.get(event);if(s.exists)return false;tx.create(event,{createdAt:FieldValue.serverTimestamp()});return true});if(!claim)return;
   // Feed is private to the recipient, independently of device push consent.
-  await Promise.all(users.map(u=>root.collection("notificationFeed").doc(u).collection("items").doc(eventId).set({title,body,kind,match:item?ref.id:"",read:false,createdAt:FieldValue.serverTimestamp()})));
+  await Promise.all(users.map(u=>root.collection("notificationFeed").doc(u).collection("items").doc(eventId).set({title,body,kind,match:item?ref.id:"",...(radar20?.spec?{search21:radar20.spec}:{}),read:false,createdAt:FieldValue.serverTimestamp()})));
   const tokens=[...new Map(users.flatMap(u=>devices.get(u)||[]).map(d=>[d.token,d])).values()];
   for(let i=0;i<tokens.length;i+=500){let batch=tokens.slice(i,i+500);try{const response=await messaging.sendEachForMulticast({tokens:batch.map(d=>d.token),data:{title,body,url:target.href,key:eventId},webpush:{headers:{TTL:"3600"}}});notifications+=response.successCount;errors+=response.failureCount;await Promise.all(response.responses.map((r,j)=>["messaging/registration-token-not-registered","messaging/invalid-registration-token"].includes(r.error?.code)?batch[j].ref.delete():null))}catch{errors+=batch.length}}
  }
@@ -78,6 +78,17 @@ async function main(){
    const target=availabilityTarget(m,r),radar=root.collection("courtChecks").doc(doc.id),prior=(await radar.get()).data();
    if(!prior||prior.date!==m.date||prior.duration!==m.duration||prior.courts!==target.courts||prior.phase!==target.phase||prior.state==="manual"&&!!env.PADEL_AVAILABILITY_URL||now-Date.parse(prior.checkedAt)>30*60000){live=await checkAvailability(m,today,env,fetch,target);await radar.set(live);checked=true}else live=prior;
   }
+ if(live?.state==="verified"&&Date.parse(live.checkedAt)>now.getTime()-1800000){
+ const groups=new Map;
+ for(const s of live.slots){
+ const club=identify21(s.club),period=s.start<'12:00'?0:s.start<'17:00'?1:2;
+ if(club<0)continue;
+ const id=[m.date,club,m.duration,period,live.courts].join("_");
+ if(!groups.has(id))groups.set(id,{date:m.date,club,duration:m.duration,period,courts:live.courts,times:[],checked:Date.parse(live.checkedAt)});
+ groups.get(id).times.push(s.start)
+ }
+ for(const [id,r] of groups)provider21.push({id,data:()=>r})
+ }
   const last=units(m,r).filter(b=>b.booker).map(b=>b.time).sort().pop()||"20:00";
   const passed=m.date===today&&hour*60+minute>=Number(last.slice(0,2))*60+Number(last.slice(3,5));
   if(!passed&&!booked&&full&&(prev.count<m.capacity||prev.edition!==edition||prev.booker)){let info=live?.state==="verified"?live.slots.length?live.slots.length+" passende baanoptie(s) gevonden.":"Geen passende opties bij de laatste check.":"Bekijk de banenkalender; echte beschikbaarheid is nog niet bevestigd.";await sendEvent(ref,"full|"+edition+"|"+round,attendees,"🎾 Groep compleet!",when+" · "+info,"booking")}
@@ -111,16 +122,17 @@ async function main(){
   await ref.set({vacancySince,departed:vacancy?(lost?prev.roster.filter(u=>!rs.includes(u)):prev.departed||[]):[],edition,count:n,allCount:all,roster:rs,allU,extra,booker:m.booker||"",book1,book2,round,bookRound:(prev.bookRound||0)+(book1!==prev.book1||book2!==prev.book2?1:0),liveCount:live?.state==="verified"?live.slots.length:-1,updatedAt:FieldValue.serverTimestamp()});
  }
  const alerts=root.collection("notificationState").doc("radar20");
- if(available.length>1)for(const u of available)await sendEvent(alerts,"today|"+today+"|"+u+"|"+Math.min(4,available.length),[u],"Last-minute padel",available.length+" spelers kunnen vandaag. Kijk op Home om samen te plannen.","places");
+
  for(const u of active){
   const pref=prefs.get(u);
   if(!pref.watch)continue;
-  for(const doc of reported.docs){
+  for(const doc of [...reported.docs,...provider21]){
    const r=doc.data();
-   if(r.actor===u||!active.includes(r.actor)||!matchesWatch20(pref,r,towns[r.club],now.getTime()))continue;
-   const times=r.times.filter(t=>time16(r.date,t)>now.getTime()).sort();
-   if(!times.length)continue;
-   await sendEvent(alerts,"watch|"+doc.id+"|"+u+"|"+times.join(","),[u],"Vrij gemeld in "+towns[r.club],shortDate(r.date)+" · "+times.join(", ")+" · "+r.courts+" baan/banen. Controleer bij de club.","booking",r)
+   if(r.actor===u||r.actor&&!active.includes(r.actor))continue;
+   for(const {k,times} of hits21(pref,r,towns[r.club],now.getTime())){
+    const future=times.filter(t=>time16(r.date,t)>now.getTime()).sort();
+    if(future.length)await sendEvent(alerts,"watch|"+doc.id+"|"+u+"|"+k+"|"+future.join(","),[u],(r.actor?"Vrij gemeld in ":"Baan gevonden in ")+towns[r.club],shortDate(r.date)+" · "+future.join(", ")+" · "+r.courts+" baan/banen. Controleer bij de club.","booking",{...r,spec:k})
+   }
   }
  }
  const weekRef=root.collection("notificationState").doc("weekly");
@@ -149,7 +161,7 @@ async function main(){
      if(p.key===b.booker||b.paid?.includes(p.key))continue;
      const key=k+"_"+p.key,o=offsets16.get(key),r=offsets16.get(o?.other);
      const valid=o&&o.price===b.price&&o.booker===b.booker&&r?.other===key&&r.state===o.state;
-     const due=(Math.round(b.price*100/b.seats)-(valid&&o.state==="ok"?o.credit:0))/100;
+     const due=(Math.floor(Math.round(b.price*100)/b.seats)-(valid&&o.state==="ok"?o.credit:0))/100;
      if(due<=0)continue;
      complete=false;
      if(valid&&o.state==="ask")continue;
@@ -177,8 +189,32 @@ async function main(){
  await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors});
  console.log("Controle afgerond. Verzonden: "+notifications+"; mislukte pogingen: "+errors+".");
 }
-function matchesWatch20(p,r,city,now){
- return Array.isArray(r.times)&&r.times.length>0&&stamp(r.checked)>stamp(p.watched)&&now-stamp(r.checked)>=0&&now-stamp(r.checked)<1800000&&[city,"Alle"].some(c=>p.watch===[r.date,r.duration,r.period,r.courts,c].join("_"))
+const cities21=["Alle","Joure","Lemmer","Sneek","Heerenveen"],surfaces21=["Alle","Binnen","Buiten"];
+function code21(d,t,p,n,c,s,h){return d.slice(2).replaceAll("-","")+[t/30,p,n,cities21.indexOf(c),surfaces21.indexOf(s),+(p===2&&h)].join("")}
+function decode21(k){return {date:"20"+k.slice(0,2)+"-"+k.slice(2,4)+"-"+k.slice(4,6),duration:+k[6]*30,period:+k[7],courts:+k[8],city:cities21[k[9]],roof:surfaces21[k[10]],peak:k[11]==="1"}}
+function watches21(pref){
+ const raw=String(pref?.watch||"");if(!raw)return [];
+ if(raw.includes("_")){const [d,t,p,n,c]=raw.split("_");return [{k:code21(d,+t,+p,+n,c,"Alle",false),since:stamp(pref.watched)}]}
+ return raw.split(".").filter(x=>/^\d{6}[234][012][12][0-4][012][01][a-z0-9]{7}$/.test(x)).map(x=>({k:x.slice(0,12),since:parseInt(x.slice(12),36)*1000}))
 }
+function pack21(a){return a.map(({k,since})=>k+Math.floor(since/1000).toString(36).padStart(7,"0")).join(".")}
+function identify21(name){
+ const key=String(name).normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+ return [['padelhaljoure'],['tvjoure','tennisverenigingjoure'],['padelclublemmer','padelclubnederlandlemmer'],['plazapadelsneek'],['sportstadheerenveen'],['playpdlheerenveen'],['padelclubsneek','padelclubnederlandsneek'],['alliedsportsclubsneek','alliedsportsclub'],['devliegendebalsneek','devliegendebal'],['readyagainlemmer','readyagain']].findIndex(x=>x.includes(key))
+}
+function hits21(pref,r,city,now){
+ const age=now-stamp(r.checked);
+ if(!(age>=0&&age<1800000)||!Array.isArray(r.times))return [];
+ const surface=[1,2,1,1,1,1,1,3,2,2][r.club];
+ const out=[];
+ for(const {k,since} of watches21(pref)){
+ const x=decode21(k);
+ if(stamp(r.checked)<=since||x.date!==r.date||x.period!==r.period||x.courts!==r.courts||x.duration!==r.duration||!["Alle",city].includes(x.city)||x.roof!=="Alle"&&surfaces21[surface]!==x.roof)continue;
+ const times=r.times.filter(t=>!x.peak||t>="18:00"&&t<="20:00");
+ if(times.length)out.push({k,times})
+ }
+ return out
+}
+function matchesWatch20(p,r,city,now){return !!hits21(p,r,city,now).length}
 module.exports={matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts};
 if(require.main===module)main().catch(()=>{console.error("Controle mislukt. Controleer Firebase-rechten, configuratie en Secrets; er worden geen gevoelige gegevens gelogd.");process.exitCode=1});
