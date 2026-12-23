@@ -149,7 +149,7 @@ async function main(){
    for(const b of units(m,rosters(m,people,today))){
     if(!b.booker||b.booker==="removed-booker")continue;
     const start=time16(m.date,b.time),end=start+m.duration*60000,age=now.getTime()-end,k=doc.id+"_"+b.n;
-    if(age<0&&b.players.length===4&&!b.players.some(p=>p.old)){
+    if(age<3600000&&b.players.length===4&&!b.players.some(p=>p.old)){
      const gate={start,end,players:b.players.map(p=>p.key),day:m.date,time:b.time,booker:b.booker};
      if(!eq(gates16.get(k),gate))await root.collection("courtAccess16").doc(k).set(gate);
      gates16.delete(k)
@@ -187,6 +187,16 @@ async function main(){
  }
  for(const doc of requests.docs){const u=doc.id,t=stamp(doc.data().requestedAt);if(active.includes(u)&&t&&now.getTime()-t<7*86400000)await sendEvent(root.collection("notificationState").doc("test"),"test|"+u+"|"+t,[u],"🎾 PadelMaten testmelding","De meldingsdienst heeft je aanvraag verwerkt.","test")}
  await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors});
+ try{
+ const auto=matchesSnap.docs.map(d=>d.data()).filter(m=>!quiet&&!m.cancelled&&m.date>=today&&m.date<dateShift(today,settings.horizon||28)&&!m.booker&&m.capacity===4&&rosters(m,people,today).players.length===4&&rosters(m,people,today).all.length<8).sort((a,b)=>a.date.localeCompare(b.date))
+ const found=await require('./radar.cjs').run(root,today,active,auto)
+ for(const doc of matchesSnap.docs){
+ const m=doc.data(),r=found[m.date+'_'+m.duration]
+ if(!r||env.PADEL_AVAILABILITY_URL||r.state!=='verified'||m.cancelled||m.booker||m.capacity!==4)continue
+ const roster=rosters(m,people,today);if(roster.players.length!==4||roster.all.length>=8)continue
+ await root.collection('courtChecks').doc(doc.id).set({...await checkAvailability(m,today,{},fetch),...r,slots:r.slots.filter(s=>!s.indicative)})
+ }
+ }catch{console.log('::warning::Banenradar kon niet draaien. Controleer installatie en rechten.')}
  console.log("Controle afgerond. Verzonden: "+notifications+"; mislukte pogingen: "+errors+".");
 }
 const cities21=["Alle","Joure","Lemmer","Sneek","Heerenveen"],surfaces21=["Alle","Binnen","Buiten"];
