@@ -1,0 +1,47 @@
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {doc,setDoc,updateDoc,getDoc,Timestamp,serverTimestamp} from 'firebase/firestore';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const host=process.env.FIRESTORE_EMULATOR_HOST;
+assert.equal(host,'127.0.0.1:8089');
+const project='demo-padelmaten24';
+const env=await initializeTestEnvironment({projectId:project,firestore:{host:'127.0.0.1',port:8089,rules:fs.readFileSync('firestore.rules','utf8')}});
+const gid='a'.repeat(32),base='padelV6/'+gid,users=['alice','bob','chris','dani','admin'],at=Timestamp.fromMillis(1798500000000);
+const p={name:'Speler',active:true,availability:{}};
+const m={date:'2027-01-03',time:'',duration:90,capacity:4,club:'Locatie flexibel',createdBy:'alice',booker:'',bookerLabel:'',price:0,deadline:'',link:'',note:'',paid:[],signups:Object.fromEntries(users.slice(0,4).map(u=>[u,at])),legacy:[],legacyWait:[],legacyPaid:[],cancelled:false,maybeSignups:{}};
+const match=base+'/matches/day-2027-01-03';
+const local=(u,path)=>doc(env.authenticatedContext(u,{firebase:{sign_in_provider:'password'}}).firestore(),path);
+async function seed(path,value){await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),path),value))}
+try{
+ await seed(base,{adminUid:'admin',horizon:28,preferred:'19:00',cadence:7});
+ await Promise.all(users.map(u=>seed(base+'/players/'+u,{...p,name:u})));
+ await seed(match,m);
+ await assertSucceeds(updateDoc(local('bob',base+'/players/bob'),{playPrefs25:{max:1,rest:true,hand:'right',side:'left'}}));
+ await assertFails(updateDoc(local('bob',base+'/players/alice'),{playPrefs25:{max:7,rest:false,hand:'',side:''}}));
+ await assertFails(updateDoc(local('bob',match),{'confirmed25.alice':{'1':'18:00–20:00/90'}}));
+ for(const u of users.slice(0,4))await assertSucceeds(updateDoc(local(u,match),{['confirmed25.'+u]:{'1':'18:00–20:00/90'}}));
+ const seeds=users.slice(0,4).map(u=>({key:u,at:at.toMillis()}));
+ await assertFails(updateDoc(local('alice',match),{booker:'alice',time:'19:00',price:40,club:'Test'}));
+ await assertSucceeds(updateDoc(local('alice',match),{booker:'alice',time:'19:00',price:40,club:'Test',bookedRoster25:seeds}));
+ await assertFails(updateDoc(local('bob',match),{tikkie:'https://tikkie.me/pay/fake'}));
+ await assertFails(updateDoc(local('admin',match),{tikkie:'https://tikkie.me/pay/fake'}));
+ await assertSucceeds(updateDoc(local('alice',match),{tikkie:'https://tikkie.me/pay/fake'}));
+ await assertSucceeds(updateDoc(local('alice',match),{paid:['bob']}));
+ await assertFails(updateDoc(local('alice',match),{paid:[]}));
+ await assertFails(updateDoc(local('admin',match),{paid:[]}));
+ await assertSucceeds(updateDoc(local('alice',match),{paid:['bob','chris','dani']}));
+ await assertFails(updateDoc(local('alice',match),{tikkie:'https://tikkie.me/pay/new'}));
+ await assertFails(updateDoc(local('alice',match),{price:80}));
+ await assertFails(updateDoc(local('admin',match),{cancelled:true}));
+ await assertFails(updateDoc(local('bob',match),{'signups.bob':serverTimestamp()}));
+ await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),match)));
+ await seed(match,{...m,signups:{alice:at,bob:at,chris:at}});
+ await assertSucceeds(updateDoc(local('bob',match),{'guests25.bob':{name:'Gast',at:serverTimestamp()}}));
+ await assertFails(updateDoc(local('bob',match),{'guests25.alice':{name:'Niet van Bob',at:serverTimestamp()}}));
+ await assertFails(updateDoc(local('bob',match),{'guests25.bob':{name:'x'.repeat(41),at:serverTimestamp()}}));
+ for(const u of ['alice','bob','chris'])await assertSucceeds(updateDoc(local(u,match),{['confirmed25.'+u]:{'1':'18:00–20:00/90'}}));
+ const guest=(await getDoc(local('bob',match))).data().guests25.bob;
+ const gseeds=[{key:'alice',at:at.toMillis()},{key:'bob',at:at.toMillis()},{key:'guest25-bob',at:guest.at.toMillis()},{key:'chris',at:at.toMillis()}];
+ await assertSucceeds(updateDoc(local('alice',match),{booker:'alice',time:'19:00',price:40,club:'Test',bookedRoster25:gseeds}));
+ console.log('PADEL24_EMULATOR_OK: profiel, gast, vier bevestigingen, boeking, betaalbeveiliging, admin en buitenstaander.');
+}finally{await env.cleanup()}

@@ -1,0 +1,154 @@
+    // 24.1 additions: existing group paths remain unchanged.
+    // Profile preferences and confirmation ledger are owner-written.
+    // Match maps are keyed by the authenticated host UID; guest identities
+    // are tied to the host. A paid receipt never disappears or changes hands.
+    function prefsValid25(p) {
+      return p is map && p.keys().hasOnly(['max','rest','hand','side'])
+        && p.keys().hasAll(['max','rest','hand','side']) && p.max is int
+        && p.max >= 1 && p.max <= 7 && p.rest is bool
+        && p.hand in ['','left','right'] && p.side in ['','left','right','both'];
+    }
+    function profileValid25(d) {
+      return (!('playPrefs25' in d) || prefsValid25(d.playPrefs25))
+        && (!('confirmationLedger25' in d) || (d.confirmationLedger25 is map && d.confirmationLedger25.size() <= 120));
+    }
+    function proposalValid25(p,d) {
+      return p is map && p.keys().hasAll(['time','duration']) && p.keys().hasOnly(['time','duration'])
+        && p.time is string && p.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') && p.duration == d.duration;
+    }
+    function proposed25(d,n) { return d.get('proposal25',{}).get(string(n),{'time':'18:00–20:00','duration':d.duration}); }
+    function key25(d,n) { let p=proposed25(d,n); return p.time+'/'+string(p.duration); }
+    function newMatchFields25(d) {
+      let p=d.get('proposal25',{});
+      return d.get('confirmed25',{}) is map && d.get('confirmed25',{}).size() <= 100
+        && d.get('guests25',{}) is map && d.get('guests25',{}).size() <= 100
+        && p is map && p.keys().hasOnly(['1','2'])
+        && (!('1' in p) || proposalValid25(p['1'],d))
+        && (!('2' in p) || proposalValid25(p['2'],d))
+        && (!('bookedRoster25' in d) || validSeeds(d.bookedRoster25));
+    }
+    function ownConfirm25(d) {
+      let u=request.auth.uid;
+      let c=d.get('confirmed25',{});
+      let v=c.get(u,{});
+      return c.diff(resource.data.get('confirmed25',{})).affectedKeys().hasOnly([u])
+        && (!(u in c) || (u in d.signups && v is map && v.keys().hasOnly(['1','2'])
+          && (!('1' in v) || v['1']==key25(d,1))
+          && (!('2' in v) || v['2']==key25(d,2))));
+    }
+    function ownGuest25(d) {
+      let u=request.auth.uid;
+      let g=d.get('guests25',{});
+      let old=resource.data.get('guests25',{});
+      let v=g.get(u,{});
+      return g.diff(old).affectedKeys().hasOnly([u])
+        && (g==old || (!(u in g) && !anyPaid25(resource.data)) || (resource.data.booker=='' && (u in d.signups && v is map && v.keys().hasOnly(['name','at']) && v.keys().hasAll(['name','at'])
+            && v.name is string && v.name.size()>0 && v.name.size()<=40 && v.at==request.time)))
+        && (g==old || !(u in d.get('confirmed25',{})));
+    }
+    function paidStarted25(b) {
+      return b != null && (b.get('paid',[]).size()>0 || b.get('legacyPaid',[]).size()>0);
+    }
+    function anyPaid25(m) {
+      return paidStarted25(m) || paidStarted25(m.get('second',null));
+    }
+    function paymentMonotonic25(old,next) {
+      return next.paid.hasAll(old.paid) && next.legacyPaid.hasAll(old.legacyPaid)
+        && next.paid.toSet().size()==next.paid.size() && next.legacyPaid.toSet().size()==next.legacyPaid.size();
+    }
+    function host25(k) { return k.matches('^guest25-.+$') ? k[8:k.size()] : k; }
+    function seedKeys25(s) { return [s[0].key,s[1].key,s[2].key,s[3].key]; }
+    function knownSeat25(d,seed,keys,n) {
+      let k=seed.key;
+      let u=host25(k);
+      return u in d.signups && d.get('confirmed25',{}).get(u,{}).get(string(n),'')==key25(d,n)
+        && (k==u ? (d.signups[u] is timestamp && seed.at==d.signups[u].toMillis())
+          : (u in keys && u in d.get('guests25',{}) && d.guests25[u].at is timestamp && seed.at==d.guests25[u].at.toMillis()));
+    }
+    function fourSeats25(d,s,n,booker) {
+      return validSeeds(s) && s.size()==4 && seedKeys25(s).toSet().size()==4 && booker in seedKeys25(s)
+        && knownSeat25(d,s[0],seedKeys25(s),n) && knownSeat25(d,s[1],seedKeys25(s),n)
+        && knownSeat25(d,s[2],seedKeys25(s),n) && knownSeat25(d,s[3],seedKeys25(s),n);
+    }
+    function bookingTime25(d,n,b) {
+      let p=proposed25(d,n);
+      return p.duration==d.duration && (p.time=='18:00–20:00' ? b.time>='18:00' && b.time<='20:00' : b.time==p.time);
+    }
+    function firstBooking25(d) {
+      let old=resource.data;
+      let changes=d.diff(old).affectedKeys();
+      return changes.hasOnly(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid','tikkie','duration','bookedRoster25'])
+        && (old.booker=='' ?
+          (d.booker==request.auth.uid && d.paid.size()==0 && d.legacyPaid.size()==0
+            && d.duration==old.duration && d.capacity==4 && d.get('bookedRoster25',[]).size()==4
+            && fourSeats25(old,d.bookedRoster25,1,d.booker) && bookingTime25(old,1,d))
+          : (old.booker==request.auth.uid && paymentMonotonic25(old,d)
+            && d.get('bookedRoster25',[])==old.get('bookedRoster25',[])
+            && (d.booker==old.booker || (d.booker=='' && !paidStarted25(old) && old.get('second',null)==null))
+            && (!paidStarted25(old) || changes.hasOnly(['paid','legacyPaid']))
+            && (!changes.hasAny(['paid','legacyPaid']) || (changes.hasOnly(['paid','legacyPaid'])
+              && d.signups.keys().hasAll(d.paid) && d.legacy.hasAll(d.legacyPaid)))));
+    }
+    function secondBooking25(d) {
+      let old=resource.data.get('second',null);
+      let b=d.get('second',null);
+      return d.diff(resource.data).affectedKeys().hasOnly(['second','capacity'])
+        && (old==null ?
+          (b!=null && resource.data.booker!='' && resource.data.capacity==4 && d.capacity==8
+            && b.booker==request.auth.uid && b.paid.size()==0 && b.legacyPaid.size()==0
+            && (resource.data.get('bookedRoster25',[]).size()==4 ? b.firstSeeds==resource.data.bookedRoster25 : validSeeds(b.firstSeeds))
+            && fourSeats25(resource.data,b.secondSeeds,2,b.booker)
+            && !seedKeys25(b.firstSeeds).toSet().hasAny(seedKeys25(b.secondSeeds))
+            && bookingTime25(resource.data,2,b))
+          : (old.booker==request.auth.uid && (b==null ? d.capacity==4 && !paidStarted25(old)
+            : d.capacity==8 && b.booker==old.booker && b.firstSeeds==old.firstSeeds && b.secondSeeds==old.secondSeeds
+              && paymentMonotonic25(old,b)
+              && (!paidStarted25(old) || b.diff(old).affectedKeys().hasOnly(['paid','legacyPaid']))
+              && (!b.diff(old).affectedKeys().hasAny(['paid','legacyPaid']) ||
+                (b.diff(old).affectedKeys().hasOnly(['paid','legacyPaid']) && d.signups.keys().hasAll(b.paid) && d.legacy.hasAll(b.legacyPaid))))));
+    }
+    function ownPlanning25(d) {
+      let old=resource.data;
+      let u=request.auth.uid;
+      let c=d.diff(old).affectedKeys();
+      return c.hasOnly(['signups','maybeSignups','guests25','confirmed25'])
+        && ownSignup(d) && ownGuest25(d) && ownConfirm25(d)
+        && (u in d.signups || (!(u in d.get('confirmed25',{})) && !(u in d.get('guests25',{}))))
+        && (!anyPaid25(old) || (d.signups==old.signups && d.get('guests25',{})==old.get('guests25',{})));
+    }
+    function proposalUpdate25(d) {
+      let old=resource.data;
+      let p=d.get('proposal25',{});
+      let prev=old.get('proposal25',{});
+      return request.auth.uid in old.signups && d.diff(old).affectedKeys().hasOnly(['proposal25','confirmed25'])
+        && d.get('confirmed25',{}).size()==0 && !anyPaid25(old)
+        && ((old.booker=='' && p.diff(prev).affectedKeys().hasOnly(['1']))
+          || (old.booker!='' && old.get('second',null)==null && p.diff(prev).affectedKeys().hasOnly(['2'])));
+    }
+    function seatStill25(m,seed) { return host25(seed.key) in m.signups; }
+    function keepSeed25(m,old,next,i) { return old.size()<=i || !seatStill25(m,old[i]) || old[i] in next; }
+    function replacement25(d) {
+      let old=resource.data;
+      let u=request.auth.uid;
+      let prev=old.get('bookedRoster25',[]);
+      let next=d.get('bookedRoster25',[]);
+      let newSeeds=next.toSet().difference(prev.toSet());
+      return old.booker!='' && old.get('second',null)==null && !anyPaid25(old)
+        && d.diff(old).affectedKeys().hasOnly(['confirmed25','bookedRoster25']) && ownConfirm25(d)
+        && u in d.signups && d.get('confirmed25',{}).get(u,{}).get('1','')==key25(d,1)
+        && validSeeds(next) && next.size()<=4 && next.toSet().size()==next.size()
+        && newSeeds==[{'key':u,'at':d.signups[u].toMillis()}].toSet()
+        && keepSeed25(old,prev,next,0) && keepSeed25(old,prev,next,1)
+        && keepSeed25(old,prev,next,2) && keepSeed25(old,prev,next,3);
+    }
+    function adminPlanning25(gid,d) {
+      let old=resource.data;
+      return admin(gid) && !anyPaid25(old)
+        && d.diff(old).affectedKeys().hasOnly(['cancelled','signups','maybeSignups','legacy','legacyWait','attendance','historyRoster','guests25','confirmed25','createdBy'])
+        && (old.booker=='' || d.diff(old).affectedKeys().hasOnly(['cancelled','signups','maybeSignups','guests25','confirmed25','attendance']));
+    }
+    function emptyNew25(d) {
+      return d.get('confirmed25',{}).size()==0 && d.get('guests25',{}).size()==0
+        && d.get('proposal25',{}).size()==0 && !('bookedRoster25' in d)
+        && d.booker=='' && d.get('second',null)==null && d.paid.size()==0 && d.legacyPaid.size()==0;
+    }

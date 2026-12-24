@@ -28,3 +28,6 @@ Deze branch is gebaseerd op de werkelijk gepubliceerde 24.0, met kleuren en logo
 ## Lokale tests
 8 bestaande hersteltests met echte lokale HTTP-handler en fictieve kanalen: groen (inclusief oorspronkelijke kleuren en progressieve resultaten).
 5 standalone producttests op inline JS, fictieve groepsdata: groen. Geen browser- of echte Firebase-test. CI gebruikt Chromium met geblokkeerde externe verkeer en genereert previews.
+
+## Aanvullende afronding
+De 24.1-worker is aangepast voor definitieve bevestigingen, gastkosten en retry per apparaat. De front-end en worker hebben twaalf lokale tests doorstaan. De Firestore-patch is voorbereid als expliciete beveiligingswijziging op de actuele regels; `firestore24/deploy.py --publish` leest en bewaart de actieve regels, eist alle lokale emulatortests én Google-compilatie, en publiceert uitsluitend naar het bekende project PadelMaten. Zolang dit niet uitgevoerd en bevestigd is, is publicatie van 24.1 niet veilig. Er worden geen gebruikersgegevens of betalingen gewijzigd door de scriptmatige test.
