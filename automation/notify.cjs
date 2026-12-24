@@ -27,6 +27,25 @@ const eq=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
 function units(m,r){const split=!!m.second?.booker,a={...m,n:1,players:r.first,seats:split?4:m.capacity};return split?[a,{...m.second,n:2,players:r.second,seats:4}]:[a]}
 function dueAmounts(m,people,today){if(m.date>=today)return [];return units(m,rosters(m,people,today)).filter(b=>b.booker&&b.booker!=="removed-booker"&&b.price>0).flatMap(b=>b.players.filter(p=>!p.old&&p.key!==b.booker&&!(b.paid||[]).includes(p.key)).map(p=>({uid:p.key,amount:Math.floor(Math.round(b.price*100)/b.seats)/100,n:b.n})))}
 const formatMoney=n=>n.toLocaleString("nl-NL",{style:"currency",currency:"EUR"});
+// Keep only hashed registration tokens in the outbox. Success for a desktop
+// never suppresses a pending phone; retry only failed active destinations.
+async function deliverDevices24(devices,delivered,{send,record,revoke}){
+ const unique=[...new Map(devices.map(d=>[d.token,d])).values()];
+ let sent=0,failed=0,valid=0,pending=0;
+ for(const d of unique){
+  const key=hash("device24|"+d.token);
+  if(delivered.has(key)){valid++;continue}
+  try{await send(d)}catch(e){
+   failed++;
+   if(["messaging/registration-token-not-registered","messaging/invalid-registration-token"].includes(e.code)){await revoke(d);continue}
+   valid++;pending++;continue
+  }
+  // Firestore write failure is not an FCM failure. Let the run fail rather
+  // than claiming delivery persisted when it has not.
+  await record(key);delivered.add(key);valid++;sent++;
+ }
+ return {sent,failed,noDevice:valid===0,complete:valid>0&&pending===0};
+}
 async function main(){
  const env=process.env;if((!env.FIREBASE_SERVICE_ACCOUNT&&env.PADEL_WORKER_MODE!=="cloud")||!env.PADEL_GROUP){console.log("Meldingen nog niet geconfigureerd: voeg de twee GitHub Secrets toe.");return}
  if(!/^[a-f0-9]{32,64}$/.test(env.PADEL_GROUP))throw Error("Invalid group");
@@ -91,16 +110,20 @@ async function main(){
    }else if(item&&!q.key.startsWith("full|")&&q.matchVersion!==hash(JSON.stringify(norm(item)))){await doc.ref.delete();continue}
    const users=q.users.filter(u=>active.includes(u)&&(q.kind==="test"||people[u].notifications?.[q.kind]!==false)&&(!item||q.kind==="payments"||!prefs.get(u)?.mine||item.signups?.[u]||item.maybeSignups?.[u]||item.booker===u||item.second?.booker===u)&&(!q.key.startsWith("full|")||rosters(item,people,today).players.some(p=>p.key===u)));
    if(!users.length){await doc.ref.delete();continue}
-   const delivered=new Set(q.delivered||[]);
+   const delivered=new Set(q.deliveredDevices||[]);
+   const complete=new Set();
    for(const u of users){
     const feed=root.collection("notificationFeed").doc(u).collection("items").doc(q.eventId);
     try{await feed.create({title:q.title,body:q.body,kind:q.kind,match:q.match,...(q.search21?{search21:q.search21}:{}),read:false,createdAt:FieldValue.serverTimestamp()})}catch(e){if(e.code!==6&&e.code!=="already-exists")throw e}
-    if(delivered.has(u))continue;
-    const tokens=[...new Map((devices.get(u)||[]).map(d=>[d.token,d])).values()];
-    if(!tokens.length){noDevice++;continue}
-    for(const d of tokens){try{await messaging.send({token:d.token,data:{title:q.title,body:q.body,url:q.target,key:q.eventId},webpush:{headers:{TTL:"3600"}}});notifications++;delivered.add(u);await doc.ref.update({delivered:FieldValue.arrayUnion(u)});break}catch(e){errors++;if(["messaging/registration-token-not-registered","messaging/invalid-registration-token"].includes(e.code))await d.ref.delete();}}
+    // Previous candidate was never deployed, but do not resend to a user
+    // already marked by an older outbox if such a record exists.
+    if((q.delivered||[]).includes(u)){complete.add(u);continue}
+    const result=await deliverDevices24(devices.get(u)||[],delivered,{send:d=>messaging.send({token:d.token,data:{title:q.title,body:q.body,url:q.target,key:q.eventId},webpush:{headers:{TTL:"3600"}}}),record:key=>doc.ref.update({deliveredDevices:FieldValue.arrayUnion(key)}),revoke:d=>d.ref.delete()});
+    notifications+=result.sent;errors+=result.failed;
+    if(result.noDevice)noDevice++;
+    if(result.complete)complete.add(u);
    }
-   if(users.every(u=>delivered.has(u)))await doc.ref.delete();else retryPending++;
+   if(users.every(u=>complete.has(u)))await doc.ref.delete();else retryPending++;
   }
  }
  for(const doc of matchesSnap.docs){
@@ -268,6 +291,6 @@ function hits21(pref,r,city,now){
  return out
 }
 function matchesWatch20(p,r,city,now){return !!hits21(p,r,city,now).length}
-module.exports={matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts};
+module.exports={matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts,deliverDevices24};
 if(require.main===module)main().catch(()=>{console.error("Controle mislukt. Controleer Firebase-rechten, configuratie en Secrets; er worden geen gevoelige gegevens gelogd.");process.exitCode=1});
 

@@ -55,7 +55,7 @@ cleanup(){
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-for f in Dockerfile package.json package-lock.json core.cjs providers.cjs evidence.cjs vision.cjs server.cjs store.cjs stage24-check.cjs; do cp -- "$f" "$build/$f"; done
+for f in Dockerfile package.json package-lock.json core.cjs providers.cjs evidence.cjs vision.cjs server.cjs store.cjs production.cjs stage24-check.cjs; do cp -- "$f" "$build/$f"; done
 # Existing service remains health-only: AI executes in a separate ephemeral job.
 gcloud run deploy "$SERVICE" --project="$PROJECT" --region="$REGION" --source="$build" \
  --build-service-account="projects/$PROJECT/serviceAccounts/$BUILDER" --service-account="$HEALTH" \

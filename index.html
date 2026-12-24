@@ -2231,7 +2231,7 @@ function result34(i,m){
  const found=(source?.slots||[]).filter(s=>identify21(s.club)===i&&within22(s.start)&&!past34(s.start));
  const slots=[...new Set(found.map(x=>x.start))].sort()
  const row=matches&&Array.isArray(live?.sourceStates)?live.sourceStates.find(x=>identify21(x.club)===i):null;
- const label=i===4||row?.status==='manual'?'Kijken bij club':found.length?(row?.status==='partial'?'Deels gecontroleerd · vrije tijden bevestigd':found[0].indicative?'Indicatieve starttijd · controleer bij club':'Broncontrole'):row?.status==='pending'?'Wordt gecontroleerd…':row?.status==='partial'?'Deels gecontroleerd · nog geen passend tijdstip bevestigd':row?.status==='permission'?'Kijken bij club · koppeling wacht op toestemming':row?.status==='outside_window'?'Datum nog niet boekbaar of niet zichtbaar':row?.status==='error'?'Niet geverifieerd · controleer bij club':row?.status==='manual'?'Kijken bij club':row?.status==='unsupported'?'Deze combinatie niet automatisch ondersteund':row?.status==='no_slots'?'Geen vrije tijd in dit filter':source?.sources?.some(n=>identify21(n)===i)?'Geen tijd in dit filter':live?.state==='error'?'Bron niet bereikbaar':live?.state==='verified'&&!source?'Geen actuele controle voor deze keuze':'Zelf controleren'
+ const label=(direct&&!row&&!found.length&&![1,8,9].includes(i))||i===4||row?.status==='manual'?'Kijken bij club':found.length?(row?.status==='partial'?'Deels gecontroleerd · vrije tijden bevestigd':found[0].indicative?'Indicatieve starttijd · controleer bij club':'Broncontrole'):row?.status==='pending'?'Wordt gecontroleerd…':row?.status==='partial'?'Deels gecontroleerd · nog geen passend tijdstip bevestigd':row?.status==='permission'?'Kijken bij club · koppeling wacht op toestemming':row?.status==='outside_window'?'Datum nog niet boekbaar of niet zichtbaar':row?.status==='error'?'Niet geverifieerd · controleer bij club':row?.status==='manual'?'Kijken bij club':row?.status==='unsupported'?'Deze combinatie niet automatisch ondersteund':row?.status==='no_slots'?'Geen vrije tijd in dit filter':source?.sources?.some(n=>identify21(n)===i)?'Geen tijd in dit filter':live?.state==='error'?'Bron niet bereikbaar':live?.state==='verified'&&!source?'Geen actuele controle voor deze keuze':'Zelf controleren'
  const ts=found.length?Date.parse(source.checkedAt):0
  const diff=t=>Math.abs(+t.slice(0,2)*60+(+t.slice(3))-[600,870,1140][period34]);
  const price=t=>found.find(x=>x.start===t)?.price??null;
@@ -3872,7 +3872,7 @@ function sync23(){
  const set=v=>{if(owner===listenerUid23&&viewers23.has(k)){seen23[k]=v;render()}}
  viewers23.set(k,groupRef.collection('games16').doc(k).onSnapshot(d=>set(d.data()||null),()=>set(false)))
  }
- const key=owner&&tab==='radar'&&(directRadarUrl24()||courts34===1)?radarKey24():''
+ const key=owner&&tab==='radar'&&!directRadarUrl24()&&courts34===1?radarKey24():''
  if(key!==radarKey23){
  stopRadar23?.();radarKey23=key
  if(key)stopRadar23=groupRef.collection('radarResults23').doc(key).onSnapshot(d=>{
@@ -3916,18 +3916,38 @@ async function directScan24(endpoint,date,duration,key,courts,range,surface){
  try{
   const token=await owner.getIdToken();
   if(!same())throw Error('Groep gewijzigd');
-  const response=await fetch(endpoint,{method:'POST',mode:'cors',redirect:'error',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({group:groupId,date,duration,courts,from:range[0],to:range[1],surface}),signal:controller.signal});
-  const data=await response.json().catch(()=>({}));
-  if(!same())return;
-  if(!response.ok)throw Error(typeof data.error==='string'?data.error.slice(0,200):'Zoekdienst tijdelijk niet bereikbaar.');
-  const result=data.result;
-  if(result?.date===date&&result.duration===duration&&result.courts===courts&&result.from===range[0]&&result.to===range[1]&&result.surface===surface&&Array.isArray(result.slots)&&Array.isArray(result.sources)){
-   // The Firestore listener normally already has all partial results.
-   // Do not replace a newer result if a different client completed a refresh.
-   if(!rad23[key]||Date.parse(result.checkedAt)>=Date.parse(rad23[key].checkedAt))rad23[key]=result
+  const body=JSON.stringify({group:groupId,date,duration,courts,from:range[0],to:range[1],surface});
+  const headers={'Content-Type':'application/json','Authorization':'Bearer '+token,'Accept':'application/x-ndjson'};
+  const call=url=>fetch(url,{method:'POST',mode:'cors',redirect:'error',headers,body,signal:controller.signal});
+  const apply=data=>{
+   if(!same())return;
+   if(data?.error)throw Error(String(data.error).slice(0,200));
+   const result=data?.result;
+   if(result?.date===date&&result.duration===duration&&result.courts===courts&&result.from===range[0]&&result.to===range[1]&&result.surface===surface&&Array.isArray(result.slots)&&Array.isArray(result.sources)){
+    if(!rad23[key]||Date.parse(result.checkedAt)>=Date.parse(rad23[key].checkedAt)){rad23[key]=result;if(current())render()}
+   }
+  };
+  const response=await call(endpoint);
+  if(response.ok&&response.headers.get('content-type')?.includes('application/x-ndjson')&&response.body){
+   const reader=response.body.getReader(),decoder=new TextDecoder();let rest='',complete=false;
+   try{while(true){const {done,value}=await reader.read();if(done)break;rest+=decoder.decode(value,{stream:true});if(rest.length>500000)throw Error('Ongeldig antwoord');let n;while((n=rest.indexOf("\n"))>=0){const line=rest.slice(0,n);rest=rest.slice(n+1);if(line){const data=JSON.parse(line);apply(data);if(data.status==='complete')complete=true}}}
+    if(!complete)throw Error('Controle onderbroken. Bevestig de getoonde tijden bij de club.')
+   }finally{reader.releaseLock()}
+  }else{
+   let data=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(typeof data.error==='string'?data.error.slice(0,200):'Zoekdienst tijdelijk niet bereikbaar.');
+   apply(data);
+   // A concurrent identical request reads the in-progress/cached snapshot;
+   // never launches a new calendar scan.
+   if(data.status==='busy'){
+    for(let i=0;i<20&&same()&&data.status==='busy';i++){
+     await new Promise(resolve=>setTimeout(resolve,2000));
+     const r=await call(endpoint+'/status');data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Controle niet bereikbaar.');apply(data);
+    }
+    if(current()&&data.status!=='cached')status21='Controle niet afgerond. Bekijk de clubkalenders.';
+   }
   }
-  if(current()&&data.status==='busy')status21='Een groepslid zoekt al. De resultaten verschijnen per club.';
- }catch(e){if(current())status21=e.name==='AbortError'?'De zoekdienst duurt te lang. De clubresultaten kunnen nog binnenkomen.':(e.message||'Zoekdienst tijdelijk niet bereikbaar. Controleer bij de club.')}
+ }catch(e){if(current())status21=e.name==='AbortError'?'De zoekdienst duurt te lang. Bekijk de reeds getoonde resultaten of controleer bij de club.':(e.message||'Zoekdienst tijdelijk niet bereikbaar. Controleer bij de club.')}
  finally{
   clearTimeout(timer);
   if(same()){scan21='';if(tab==='radar'){render();if(current())$('out21')?.scrollIntoView({block:'start'})}}
