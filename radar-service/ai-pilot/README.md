@@ -10,7 +10,7 @@ ambiguïteit geen automatische vrijgave. AI heeft geen boekingsfuncties.
 
 ## Uitvoeren in de bestaande Cloud Shell
 
-Vanaf ~/padelmaten-radar-test:
+Vanaf ~/padelmaten-radar-test (Python 3 standaardbibliotheek, geen Node.js of pip nodig):
 
 ```bash
 git pull --ff-only
