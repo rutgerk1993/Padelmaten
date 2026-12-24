@@ -10,7 +10,9 @@ test('public court image comparison rejects wrong time, price, unknown and dupli
  for(const wrong of [{price:'€0'},{end:'20:30'},{start:'18:30'},{duration:90},{court:'Fake'},{status:'uncertain'}]){
   assert.throws(()=>validateVision({cards:[{...raw.cards[0],...wrong},raw.cards[1]]},records,spec));
  }
- assert.throws(()=>validateVision({cards:[raw.cards[0],raw.cards[0]]},records,spec));
+ assert.throws(()=>validateVision({cards:[raw.cards[0],raw.cards[0]]},records,spec),/baanlabel/);
+ assert.throws(()=>validateVision({cards:[{...raw.cards[0],status:'uncertain'},raw.cards[1]]},records,spec),/beschikbaarheidsstatus/);
+ assert.throws(()=>validateVision({cards:[{...raw.cards[0],start:'18:30'},raw.cards[1]]},records,spec),/starttijd/);
 });
 test('real vision request only cropped images, no tools, EU endpoint, one request',async()=>{
  const img=fs.readFileSync(require('node:path').join(__dirname,'../ai-pilot/fixture-60.png'));

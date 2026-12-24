@@ -22,10 +22,14 @@ function validateVision(raw,records,spec){
  const rows=[];
  for(const a of raw.cards){
   const k=tidy(a?.court),r=expected.get(k);
-  requireOk(r&&a.start===r.start&&a.duration===spec.duration&&a.status==='free','AI-baan, tijd of status niet bevestigd');
+  requireOk(r,'AI-baanlabel wijkt af of is dubbel');
+  requireOk(a.start===r.start,'AI-starttijd wijkt af');
+  requireOk(a.duration===spec.duration,'AI-speelduur wijkt af');
+  requireOk(a.status==='free','AI herkent de beschikbaarheidsstatus niet als vrij');
   const endMinute=Number(r.start.slice(0,2))*60+Number(r.start.slice(3))+spec.duration;
   const end=String(Math.floor(endMinute/60)).padStart(2,'0')+':'+String(endMinute%60).padStart(2,'0');
-  requireOk(a.end===end&&euro(a.price)===r.price&&r.price!==null,'AI-eindtijd of prijs wijkt af');
+  requireOk(a.end===end,'AI-eindtijd wijkt af');
+  requireOk(euro(a.price)===r.price&&r.price!==null,'AI-prijs wijkt af');
   rows.push({court:r.court,start:r.start,duration:spec.duration,price:r.price});
   expected.delete(k);
  }
@@ -110,9 +114,17 @@ async function probe({date,project, getToken,log=console.log}){
  const browserSeconds=Math.round(performance.now()-start)/1000;
  log('AI_LIVE '+JSON.stringify({club:club.name,date,duration:60,start:'19:00',browserSeconds,status:row.status,slots:row.slots.map(({start,count,price,surface})=>({start,count,price,surface})),captureCount:captures.length,...(diagnostic?{stage:diagnostic.stage}:{} )}));
  if(row.status!=='verified'||!captures.length)return 2;
- const result=await classifyCards({project,captures,spec,getToken});
- log('AI_LIVE '+JSON.stringify({correct:true,...result,totalSeconds:Math.round(performance.now()-start)/1000}));
- return 0;
+ try {
+  const result=await classifyCards({project,captures,spec,getToken});
+  log('AI_LIVE '+JSON.stringify({correct:true,browserVerified:true,aiVerified:true,...result,totalSeconds:Math.round(performance.now()-start)/1000}));
+  return 0;
+ } catch (e) {
+  // Keep the separate, valid browser result; never reinterpret an AI mismatch
+  // as sold out or as successful AI verification. The one-off AI test fails.
+  const reason=typeof e.message==='string'&&/^(AI-|AI |Gemini HTTP |Ongeldige JSON|Geen modeltoegang)/.test(e.message)?e.message.slice(0,100):'Modelcontrole mislukt';
+  log('AI_LIVE '+JSON.stringify({correct:false,browserVerified:true,aiVerified:false,reason,totalSeconds:Math.round(performance.now()-start)/1000}));
+  return 1;
+ }
 }
 module.exports={validateVision,classifyCards};
 if(process.env.RADAR_AI_LIVE==='once'){
