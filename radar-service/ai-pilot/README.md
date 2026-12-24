@@ -47,3 +47,27 @@ model-endpoint. Europese verwerking moet vóór productie worden beoordeeld.
 Documentatie:
 https://docs.cloud.google.com/gemini/platform/models/guides/gemini-3-5-flash-lite
 https://docs.cloud.google.com/gemini/platform/models/capabilities/control-generated-output
+
+## Na 2/2 juiste fixture-uitkomsten: eenmalige Cloud Run-proef
+
+De volgende stap gebruikt de bestaande afgeschermde container (geen nieuwe
+build). Voer uitsluitend na expliciete toestemming uit:
+
+```bash
+git pull --ff-only
+bash radar-service/ai-pilot/live-probe.sh padelmaten-radar-test 2027-01-03
+```
+
+Typ exact AI-LEZEN om een nieuwe aparte job en tijdelijke Vertex AI-rol toe
+te staan. Controleert alleen T.V. Joure om 19:00 gedurende 60 minuten.
+De bestaande provideradapter blijft ongewijzigd: alleen reeds geteste
+zoekfilters. AI ontvangt maximaal twee openbare baanvelden (naam, tijd/duur,
+prijs, Toevoegen-knop) als kleine schermafbeeldinguitsneden; geen andere
+pagina-inhoud, persoonsgegevens, login, boeking of Firebase. EU-modelendpoint;
+de modeluitkomst wordt vergeleken met de onafhankelijke brondata. Indien
+geen passende vrije tijd zichtbaar is, geen modeloproep. Bij afwijking
+of fout is de proef niet geslaagd. Model/Cloud Run kunnen kosten veroorzaken.
+De tijdelijke Vertex AI-rol op de speciale testidentiteit wordt verwijderd
+na de uitvoering. De eenmalige job blijft als logbewijs en wordt nooit
+automatisch opnieuw uitgevoerd. Geen productie- of providerconfiguratie
+gewijzigd. De werkelijke providerdekking blijft een afzonderlijke kwestie.
