@@ -1,0 +1,24 @@
+name: PadelMaten 24.0 release candidate
+on:
+  push:
+    branches: ['release/24.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-tests:
+    if: github.ref == 'refs/heads/release/24.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix radar-service --ignore-scripts --no-audit --no-fund
+      - run: npm test --prefix radar-service
+      - run: node --check automation/notify.cjs && node --check automation/radar.cjs
+      - run: npx --prefix radar-service playwright-core install --with-deps chromium
+      - run: npm run test:browser --prefix radar-service

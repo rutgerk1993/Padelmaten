@@ -55,7 +55,7 @@ function normalize(club, value, spec) {
   if (status==='verified' && !slots.length) status=value.slots.length?'error':'no_slots';
   if (status==='indicative' && !slots.length) status='error';
   if (['error','unsupported','permission','no_slots','outside_window'].includes(status)) slots.length=0;
-  return { club:club.name, url:club.url, status, slots };
+  return { club:club.name, url:club.url, status, slots, ...(slots.length&&["confirmed","not_confirmed","skipped"].includes(value.aiStatus)?{aiStatus:value.aiStatus}:{}) };
 }
 function aggregate(spec, rows, requestId, started, phase, now) {
   const sources = rows.filter(r=>SUCCESS.has(r.status)||(r.status==='partial'&&r.slots.length)).map(r=>r.club);
@@ -65,14 +65,14 @@ function aggregate(spec, rows, requestId, started, phase, now) {
     date:spec.date,duration:spec.duration,courts:spec.courts,from:spec.from,to:spec.to,surface:spec.surface,requestId,
     requestedAt:new Date(started).toISOString(),checkedAt:new Date(now).toISOString(),
     phase, state:sources.length?'verified':phase==='searching'?'checking':'error',
-    sources, slots:rows.flatMap(r=>r.slots), sourceStates:rows.map(({club,url,status})=>({club,url,status})),
+    sources, slots:rows.flatMap(r=>r.slots), sourceStates:rows.map(({club,url,status,aiStatus})=>({club,url,status,...(aiStatus?{aiStatus}:{})})),
     completed:phase==='complete'?total:completed,total,
     verifiedCount:rows.filter(r=>['verified','no_slots'].includes(r.status)).length,
     busyUntil:phase==='searching'?started+120000:0
   };
 }
-async function scanProgressive({spec, adapters, publish, requestId=randomUUID(), now=Date.now, timeoutMs=35000}) {
-  const start = now(), rows = CLUBS.map(initial);
+async function scanProgressive({spec, adapters, publish, requestId=randomUUID(), now=Date.now, timeoutMs=35000,automaticProviders}) {
+  const start = now(), rows = CLUBS.map(c=>automaticProviders&&!automaticProviders.has(c.provider)?{...initial(c),status:"manual"}:initial(c));
   let chain=Promise.resolve(), closed=false;
   function emit(phase) {
     const snapshot=aggregate(spec,rows,requestId,start,phase,now());

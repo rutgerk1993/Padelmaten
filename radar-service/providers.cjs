@@ -68,7 +68,7 @@ async function pdl(p,spec,signal,progress,mark=()=>{}){
  const slots=[...new Set(times)].filter(t=>inRange(t,spec)).map(start=>({start,count:1,countExact:false,price:null,surface:'Binnen'}));
  return {status:slots.length?'verified':'no_slots',slots};
 }
-async function meet(p,spec,signal,progress){
+async function meet(p,spec,signal,progress,mark,vision){
  const {date,duration}=spec;
  const d=p.locator('#date');
  await d.waitFor();await cookie(p);await p.waitForTimeout(350);
@@ -105,7 +105,7 @@ async function meet(p,spec,signal,progress){
  // Prioritize 19:00 for the friend group. Results are published as soon as
  // an individual time has been checked at the court level.
  const wanted=[...new Set(times)].filter(t=>inRange(t,spec)).sort((a,b)=>Math.abs(+a.replace(':','')-1900)-Math.abs(+b.replace(':','')-1900));
- const records=[];let checked=0,failed=0;
+ const records=[];let checked=0,failed=0,aiStatus;
  for(const t of wanted){
   if(signal.aborted)break;
   try{
@@ -128,12 +128,18 @@ async function meet(p,spec,signal,progress){
    // A selected radio with stale cards from the previous start is not proof.
    check(cards.length>0&&cards.every(c=>c.time?.startsWith(t+' ')),'Kaarten niet vernieuwd');
    records.push(...meetRecords(cards,spec,t));checked++;
-   if(progress)await progress(groupCourts(records,spec));
+   const accumulated=groupCourts(records,spec);
+   if(progress)await progress(accumulated);
+   // Publish the deterministic result first. Check a current positive card
+   // before further calendar navigation can replace it.
+   if(vision&&!aiStatus&&accumulated.some(s=>s.start===t)){
+    try{aiStatus=await vision(p,spec,signal,{slots:accumulated.filter(s=>s.start===t)})}catch{aiStatus='not_confirmed'}
+   }
   }catch{failed++}
  }
  const slots=groupCourts(records,spec);
- if(failed||checked!==wanted.length)return {status:slots.length?'partial':'error',slots};
- return {status:slots.length?'verified':'no_slots',slots};
+ if(failed||checked!==wanted.length)return {status:slots.length?'partial':'error',slots,...(aiStatus?{aiStatus}:{})};
+ return {status:slots.length?'verified':'no_slots',slots,...(aiStatus?{aiStatus}:{})};
 }
 async function playtomic(p,spec){
  const calendar=p.locator('div.relative.hidden.md\\:block').filter({has:p.locator('input[type=date]')}).first();
@@ -185,7 +191,7 @@ function routeAllowed(raw,method,provider){
  }catch{return false}
 }
 const readers={bookaball,pdl,meet,playtomic};
-function makeAdapters({playtomicApproved=false}={}){
+function makeAdapters({playtomicApproved=false,aiVerifier=null}={}){
  async function readOne(club,spec,signal,progress,onDiagnostic){
   // The public Playtomic calendar exists, but its terms limit reuse and
   // storage/distribution. Only the operator can enable after explicit approval.
@@ -217,7 +223,7 @@ function makeAdapters({playtomicApproved=false}={}){
    const url=club.provider==='pdl'?club.url+'&date='+spec.date+'&duration='+spec.duration:club.url;
    mark('kalender openen');const res=await p.goto(url,{waitUntil:'domcontentloaded'});
    httpStatus=res?.status()??null;check(res?.ok(),'Bron niet bereikbaar');
-   mark('kalender lezen');return await readers[club.provider](p,spec,signal,progress,mark);
+   mark('kalender lezen');return await readers[club.provider](p,spec,signal,progress,mark,club.provider==='meet'?aiVerifier:null);
   }catch(error){
    if(onDiagnostic)onDiagnostic({stage,httpStatus,blockedCriticalHosts:[...blockedCriticalHosts].sort(),blockedRequestTypes:[...blockedRequestTypes].sort()});
    throw error;

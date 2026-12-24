@@ -13,7 +13,7 @@ async function bodyJson(req){
   }
   try{return JSON.parse(Buffer.concat(parts).toString('utf8'));}catch{throw new RadarError(400,'Ongeldige aanvraag');}
 }
-function makeServer({origin,verify,store,adapters,clock=Date.now,scan=scanProgressive}){
+function makeServer({origin,verify,store,adapters,clock=Date.now,scan=scanProgressive,automaticProviders}){
   if(!origin||!verify||!store||!adapters)throw Error('Missing configuration');
   return http.createServer(async(req,res)=>{
     const send=(status,value)=>{
@@ -49,7 +49,7 @@ function makeServer({origin,verify,store,adapters,clock=Date.now,scan=scanProgre
       if(claim.status==='busy')return send(202,{status:'busy'});
       // Keep the HTTP request open while checking. Each club is written to
       // Firestore immediately; the existing snapshot listener displays it.
-      const result=await scan({spec,adapters,requestId:claim.requestId,now:clock,publish:s=>store.publish(spec,claim.requestId,s)});
+      const result=await scan({spec,adapters,automaticProviders,requestId:claim.requestId,now:clock,publish:s=>store.publish(spec,claim.requestId,s)});
       return send(200,{status:'complete',result});
     }catch(e){
       if(claim?.status==='claimed')await store.fail(spec,claim.requestId).catch(()=>{});
@@ -67,8 +67,11 @@ if(require.main===module){
   const {getAuth}=require('firebase-admin/auth');
   const {getFirestore}=require('firebase-admin/firestore');
   initializeApp({projectId,credential:applicationDefault()});
-  const {makeStore}=require('./store.cjs'),{adapters}=require('./providers.cjs');
-  const server=makeServer({origin,verify:token=>getAuth().verifyIdToken(token,true),store:makeStore(getFirestore()),adapters});
+  const {makeStore}=require('./store.cjs'),{makeAdapters}=require('./providers.cjs');
+  const aiProject=process.env.RADAR_AI_PROJECT_ID;
+  const aiVerifier=process.env.RADAR_AI_ENABLED==='yes'&&aiProject?require('./vision.cjs').makeVision({project:aiProject,getToken:async()=>(await applicationDefault().getAccessToken()).access_token}):null;
+  const adapters=makeAdapters({playtomicApproved:false,aiVerifier});
+  const server=makeServer({origin,verify:token=>getAuth().verifyIdToken(token,true),store:makeStore(getFirestore()),adapters,automaticProviders:new Set(["meet"])});
   server.headersTimeout=10000;server.requestTimeout=90000;
   server.listen(Number(process.env.PORT)||8080,'0.0.0.0');
 }
