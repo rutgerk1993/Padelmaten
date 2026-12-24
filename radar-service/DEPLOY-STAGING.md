@@ -48,3 +48,32 @@ Officiële documentatie:
 https://docs.cloud.google.com/run/docs/deploying-source-code
 https://docs.cloud.google.com/run/docs/configuring/services/build-service-account
 https://docs.cloud.google.com/billing/docs/how-to/modify-project
+
+## Volgende stap: één publieke beschikbaarheidstest op Cloud Run
+Na een succesvolle health-check (de eindregel "Dit valideert alleen de deployment.")
+kan Rutger vrijwillig de bestaande container één keer gebruiken om de drie reeds
+geteste Meet & Play-bronnen uit te lezen. Geen nieuwe build, bestaande
+service-identiteit zonder Firebase-rollen, één Cloud Run-job zonder retries of
+schema. De job start uitsluitend nadat Rutger `LEZEN` invoert. De proef
+rapporteert beschikbare starttijden, aantallen en openbare prijzen; een bronfout
+wordt nooit als geen vrije baan weergegeven. Bookaball, PadelOS en Playtomic
+blijven buiten deze proef. De job en logging kunnen kleine kosten veroorzaken;
+er is geen gegarandeerd tarief.
+
+```bash
+git pull --ff-only
+bash radar-service/stage-availability-once.sh padelmaten-radar-test 2027-01-03
+```
+
+Pas de datum/project-ID aan als nodig. Bij een eerdere uitvoering toont het
+script alleen de bestaande logs; het start geen tweede proef. Is de uitvoer
+nog niet compleet, lees dan de bestaande logs zonder opnieuw uit te voeren:
+
+```bash
+gcloud run jobs logs read radar-availability-once --project=padelmaten-radar-test --region=europe-west4 --limit=20 --log-filter='textPayload:"RADAR_PROEF"'
+```
+
+Het shellscript is syntactisch gecontroleerd; de logica is ook met geïsoleerde
+fictieve bronresultaten getest. De Cloud Run-job zelf is door de assistent niet
+uitgevoerd; de gebruiker heeft zelf de cloudtoegang en dient de specifieke
+proef te bevestigen. De proef is geen toestemming om andere bronnen te testen.
