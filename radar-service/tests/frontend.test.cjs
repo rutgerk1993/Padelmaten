@@ -48,6 +48,9 @@ test('browser traffic cannot access metadata, arbitrary hosts or reservation mut
  assert.equal(routeAllowed('https://example.com/','GET','pdl'),false);
  assert.equal(routeAllowed('https://padelhaljoure.bookaball.com/nl/bookings/create','POST','bookaball'),false);
  assert.equal(routeAllowed('https://player.padelos.co/booking','POST','pdl'),false);
+ assert.equal(routeAllowed('https://i18n.padelos.co/nl/labels.json','GET','pdl'),true);
+ assert.equal(routeAllowed('https://i18n.padelos.co/nl/labels.json','POST','pdl'),false);
+ assert.equal(routeAllowed('https://api.padelos.co/booking','POST','pdl'),false);
  assert.equal(routeAllowed('https://meetandplay.nl/livewire/update','POST','meet'),true);
 });
 

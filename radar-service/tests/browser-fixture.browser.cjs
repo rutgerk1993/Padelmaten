@@ -22,7 +22,7 @@ document.querySelector('[role=option]').onclick=async()=>{await fetch('/bookings
 </script>`);
 const pdl=BODY(`
 <section class="pageCard"><div><div><h1>Padel boeken</h1></div></div><button aria-label="3 januari 2027" aria-pressed="true">3</button>
-<button value="60" aria-pressed="false">60 2 Slots</button><button value="90" aria-pressed="true">90 Min 2 Slots</button><button value="120" aria-pressed="false">120 2 Slots</button>
+<button value="60" aria-pressed="false">60 2 Slots</button><button value="90" aria-pressed="true">90 Min 2 Slots</button><button value="120" aria-pressed="false">120 2 tijdsloten</button>
 <button>Double</button><div><span>19:00</span><span>20:00</span></div></section>
 <section class="pageCard"><h1>Wedstrijden</h1><span>18:30</span></section>
 <script>document.querySelectorAll('button[value]').forEach(b=>b.onclick=()=>{document.querySelectorAll('button[value]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))})</script>`);

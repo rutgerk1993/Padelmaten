@@ -2,7 +2,7 @@
 const { randomUUID } = require('node:crypto');
 
 const CLUBS = Object.freeze([
-  { name: 'Padelhal Joure', url: 'https://padelhaljoure.bookaball.com/nl/bookings/create', provider: 'bookaball' },
+  { name: 'Padelhal Joure', url: 'https://padelhaljoure.bookaball.com/nl/bookings/create?club=103', provider: 'bookaball' },
   { name: 'T.V. Joure', url: 'https://meetandplay.nl/club/07450?sport=padel', provider: 'meet' },
   { name: 'Padelclub Lemmer', url: 'https://playtomic.com/clubs/padelclub-lemmer', provider: 'playtomic' },
   { name: 'Plaza Padel Sneek', url: 'https://playtomic.com/clubs/plaza-padel-sneek', provider: 'playtomic' },
@@ -45,7 +45,7 @@ function normalize(club, value, spec) {
     if(!known||slot.count<spec.courts)continue;
     if(spec.courts===2&&value.status==='indicative')continue;
     const price = typeof slot.price==='number' && Number.isFinite(slot.price) && slot.price>=0 && slot.price<10000 ? slot.price : null;
-    const n={ club:club.name, start:slot.start, price, count:slot.count, countExact:slot.countExact===true, url:club.provider==='pdl'?club.url+'&date='+spec.date:club.url, indicative:value.status==='indicative', surface: ['Binnen','Buiten','Gemengd'].includes(slot.surface)?slot.surface:null };
+    const n={ club:club.name, start:slot.start, price, count:slot.count, countExact:slot.countExact===true, url:club.provider==='pdl'?club.url+'&date='+spec.date+'&duration='+spec.duration:club.url, indicative:value.status==='indicative', surface: ['Binnen','Buiten','Gemengd'].includes(slot.surface)?slot.surface:null };
     const previous=perTime.get(n.start);
     if(!previous||n.count>previous.count)perTime.set(n.start,n);
   }

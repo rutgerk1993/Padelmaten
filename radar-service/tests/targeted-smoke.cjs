@@ -1,5 +1,5 @@
 'use strict';
-// Authorized targeted, public, read-only smoke run. No Firebase, auth, reservations,
+// Second and final authorized targeted public read-only smoke run; verify the corrected direct URL and localization. No Firebase, auth, reservations,
 // payment, messaging, availability details in logs, external API credentials,
 // or Playtomic. Do not retry if external sources reject requests.
 const {CLUBS,inputSpec,normalize}=require('../core.cjs');

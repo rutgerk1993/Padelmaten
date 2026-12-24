@@ -52,14 +52,14 @@ async function pdl(p,spec,signal,progress,mark=()=>{}){
  mark("cookievenster");await cookie(p);
  mark("geselecteerde datum bevestigen");const d=p.locator('button[aria-label="'+label+'"][aria-pressed=true]');
  await d.waitFor();
- mark('duurfilter laden');const button=p.locator('button[value="'+duration+'"][aria-pressed]').filter({hasText:/Slots/});
+ mark('duurfilter laden');const button=p.locator('button[value="'+duration+'"][aria-pressed]').filter({hasText:/\d+\s*(?:Slots?|tijdslot(?:en)?|beschikbare tijdsloten)/i});
  await button.waitFor();
  mark('duur instellen');if(await button.getAttribute('aria-pressed')!=='true')await button.click();
- await p.waitForFunction(d=>[...document.querySelectorAll('button[value="'+d+'"]')].some(b=>b.getAttribute('aria-pressed')==='true'&&/\d+ Slots/.test(b.innerText)),duration);
+ await p.waitForFunction(d=>[...document.querySelectorAll('button[value="'+d+'"]')].some(b=>b.getAttribute('aria-pressed')==='true'&&/\d+\s*(?:Slots?|tijdslot(?:en)?|beschikbare tijdsloten)/i.test(b.innerText)),duration);
  await p.waitForTimeout(350);
  mark('selectie bevestigen');const labelText=await text(button);
  check(await d.isVisible()&&await button.getAttribute('aria-pressed')==='true'&&await p.getByRole('button',{name:'Double',exact:true}).isVisible(),'Onzekere selectie');
- const count=Number(labelText.match(/(\d+) Slots/)?.[1]);
+ const count=Number(labelText.match(/(\d+)\s*(?:Slots?|tijdslot(?:en)?|beschikbare tijdsloten)/i)?.[1]);
  check(Number.isFinite(count),'Geen beschikbaarheidsaantal');
  mark('tijden lezen');const section=p.locator('.pageCard').filter({has:p.getByRole('heading',{name:'Padel boeken',exact:true})});
  // Only spans inside the booking card, never those of matches or events.
@@ -172,7 +172,7 @@ async function browser(){
 }
 const hosts={
  bookaball:new Set(['padelhaljoure.bookaball.com']),
- pdl:new Set(['player.padelos.co','api.padelos.co']),
+ pdl:new Set(['player.padelos.co','api.padelos.co','i18n.padelos.co']),
  meet:new Set(['meetandplay.nl','www.meetandplay.nl']),
  playtomic:new Set(['playtomic.com','www.playtomic.com'])
 };
@@ -192,7 +192,7 @@ function makeAdapters({playtomicApproved=false}={}){
   if(club.provider==='playtomic'&&!playtomicApproved)return {status:'permission',slots:[]};
   if(club.provider==='pdl'&&spec.courts===2)return {status:'unsupported',slots:[]};
   let context,stage='browser starten',httpStatus=null;
-  const blockedCriticalHosts=new Set();
+  const blockedCriticalHosts=new Set(), blockedRequestTypes=new Set();
   const mark=s=>{stage=s};
   const close=()=>context?.close().catch(()=>{});
   signal.addEventListener('abort',close,{once:true});
@@ -207,19 +207,19 @@ function makeAdapters({playtomicApproved=false}={}){
     if(['image','media','font'].includes(r.resourceType()))return route.abort('blockedbyclient');
     if(routeAllowed(r.url(),r.method(),club.provider))return route.continue();
     if(['script','stylesheet','xhr','fetch'].includes(r.resourceType())){
-     try{const u=new URL(r.url());if(u.protocol==='https:'&&/^[a-z0-9.-]{1,253}$/i.test(u.hostname)&&blockedCriticalHosts.size<20)blockedCriticalHosts.add(u.hostname)}catch{}
+     try{const u=new URL(r.url());if(u.protocol==='https:'&&/^[a-z0-9.-]{1,253}$/i.test(u.hostname)&&blockedCriticalHosts.size<20){blockedCriticalHosts.add(u.hostname); if(blockedRequestTypes.size<20){const staticSegments=new Set(['api','v1','v2','v3','nl','en','graphql','bookings','booking','times','time-slots','availability','available','slots','clubs','club','resources','courts','durations','filters','locations','create','calendar','dates','query','search']);const shape=u.pathname.split('/').filter(Boolean).map(seg=>staticSegments.has(seg)?seg:'_').join('/');blockedRequestTypes.add(r.method()+' '+u.hostname+'/'+shape+' '+r.resourceType());}}}catch{}
     }
     return route.abort('blockedbyclient');
    });
    if(context.routeWebSocket)await context.routeWebSocket('**/*',ws=>ws.close());
    const p=await context.newPage();
    p.setDefaultTimeout(9000);p.setDefaultNavigationTimeout(12000);
-   const url=club.provider==='pdl'?club.url+'&date='+spec.date:club.url;
+   const url=club.provider==='pdl'?club.url+'&date='+spec.date+'&duration='+spec.duration:club.url;
    mark('kalender openen');const res=await p.goto(url,{waitUntil:'domcontentloaded'});
    httpStatus=res?.status()??null;check(res?.ok(),'Bron niet bereikbaar');
    mark('kalender lezen');return await readers[club.provider](p,spec,signal,progress,mark);
   }catch(error){
-   if(onDiagnostic)onDiagnostic({stage,httpStatus,blockedCriticalHosts:[...blockedCriticalHosts].sort()});
+   if(onDiagnostic)onDiagnostic({stage,httpStatus,blockedCriticalHosts:[...blockedCriticalHosts].sort(),blockedRequestTypes:[...blockedRequestTypes].sort()});
    throw error;
   }finally{signal.removeEventListener('abort',close);await close()}
  }

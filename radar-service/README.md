@@ -31,7 +31,7 @@ van main, Firebase, billing, accounts, echte reserveringen, meldingen of betalin
 Manuele, uitsluitend lezende controles op de openbare clubkalenders:
 | Locatie | Bron | Observatie |
 | --- | --- | --- |
-| Padelhal Joure | https://padelhaljoure.bookaball.com/nl/bookings/create | native aantal 1/2, dubbelbaan, actuele tijdvakken, totaalprijs twee banen zichtbaar |
+| Padelhal Joure | https://padelhaljoure.bookaball.com/nl/bookings/create?club=103 | native aantal 1/2, dubbelbaan, actuele tijdvakken, totaalprijs twee banen zichtbaar |
 | TV Joure | https://meetandplay.nl/club/07450?sport=padel | twee onderscheiden dubbelbanen, 60 min, prijs bij 19:00; 90 min fallback expliciet gemeld |
 | Ready Again | https://meetandplay.nl/club/07807?sport=padel | afzonderlijke dubbelbanen met prijs |
 | De Vliegende Bal | https://meetandplay.nl/club/08706?sport=padel | afzonderlijke dubbelbanen met prijs |
@@ -78,7 +78,7 @@ Totale parallelle duur 12,9 s. Drie van vijf bronnen gaven een geldige
 technische uitkomst; er waren geen positieve beschikbaarheidsresultaten.
 Dit bewijst niet dat de vijf automatische koppelingen betrouwbaar zijn voor
 alle data/duurcombinaties, noch dat de onvolledige bronnen volledig bezet zijn.
-De exacte oorzaken van de twee bronfouten moeten nader worden vastgesteld.
+De gerichte diagnose (https://github.com/rutgerk1993/Padelmaten/actions/runs/51574379448) bevestigt HTTP 200 voor beide bronnen, maar de speelduurfilter werd niet geladen. In de reeds geopende openbare kalenders zijn de duurfilters wel aangetroffen. De Bookaball-link gebruikt nu de daadwerkelijk geselecteerde club (club=103); PlayPDL krijgt de geselecteerde duur mee en uitsluitend GET/HEAD/OPTIONS voor het eigen i18n-subdomein. Onbekende POST-verzoeken blijven geblokkeerd. De laatste gerichte proef moet aantonen of deze correcties volstaan.
 Geen vrijgave of claim van een werkende productie-Banenradar.
 De productie-meldingenworkflow blijft op main ongewijzigd.
 
