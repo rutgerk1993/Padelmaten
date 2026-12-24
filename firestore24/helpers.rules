@@ -58,17 +58,30 @@
     }
     function host25(k) { return k.matches('^guest25-.+$') ? k[8:k.size()] : k; }
     function seedKeys25(s) { return [s[0].key,s[1].key,s[2].key,s[3].key]; }
-    function knownSeat25(d,seed,keys,n) {
+    function knownSeat25(d,seed,keys,n,spec) {
       let k=seed.key;
       let u=host25(k);
-      return u in d.signups && d.get('confirmed25',{}).get(u,{}).get(string(n),'')==key25(d,n)
+      return u in d.signups && d.get('confirmed25',{}).get(u,{}).get(string(n),'')==spec
         && (k==u ? (d.signups[u] is timestamp && seed.at==d.signups[u].toMillis())
           : (u in keys && u in d.get('guests25',{}) && d.guests25[u].at is timestamp && seed.at==d.guests25[u].at.toMillis()));
     }
     function fourSeats25(d,s,n,booker) {
-      return validSeeds(s) && s.size()==4 && seedKeys25(s).toSet().size()==4 && booker in seedKeys25(s)
-        && knownSeat25(d,s[0],seedKeys25(s),n) && knownSeat25(d,s[1],seedKeys25(s),n)
-        && knownSeat25(d,s[2],seedKeys25(s),n) && knownSeat25(d,s[3],seedKeys25(s),n);
+      let keys=seedKeys25(s);
+      let spec=key25(d,n);
+      return s.size()==4 && keys.toSet().size()==4 && booker in keys
+        && knownSeat25(d,s[0],keys,n,spec) && knownSeat25(d,s[1],keys,n,spec)
+        && knownSeat25(d,s[2],keys,n,spec) && knownSeat25(d,s[3],keys,n,spec);
+    }
+    function bookingFields25(d) {
+      return d.keys().hasAll(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid'])
+        && d.time is string && (d.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') || (d.time=='' && d.booker==''))
+        && d.club is string && d.club.size()<=150 && d.booker is string && d.booker.size()<=128
+        && d.bookerLabel is string && d.bookerLabel.size()<=80 && payLink(d)
+        && d.price is number && d.price>=0 && d.price<=10000
+        && d.deadline is string && d.deadline.size()<=30
+        && d.link is string && d.link.size()<=1000 && (d.link=='' || d.link.matches('^https?://.*$'))
+        && d.note is string && d.note.size()<=300
+        && d.paid is list && d.paid.size()<=100 && d.legacyPaid is list && d.legacyPaid.size()<=8;
     }
     function bookingTime25(d,n,b) {
       let p=proposed25(d,n);
@@ -77,7 +90,7 @@
     function firstBooking25(d) {
       let old=resource.data;
       let changes=d.diff(old).affectedKeys();
-      return d.duration==old.duration && changes.hasOnly(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid','tikkie','duration','bookedRoster25'])
+      return bookingFields25(d) && (!('bookedRoster25' in d) || validSeeds(d.bookedRoster25)) && d.duration==old.duration && changes.hasOnly(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid','tikkie','duration','bookedRoster25'])
         && (old.booker=='' ?
           (d.booker==request.auth.uid && d.paid.size()==0 && d.legacyPaid.size()==0
             && d.duration==old.duration && d.capacity==4 && d.get('bookedRoster25',[]).size()==4
@@ -92,7 +105,7 @@
     function secondBooking25(d) {
       let old=resource.data.get('second',null);
       let b=d.get('second',null);
-      return d.diff(resource.data).affectedKeys().hasOnly(['second','capacity'])
+      return (b==null || validSecond(b)) && d.diff(resource.data).affectedKeys().hasOnly(['second','capacity'])
         && (old==null ?
           (b!=null && resource.data.booker!='' && resource.data.capacity==4 && d.capacity==8
             && b.booker==request.auth.uid && b.paid.size()==0 && b.legacyPaid.size()==0
@@ -111,7 +124,9 @@
       let old=resource.data;
       let u=request.auth.uid;
       let c=d.diff(old).affectedKeys();
-      return c.hasOnly(['signups','maybeSignups','guests25','confirmed25'])
+      return d.signups is map && d.signups.size()<=100 && d.get('maybeSignups',{}) is map && d.get('maybeSignups',{}).size()<=100
+        && d.get('confirmed25',{}) is map && d.get('confirmed25',{}).size()<=100 && d.get('guests25',{}) is map && d.get('guests25',{}).size()<=100
+        && c.hasOnly(['signups','maybeSignups','guests25','confirmed25'])
         && ownSignup(d) && ownGuest25(d) && ownConfirm25(d)
         && (u in d.signups || (!(u in d.get('confirmed25',{})) && !(u in d.get('guests25',{}))))
         && (!anyPaid25(old) || (d.signups==old.signups && d.get('guests25',{})==old.get('guests25',{})));
@@ -120,7 +135,8 @@
       let old=resource.data;
       let p=d.get('proposal25',{});
       let prev=old.get('proposal25',{});
-      return request.auth.uid in old.signups && d.diff(old).affectedKeys().hasOnly(['proposal25','confirmed25'])
+      return p is map && p.keys().hasOnly(['1','2']) && (!('1' in p) || proposalValid25(p['1'],d)) && (!('2' in p) || proposalValid25(p['2'],d))
+        && request.auth.uid in old.signups && d.diff(old).affectedKeys().hasOnly(['proposal25','confirmed25'])
         && d.get('confirmed25',{}).size()==0 && !anyPaid25(old)
         && ((old.booker=='' && p.diff(prev).affectedKeys().hasOnly(['1']))
           || (old.booker!='' && old.get('second',null)==null && p.diff(prev).affectedKeys().hasOnly(['2'])));
@@ -155,4 +171,16 @@
       return d.get('confirmed25',{}).size()==0 && d.get('guests25',{}).size()==0
         && d.get('proposal25',{}).size()==0 && !('bookedRoster25' in d)
         && d.booker=='' && d.get('second',null)==null && d.paid.size()==0 && d.legacyPaid.size()==0;
+    }
+    function matchUpdate25(gid,d) {
+      let old=resource.data;
+      let c=d.diff(old).affectedKeys();
+      return c.hasAny(['second','capacity']) ? (!old.cancelled && secondBooking25(d)) :
+        c.hasAny(['booker','bookerLabel','time','duration','club','price','deadline','link','note','paid','legacyPaid','tikkie']) ? (!old.cancelled && firstBooking25(d)) :
+        c.hasAny(['bookedRoster25']) ? (!old.cancelled && replacement25(d)) :
+        c.hasAny(['proposal25']) ? (!old.cancelled && proposalUpdate25(d)) :
+        c.hasOnly(['attendance']) ? (!old.cancelled && attendanceUpdate(d)) :
+        c.hasOnly(['signups','maybeSignups','guests25','confirmed25']) ?
+          ((!old.cancelled && ownPlanning25(d)) || (admin(gid) && validMatch(d) && adminPlanning25(gid,d))) :
+        (admin(gid) && validMatch(d) && adminPlanning25(gid,d));
     }

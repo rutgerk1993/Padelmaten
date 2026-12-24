@@ -19,11 +19,11 @@ try{
  await assertSucceeds(updateDoc(local('bob',base+'/players/bob'),{playPrefs25:{max:1,rest:true,hand:'right',side:'left'}}));
  await assertFails(updateDoc(local('bob',base+'/players/alice'),{playPrefs25:{max:7,rest:false,hand:'',side:''}}));
  await assertFails(updateDoc(local('bob',match),{'confirmed25.alice':{'1':'18:00–20:00/90'}}));
- for(const u of users.slice(0,4))await assertSucceeds(updateDoc(local(u,match),{['confirmed25.'+u]:{'1':'18:00–20:00/90'}}));
- const seeds=users.slice(0,4).map(u=>({key:u,at:at.toMillis()}));
+ console.log('TEST: four confirmations');for(const u of users.slice(0,4))await assertSucceeds(updateDoc(local(u,match),{['confirmed25.'+u]:{'1':'18:00–20:00/90'}}));
+ console.log('TEST: valid booking');const seeds=users.slice(0,4).map(u=>({key:u,at:at.toMillis()}));
  await assertFails(updateDoc(local('alice',match),{booker:'alice',time:'19:00',price:40,club:'Test'}));
  await assertSucceeds(updateDoc(local('alice',match),{booker:'alice',time:'19:00',price:40,club:'Test',bookedRoster25:seeds}));
- await assertFails(updateDoc(local('bob',match),{tikkie:'https://tikkie.me/pay/fake'}));
+ console.log('TEST: payment rights');await assertFails(updateDoc(local('bob',match),{tikkie:'https://tikkie.me/pay/fake'}));
  await assertFails(updateDoc(local('admin',match),{tikkie:'https://tikkie.me/pay/fake'}));
  await assertSucceeds(updateDoc(local('alice',match),{tikkie:'https://tikkie.me/pay/fake'}));
  await assertSucceeds(updateDoc(local('alice',match),{paid:['bob']}));
@@ -35,7 +35,7 @@ try{
  await assertFails(updateDoc(local('admin',match),{cancelled:true}));
  await assertFails(updateDoc(local('bob',match),{'signups.bob':serverTimestamp()}));
  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),match)));
- await seed(match,{...m,signups:{alice:at,bob:at,chris:at}});
+ console.log('TEST: guest booking');await seed(match,{...m,signups:{alice:at,bob:at,chris:at}});
  await assertSucceeds(updateDoc(local('bob',match),{'guests25.bob':{name:'Gast',at:serverTimestamp()}}));
  await assertFails(updateDoc(local('bob',match),{'guests25.alice':{name:'Niet van Bob',at:serverTimestamp()}}));
  await assertFails(updateDoc(local('bob',match),{'guests25.bob':{name:'x'.repeat(41),at:serverTimestamp()}}));

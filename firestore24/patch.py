@@ -29,12 +29,7 @@ def patch(src):
               || bookingUpdate(request.resource.data) || secondUpdate(request.resource.data) || attendanceUpdate(request.resource.data))));'''
     b='''          && emptyNew25(request.resource.data)
           && (admin(gid) || (matchId == 'day-' + request.resource.data.date && regularCreate(request.resource.data)));
-        allow update: if member(gid) && validMatch(request.resource.data)
-          && (adminPlanning25(gid,request.resource.data)
-            || (resource.data.cancelled == false &&
-              (ownPlanning25(request.resource.data) || proposalUpdate25(request.resource.data)
-              || firstBooking25(request.resource.data) || secondBooking25(request.resource.data)
-              || replacement25(request.resource.data) || attendanceUpdate(request.resource.data))));'''
+        allow update: if member(gid) && matchUpdate25(gid,request.resource.data);'''
     one(a,b)
     # Never permit settled offset rollback via administrator bypass.
     one("allow delete: if admin(gid) || (member(gid) && resource.data.state == 'ask'\n          && request.auth.uid in [resource.data.booker,resource.data.payer]);","allow delete: if member(gid) && resource.data.state == 'ask'\n          && (admin(gid) || request.auth.uid in [resource.data.booker,resource.data.payer]);")
