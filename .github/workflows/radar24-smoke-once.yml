@@ -1,0 +1,30 @@
+name: Banenradar 24 - eenmalige openbare bronproef
+on:
+  push:
+    branches:
+      - test/banenradar-24
+    paths:
+      - radar-service/tests/live-smoke.cjs
+permissions:
+  contents: read
+jobs:
+  public-smoke-once:
+    if: github.ref == 'refs/heads/test/banenradar-24' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies
+        working-directory: radar-service
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium
+        working-directory: radar-service
+        run: npx playwright-core install --with-deps chromium
+      - name: Read public calendars once (no retries)
+        working-directory: radar-service
+        run: node tests/live-smoke.cjs
