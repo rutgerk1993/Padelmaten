@@ -58,19 +58,27 @@
     }
     function host25(k) { return k.matches('^guest25-.+$') ? k[8:k.size()] : k; }
     function seedKeys25(s) { return [s[0].key,s[1].key,s[2].key,s[3].key]; }
-    function knownSeat25(d,seed,keys,n,spec) {
-      let k=seed.key;
-      let u=host25(k);
-      return u in d.signups && d.get('confirmed25',{}).get(u,{}).get(string(n),'')==spec
-        && (k==u ? (d.signups[u] is timestamp && seed.at==d.signups[u].toMillis())
-          : (u in keys && u in d.get('guests25',{}) && d.guests25[u].at is timestamp && seed.at==d.guests25[u].at.toMillis()));
+    function seatTime25(d,seed,u,keys) {
+      return seed.keys().hasOnly(['key','at']) && seed.at is number
+        && (seed.key==u ? seed.at==d.signups[u].toMillis()
+          : u in keys && seed.at==d.guests25[u].at.toMillis());
     }
     function fourSeats25(d,s,n,booker) {
       let keys=seedKeys25(s);
+      let a=host25(keys[0]);
+      let b=host25(keys[1]);
+      let c=host25(keys[2]);
+      let e=host25(keys[3]);
+      let people=[a,b,c,e];
       let spec=key25(d,n);
+      let part=string(n);
+      let cf=d.get('confirmed25',{});
       return s.size()==4 && keys.toSet().size()==4 && booker in keys
-        && knownSeat25(d,s[0],keys,n,spec) && knownSeat25(d,s[1],keys,n,spec)
-        && knownSeat25(d,s[2],keys,n,spec) && knownSeat25(d,s[3],keys,n,spec);
+        && d.signups.keys().hasAll(people) && cf.keys().hasAll(people)
+        && cf[a].get(part,'')==spec && cf[b].get(part,'')==spec
+        && cf[c].get(part,'')==spec && cf[e].get(part,'')==spec
+        && seatTime25(d,s[0],a,keys) && seatTime25(d,s[1],b,keys)
+        && seatTime25(d,s[2],c,keys) && seatTime25(d,s[3],e,keys);
     }
     function bookingFields25(d) {
       return d.keys().hasAll(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid'])
@@ -90,7 +98,7 @@
     function firstBooking25(d) {
       let old=resource.data;
       let changes=d.diff(old).affectedKeys();
-      return bookingFields25(d) && (!('bookedRoster25' in d) || validSeeds(d.bookedRoster25)) && d.duration==old.duration && changes.hasOnly(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid','tikkie','duration','bookedRoster25'])
+      return bookingFields25(d) && d.duration==old.duration && changes.hasOnly(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid','tikkie','duration','bookedRoster25'])
         && (old.booker=='' ?
           (d.booker==request.auth.uid && d.paid.size()==0 && d.legacyPaid.size()==0
             && d.duration==old.duration && d.capacity==4 && d.get('bookedRoster25',[]).size()==4
@@ -105,7 +113,7 @@
     function secondBooking25(d) {
       let old=resource.data.get('second',null);
       let b=d.get('second',null);
-      return (b==null || validSecond(b)) && d.diff(resource.data).affectedKeys().hasOnly(['second','capacity'])
+      return (b==null || (b is map && b.keys().hasOnly(['booker','bookerLabel','time','club','price','deadline','link','note','paid','legacyPaid','firstSeeds','secondSeeds','tikkie']) && bookingFields25(b))) && d.diff(resource.data).affectedKeys().hasOnly(['second','capacity'])
         && (old==null ?
           (b!=null && resource.data.booker!='' && resource.data.capacity==4 && d.capacity==8
             && b.booker==request.auth.uid && b.paid.size()==0 && b.legacyPaid.size()==0
