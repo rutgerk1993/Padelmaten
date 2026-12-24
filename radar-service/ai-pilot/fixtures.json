@@ -1,0 +1,122 @@
+[
+  {
+    "image": "fixture-60.png",
+    "spec": {
+      "date": "2027-01-03",
+      "duration": 60,
+      "courts": 1,
+      "surface": "Binnen",
+      "from": "18:00",
+      "to": "20:00"
+    },
+    "visible": [
+      {
+        "start": "18:00",
+        "price": "\u20ac35"
+      },
+      {
+        "start": "18:30",
+        "price": "\u20ac35"
+      },
+      {
+        "start": "19:00",
+        "price": "\u20ac35"
+      },
+      {
+        "start": "19:30",
+        "price": "\u20ac35"
+      },
+      {
+        "start": "20:00",
+        "price": "\u20ac35"
+      }
+    ],
+    "expected": [
+      {
+        "start": "18:00",
+        "status": "free",
+        "price": 35.0
+      },
+      {
+        "start": "18:30",
+        "status": "waitlist",
+        "price": 35.0
+      },
+      {
+        "start": "19:00",
+        "status": "free",
+        "price": 35.0
+      },
+      {
+        "start": "19:30",
+        "status": "unavailable",
+        "price": 35.0
+      },
+      {
+        "start": "20:00",
+        "status": "free",
+        "price": 35.0
+      }
+    ]
+  },
+  {
+    "image": "fixture-90.png",
+    "spec": {
+      "date": "2027-01-04",
+      "duration": 90,
+      "courts": 2,
+      "surface": "Binnen",
+      "from": "18:00",
+      "to": "20:00"
+    },
+    "visible": [
+      {
+        "start": "18:00",
+        "price": "\u20ac105,00"
+      },
+      {
+        "start": "18:30",
+        "price": "\u20ac105,00"
+      },
+      {
+        "start": "19:00",
+        "price": "\u20ac0"
+      },
+      {
+        "start": "19:30",
+        "price": "\u20ac105,00"
+      },
+      {
+        "start": "20:00",
+        "price": "\u20ac105,00"
+      }
+    ],
+    "expected": [
+      {
+        "start": "18:00",
+        "status": "waitlist",
+        "price": 105.0
+      },
+      {
+        "start": "18:30",
+        "status": "free",
+        "price": 105.0
+      },
+      {
+        "start": "19:00",
+        "status": "unavailable",
+        "price": 0.0
+      },
+      {
+        "start": "19:30",
+        "status": "free",
+        "price": 105.0
+      },
+      {
+        "start": "20:00",
+        "status": "waitlist",
+        "price": 105.0
+      }
+    ]
+  }
+]

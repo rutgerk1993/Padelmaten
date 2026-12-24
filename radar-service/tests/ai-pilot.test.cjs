@@ -1,0 +1,17 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {validate,classify}=require('../ai-pilot/calendar-ai.cjs');
+const fixtures=require('../ai-pilot/fixtures.json');
+const fixture=fixtures[0], spec=fixture.spec, visible=fixture.visible;
+const good={date:spec.date,duration:spec.duration,courts:spec.courts,surface:spec.surface,slots:fixture.expected.map((x,i)=>({start:x.start,status:x.status,price:visible[i].price}))};
+const args={project:'padelmaten-radar-test',image:fs.readFileSync(path.join(__dirname,'../ai-pilot',fixture.image)),spec,visible,getToken:async()=>'TEST_ONLY'};
+test('valid calendar separates free, waitlist and unavailable',()=>assert.deepEqual(validate(good,spec,visible),fixture.expected));
+test('rejects shifted date / duration / court count / surface',()=>{for(const shift of [{date:'2027-01-02'},{duration:90},{courts:2},{surface:'Buiten'}])assert.throws(()=>validate({...good,...shift},spec,visible));});
+test('rejects fabricated start and missing/duplicate slots',()=>{for(const slots of [good.slots.slice(1),[...good.slots.slice(1),good.slots[1]],[...good.slots.slice(1),{...good.slots[0],start:'21:00'}]])assert.throws(()=>validate({...good,slots},spec,visible));});
+test('rejects incorrect price and conflicting status',()=>{assert.throws(()=>validate({...good,slots:[{...good.slots[0],price:'€25'},...good.slots.slice(1)]},spec,visible));assert.throws(()=>validate(good,spec,[{...visible[0],status:'waitlist'},...visible.slice(1)]));});
+test('mock request sends only image and instructions, no model tools, validates output',async()=>{let calls=0;const r=await classify({...args,fetchFn:async(url,request)=>{calls++;assert.ok(url.includes('/projects/padelmaten-radar-test/locations/global/'));const body=JSON.parse(request.body);assert.equal(body.tools,undefined);assert.equal(body.contents[0].parts[0].inlineData.mimeType,'image/png');return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(good)}]}}]})};}});assert.equal(calls,1);assert.deepEqual(r.rows,fixture.expected);});
+test('error and truncated result fail closed, no retry',async()=>{let calls=0;await assert.rejects(classify({...args,fetchFn:async()=>{calls++;return {ok:false,status:429};}}),/429/);assert.equal(calls,1);await assert.rejects(classify({...args,fetchFn:async()=>({ok:true,json:async()=>({candidates:[{finishReason:'MAX_TOKENS'}]})})}),/afgebroken/);});
+test('reject production project before any network call',async()=>{await assert.rejects(classify({...args,project:'padelmaten',fetchFn:()=>{throw Error('no network');}}),/testproject/);});
