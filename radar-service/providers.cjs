@@ -14,54 +14,54 @@ async function change(p,action,endpoint){
  // The response must have reached the calendar UI, not just the network.
  await p.waitForTimeout(300);
 }
-async function bookaball(p,spec){
+async function bookaball(p,spec,signal,progress,mark=()=>{}){
  const {date,duration,courts}=spec;
  if(spec.surface==='Buiten')return {status:'no_slots',slots:[]};
  const dur=p.locator('#bookings-date-step-duration-'+duration),d=p.locator('#bookings-date-step-calendar-day-'+date);
- await dur.waitFor();await p.waitForTimeout(250);
+ mark("duurfilter laden");await dur.waitFor();await p.waitForTimeout(250);
  const selected=l=>l.evaluate(e=>e.classList.contains('bg-secondary-brand-color'));
  const count=p.locator('#bookings-size-step-select-courtCount-listbox-button');
- await count.waitFor();
+ mark("baanaantalfilter laden");await count.waitFor();
  const countLabel=courts===1?'1 Baan':'2 Banen';
  if(await text(count)!==countLabel){
-  await count.click();
+  mark("baanaantal instellen");await count.click();
   const option=p.getByRole('option',{name:countLabel,exact:true});
   await change(p,()=>option.click(),'/bookings/times');
  }
- if(!await selected(dur))await change(p,()=>dur.click(),'/bookings/times');
+ mark('duur instellen');if(!await selected(dur))await change(p,()=>dur.click(),'/bookings/times');
  // A 14-day booking horizon is not the same as sold out. Do not select
  // unavailable dates or infer availability from a neighboring month.
- for(let i=0;i<2&&!await d.isVisible();i++){
+ mark("datum zoeken");for(let i=0;i<2&&!await d.isVisible();i++){
   const next=p.locator('#bookings-date-step-calendar-arrow-forward');
   if(!await next.isVisible()||!await next.evaluate(e=>e.classList.contains('cursor-pointer')))break;
   await next.click();await p.waitForTimeout(150);
  }
  if(!await d.isVisible()||await d.evaluate(e=>e.matches('[disabled],[aria-disabled=true],.cursor-not-allowed')||e.closest('[disabled],[aria-disabled=true]')))return {status:'outside_window',slots:[]};
- if(!await selected(d))await change(p,()=>d.click(),'/bookings/times');
+ mark('datum instellen');if(!await selected(d))await change(p,()=>d.click(),'/bookings/times');
  check(await selected(d)&&await selected(dur)&&await text(count)===countLabel&&/Double baan/i.test(await p.locator('body').innerText()),'Selectie niet bevestigd');
- const buttons=await p.locator('[data-e2e^="booking-time-"]').evaluateAll(es=>es.map(e=>({time:e.dataset.e2e.slice(13),price:e.querySelector('[id$="-price"]')?.innerText,free:e.classList.contains('cursor-pointer')&&!e.matches('.border-dashed,.line-through,.cursor-not-allowed,[disabled],[aria-disabled=true]')&&!e.querySelector('[id$="-spare"]')})));
+ mark('tijden lezen');const buttons=await p.locator('[data-e2e^="booking-time-"]').evaluateAll(es=>es.map(e=>({time:e.dataset.e2e.slice(13),price:e.querySelector('[id$="-price"]')?.innerText,free:e.classList.contains('cursor-pointer')&&!e.matches('.border-dashed,.line-through,.cursor-not-allowed,[disabled],[aria-disabled=true]')&&!e.querySelector('[id$="-spare"]')})));
  check(buttons.some(b=>/^\d\d:\d\d$/.test(b.time)),'Geen herkenbare tijdvakken');
  const slots=buttons.filter(b=>inRange(b.time,spec)&&b.free).map(b=>({start:b.time,price:euro(b.price),count:courts,countExact:false,surface:'Binnen'}));
  return {status:slots.length?'verified':'no_slots',slots};
 }
-async function pdl(p,spec){
+async function pdl(p,spec,signal,progress,mark=()=>{}){
  if(spec.surface==='Buiten')return {status:'no_slots',slots:[]};
  if(spec.courts===2)return {status:'unsupported',slots:[]}; // daily count is not concurrent court count
  const {date,duration}=spec;
  const label=new Date(date+'T12:00:00Z').toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Amsterdam'});
- await cookie(p);
- const d=p.locator('button[aria-label="'+label+'"][aria-pressed=true]');
+ mark("cookievenster");await cookie(p);
+ mark("geselecteerde datum bevestigen");const d=p.locator('button[aria-label="'+label+'"][aria-pressed=true]');
  await d.waitFor();
- const button=p.locator('button[value="'+duration+'"][aria-pressed]').filter({hasText:/Slots/});
+ mark('duurfilter laden');const button=p.locator('button[value="'+duration+'"][aria-pressed]').filter({hasText:/Slots/});
  await button.waitFor();
- if(await button.getAttribute('aria-pressed')!=='true')await button.click();
+ mark('duur instellen');if(await button.getAttribute('aria-pressed')!=='true')await button.click();
  await p.waitForFunction(d=>[...document.querySelectorAll('button[value="'+d+'"]')].some(b=>b.getAttribute('aria-pressed')==='true'&&/\d+ Slots/.test(b.innerText)),duration);
  await p.waitForTimeout(350);
- const labelText=await text(button);
+ mark('selectie bevestigen');const labelText=await text(button);
  check(await d.isVisible()&&await button.getAttribute('aria-pressed')==='true'&&await p.getByRole('button',{name:'Double',exact:true}).isVisible(),'Onzekere selectie');
  const count=Number(labelText.match(/(\d+) Slots/)?.[1]);
  check(Number.isFinite(count),'Geen beschikbaarheidsaantal');
- const section=p.locator('.pageCard').filter({has:p.getByRole('heading',{name:'Padel boeken',exact:true})});
+ mark('tijden lezen');const section=p.locator('.pageCard').filter({has:p.getByRole('heading',{name:'Padel boeken',exact:true})});
  // Only spans inside the booking card, never those of matches or events.
  const times=await section.locator('span').evaluateAll(es=>es.filter(e=>/^\d\d:\d\d$/.test(e.innerText.trim())&&e.getClientRects().length&&!e.closest('[disabled],[aria-disabled=true]')&&getComputedStyle(e).textDecorationLine!=='line-through').map(e=>e.innerText.trim()));
  if(count>0&&!times.length)throw Error('Tijdlijst niet herkenbaar');
@@ -186,12 +186,14 @@ function routeAllowed(raw,method,provider){
 }
 const readers={bookaball,pdl,meet,playtomic};
 function makeAdapters({playtomicApproved=false}={}){
- async function readOne(club,spec,signal,progress){
+ async function readOne(club,spec,signal,progress,onDiagnostic){
   // The public Playtomic calendar exists, but its terms limit reuse and
   // storage/distribution. Only the operator can enable after explicit approval.
   if(club.provider==='playtomic'&&!playtomicApproved)return {status:'permission',slots:[]};
   if(club.provider==='pdl'&&spec.courts===2)return {status:'unsupported',slots:[]};
-  let context;
+  let context,stage='browser starten',httpStatus=null;
+  const blockedCriticalHosts=new Set();
+  const mark=s=>{stage=s};
   const close=()=>context?.close().catch(()=>{});
   signal.addEventListener('abort',close,{once:true});
   try{
@@ -203,15 +205,22 @@ function makeAdapters({playtomicApproved=false}={}){
    await context.route('**/*',route=>{
     const r=route.request();
     if(['image','media','font'].includes(r.resourceType()))return route.abort('blockedbyclient');
-    return routeAllowed(r.url(),r.method(),club.provider)?route.continue():route.abort('blockedbyclient');
+    if(routeAllowed(r.url(),r.method(),club.provider))return route.continue();
+    if(['script','stylesheet','xhr','fetch'].includes(r.resourceType())){
+     try{const u=new URL(r.url());if(u.protocol==='https:'&&/^[a-z0-9.-]{1,253}$/i.test(u.hostname)&&blockedCriticalHosts.size<20)blockedCriticalHosts.add(u.hostname)}catch{}
+    }
+    return route.abort('blockedbyclient');
    });
    if(context.routeWebSocket)await context.routeWebSocket('**/*',ws=>ws.close());
    const p=await context.newPage();
    p.setDefaultTimeout(9000);p.setDefaultNavigationTimeout(12000);
    const url=club.provider==='pdl'?club.url+'&date='+spec.date:club.url;
-   const res=await p.goto(url,{waitUntil:'domcontentloaded'});
-   check(res?.ok(),'Bron niet bereikbaar');
-   return await readers[club.provider](p,spec,signal,progress);
+   mark('kalender openen');const res=await p.goto(url,{waitUntil:'domcontentloaded'});
+   httpStatus=res?.status()??null;check(res?.ok(),'Bron niet bereikbaar');
+   mark('kalender lezen');return await readers[club.provider](p,spec,signal,progress,mark);
+  }catch(error){
+   if(onDiagnostic)onDiagnostic({stage,httpStatus,blockedCriticalHosts:[...blockedCriticalHosts].sort()});
+   throw error;
   }finally{signal.removeEventListener('abort',close);await close()}
  }
  return {bookaball:readOne,pdl:readOne,meet:readOne,playtomic:readOne};

@@ -54,17 +54,33 @@ of een publieke per-baan beschikbaarheidsfeed beschikbaar stellen.
 Sportstad is bewust uitgezonderd; andere fouten worden nooit als vol gemeld.
 
 ## Teststatus per 24-12
-20 lokale fixture-, VM-, HTTP- en in-memory Firestore-tests groen.
-De echte Chromium-fixturetests zijn geschreven maar konden lokaal niet
-starten: de browserbinary ontbreekt, officiële Playwright-download krijgt 403.
-Daarom draait de aparte GitHub-workflow de browsertests met eigen geïnstalleerd
-Chromium, zonder toegang tot externe sites tijdens de browsertests. De test
-workflow gebruikt alleen loopbackdata, geen Firebase of secrets. De productie-
-meldingenworkflow krijgt in deze testbranch een main-only guard. Main is onveranderd.
+20 softwaretests en 5 Chromium-fixturetests geslaagd op GitHub Actions:
+https://github.com/rutgerk1993/Padelmaten/actions/runs/51573198020
 De frontendpatch is tegen de exacte index.html-basis succesvol toegepast en
 de volledige script-syntax is gecontroleerd. De Docker-image is nog niet gebouwd.
-Deze resultaten bewijzen niet de echte Cloud Run-responstijd of de productie-
-uitvoer van de automatische adapters. Geen vrijgave vóór staging.
+De fixturetests draaien op loopback zonder Firebase, secrets of echte clubdata.
+
+Na expliciete toestemming van Rutger is één beperkte, alleen-lezen proef
+uitgevoerd op vijf openbare bronnen. Zoekopdracht 29 december 2026,
+90 minuten, één dubbelbaan, start tussen 18:00–20:00. Geen herhaling,
+Playtomic, boeking, login, betaling of persoonsdata.
+https://github.com/rutgerk1993/Padelmaten/actions/runs/51573849767
+
+| Club | Uitkomst | Tijd |
+| --- | --- | --- |
+| T.V. Joure | Broncontrole afgerond, geen passende tijden teruggegeven | 4,7 s |
+| Ready Again Lemmer | Broncontrole afgerond, geen passende tijden teruggegeven | 4,7 s |
+| De Vliegende Bal Sneek | Broncontrole afgerond, geen passende tijden teruggegeven | 4,7 s |
+| Padelhal Joure | Bronfout (timeout of kalenderelement niet geladen) | 11,4 s |
+| PlayPDL Heerenveen | Bronfout (timeout of kalenderelement niet geladen) | 12,9 s |
+
+Totale parallelle duur 12,9 s. Drie van vijf bronnen gaven een geldige
+technische uitkomst; er waren geen positieve beschikbaarheidsresultaten.
+Dit bewijst niet dat de vijf automatische koppelingen betrouwbaar zijn voor
+alle data/duurcombinaties, noch dat de onvolledige bronnen volledig bezet zijn.
+De exacte oorzaken van de twee bronfouten moeten nader worden vastgesteld.
+Geen vrijgave of claim van een werkende productie-Banenradar.
+De productie-meldingenworkflow blijft op main ongewijzigd.
 
 ## Testen
 Vanaf de ongewijzigde basisrepo:
