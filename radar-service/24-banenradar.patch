@@ -206,8 +206,3 @@
   console.log('Banenradar',key,r.sources.length,'bronnen',r.slots.length,'starttijden')
   }
   return results
-@@ -118,4 +127,3 @@
-  root.collection('radarRequests23').onSnapshot(work,()=>process.exit(1))
-  setInterval(work,180000)
- }
--
