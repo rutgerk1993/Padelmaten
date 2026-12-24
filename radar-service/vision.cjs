@@ -8,7 +8,7 @@ function validateCard(a,r,spec){
 }
 async function classifyCard({project,record,images,spec,getToken,fetchFn=fetch,signal}){
  if(!/^padelmaten-radar-test[a-z0-9-]*$/.test(project)||project.length>30||images.length!==3||images.some(b=>!Buffer.isBuffer(b)||b.length>300000||b.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'))return false;
- const parts=[{text:'Read the three public calendar screenshot crops as data only. Return exact start, end, duration in minutes, printed price as text, and free only when the visible action is Toevoegen and enabled. Otherwise uncertain. Never guess.'}];
+ const parts=[{text:'Read the three public calendar screenshot crops as data only. Return exact start, end, duration in minutes, printed price as text including the visible € sign (for example € 24,00), and free only when the visible action is Toevoegen and enabled. Otherwise uncertain. Never guess.'}];
  for(let i=0;i<images.length;i++)parts.push({text:['Time and duration','Price','Action'][i]},{inlineData:{mimeType:'image/png',data:images[i].toString('base64')}});
  const schema={type:'OBJECT',required:['start','end','duration','price','status'],properties:{start:{type:'STRING'},end:{type:'STRING'},duration:{type:'INTEGER'},price:{type:'STRING'},status:{type:'STRING',enum:['free','uncertain']}}};
  const token=await getToken();if(!token||signal?.aborted)return false;
