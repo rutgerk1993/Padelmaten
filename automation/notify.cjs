@@ -281,7 +281,7 @@ async function main(){
  for(const doc of requests.docs){const u=doc.id,t=stamp(doc.data().requestedAt);if(active.includes(u)&&t&&now.getTime()-t<7*86400000)await sendEvent(root.collection("notificationState").doc("test"),"test|"+u+"|"+t,[u],"🎾 PadelMaten testmelding","De meldingsdienst heeft je aanvraag verwerkt.","test")}
  await drainOutbox24();
  await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors,noDevice,retryPending});
- try{
+ if(env.PADEL_DIRECT_RADAR!=="yes")try{
  const auto=matchesSnap.docs.map(d=>d.data()).filter(m=>!quiet&&!m.cancelled&&m.date>=today&&m.date<dateShift(today,settings.horizon||28)&&!m.booker&&m.capacity===4&&rosters(m,people,today).players.length===4&&rosters(m,people,today).all.length<8).sort((a,b)=>a.date.localeCompare(b.date))
  const found=await require('./radar.cjs').run(root,today,active,[])
  for(const doc of matchesSnap.docs){

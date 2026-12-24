@@ -1,0 +1,24 @@
+name: PadelMaten 24.0 read-only rules audit
+on:
+  push:
+    branches: ['release/24.0']
+    paths: ['radar-service/audit-outbox-rules.cjs', '.github/workflows/release24-rule-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/release/24.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix radar-service --ignore-scripts --no-audit --no-fund
+      - run: node --test radar-service/tests/rules24.test.cjs
+      - run: node radar-service/audit-outbox-rules.cjs READ_RULES_ONLY
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
