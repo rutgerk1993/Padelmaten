@@ -1,0 +1,31 @@
+name: PadelMaten 24.1 - isolated test preview
+on:
+  push:
+    branches: ['test/24.1-alle-verbeteringen']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/test/24.1-alle-verbeteringen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test testing25/product.test.cjs
+      - run: npm install --prefix testing25 --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
+      - run: npx --prefix testing25 playwright-core install --with-deps chromium
+      - run: node --test testing25/mobile25.browser.cjs
+        env:
+          PADEL_SCREENSHOTS: screenshots25
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-preview-24-1
+          path: screenshots25/
+          if-no-files-found: ignore

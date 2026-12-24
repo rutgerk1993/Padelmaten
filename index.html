@@ -1,5 +1,14 @@
 <!doctype html>
-<html lang="nl" class="boot30"><head><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><meta charset="utf-8"><link rel="preload" as="script" href="./firebase-config.js"><link rel="preconnect" href="https://www.gstatic.com"><noscript><style>html.boot30 body:before{content:"Schakel JavaScript in om PadelMaten te gebruiken."}</style></noscript><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta id="themeColor14" name="theme-color" content="#fff8ef"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes">
+<html lang="nl" class="boot30"><head><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><meta charset="utf-8"><link rel="preload" as="script" href="./firebase-config.js"><link rel="preconnect" href="https://www.gstatic.com"><noscript><style>html.boot30 body:before{content:"Schakel JavaScript in om PadelMaten te gebruiken."}
+/* 24.1: original palette; court depth is visual, no extra controls. */
+#view .court13 .field13{transform:perspective(900px) rotateX(10deg);transform-origin:center 50%;margin-bottom:20px;box-shadow:inset 0 0 0 3px var(--line),0 9px 0 var(--line),0 18px 22px rgba(0,0,0,.2)}
+#view .court13 .seat13:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#view .court13 .seat13:enabled:hover .avatar,#view .court13 .seat13:focus-visible .avatar{transform:translateY(-5px);transition:transform .18s ease}
+.check25,.grouped25{margin-bottom:12px}.booking25{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.booking25 .plain13{flex:1;min-width:0}.booking25 small{display:block;color:var(--muted)}
+.guest25{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+@media(prefers-reduced-motion:reduce){#view .court13 .field13,#view .court13 .seat13 .avatar{transition:none!important;animation:none!important;transform:none!important}}
+</style></noscript><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta id="themeColor14" name="theme-color" content="#fff8ef"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PadelMaten"><meta name="mobile-web-app-capable" content="yes"><title>PadelMaten</title><link rel="manifest" href="manifest.json?v=210"><link rel="icon" href="pm200-48.png"><link rel="apple-touch-icon" sizes="180x180" href="pm200-180.png">
 <style>
 :root{--ink:#16362c;--green:#145b43;--deep:#153a31;--lime:#d8f28b;--bg:#f4f6f1;--paper:#fff;--line:#dce4da;--muted:#66766d;--amber:#9a5d08;--red:#a94442;--shadow:0 6px 24px #16362c08}*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:10px 15px;font-weight:700;color:white;background:var(--green)}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #87b74c;outline-offset:3px}button.light{background:#e8eee6;color:var(--ink)}button.outline{background:#fff;color:var(--green);border:1px solid var(--line)}button.danger{background:#fbe8e4;color:#9e3632}button.quiet{color:var(--green);background:transparent;padding:5px 8px}a{color:var(--green);font-weight:700}h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-1.1px}h2{font-size:clamp(23px,3vw,32px);line-height:1.2;letter-spacing:-.7px}h3{font-size:19px;line-height:1.3;letter-spacing:-.25px}.muted,small{color:var(--muted)}small{font-size:13px}.topbar{background:var(--deep);color:#fff}.topinner{max-width:1080px;margin:auto;padding:16px 24px;display:flex;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px;flex:1}.brand img{width:44px;height:44px;border-radius:12px;border:1px solid #ffffff20;background:var(--deep)}.brand small{color:#d4e4d8;display:block;font-size:12px}.topbar button{background:var(--lime);color:var(--deep)}main{max-width:1080px;margin:auto;padding:22px 24px 110px}.intro{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap;margin-bottom:20px}.intro p{margin-top:5px}.notice{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#edf2eb;font-size:13px;margin:0 0 15px}.alert{background:#fff3dc;border:1px solid #e8c994;color:#724b11;border-radius:12px;padding:11px 14px;margin-bottom:12px}.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow)}.panel{margin-bottom:14px}.panel p{margin:7px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{display:flex;flex-direction:column;gap:12px}.card.hot{border-color:#b9d47e;box-shadow:0 4px 20px #90b04215}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.label{font-size:12px;line-height:1.3;padding:6px 9px;border-radius:99px;background:#edf1eb;color:var(--muted);font-weight:800;white-space:nowrap}.label.hot{background:var(--lime);color:var(--deep)}.label.warn{background:#fff0d3;color:var(--amber)}.label.good{background:#dceee0;color:var(--green)}.players{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.player{display:grid;justify-items:center;gap:5px;font-weight:650;font-size:12px;text-align:center;overflow-wrap:anywhere;min-width:0}.avatar{height:42px;width:42px;display:grid;place-items:center;border-radius:50%;background:#dfede1;color:var(--green);font-size:14px;font-weight:800}.avatar.empty{background:#f5f6f3;border:1px dashed #b6c8b7;color:var(--muted);font-size:23px;font-weight:400}.progress{height:6px;border-radius:8px;background:#e8ede7;overflow:hidden}.progress i{display:block;height:100%;background:#4b9669;border-radius:8px;transition:width .15s}.bookingline{background:#f1f5ef;border-radius:10px;padding:9px 11px;font-size:13px}.join{width:100%;font-size:17px;min-height:49px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button,.actions a{flex:1;min-width:max-content}details summary{cursor:pointer;color:var(--green);font-weight:650;padding:7px 0}details .actions{margin-top:8px}.section{margin:22px 0 12px}.section h3{margin-bottom:3px}.filters{display:flex;gap:7px;overflow:auto;margin:8px 0 19px;padding-bottom:3px;scrollbar-width:thin}.filters button{white-space:nowrap;flex-shrink:0}.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:7px 0 calc(7px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -4px 24px #16362c0a}.nav{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav button{background:white;color:var(--muted);font-size:12px;padding:7px 3px;border-radius:10px;display:grid;justify-items:center;gap:2px}.nav button.active{background:#e6f0dc;color:var(--deep)}.nav .symbol{font-size:21px;line-height:1.2}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label.field{display:grid;gap:4px;font-size:13px;font-weight:700}.full{grid-column:1/-1}input,select,textarea{border:1px solid #cdd8cd;border-radius:10px;background:white;color:var(--ink);padding:11px 12px;min-width:0;width:100%;min-height:44px}textarea{resize:vertical}.namebox{display:grid;gap:9px;margin-bottom:18px}.namebox form{display:flex;gap:8px;align-items:center}.namebox input{flex:1}.personline{display:flex;align-items:center;gap:10px}.personline strong{font-size:17px}.identity{margin:0 0 18px}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:11px}.datebtn{min-width:0;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 2px;min-height:86px;text-align:center;font-weight:500;display:grid;justify-items:center;align-content:center;gap:0}.datebtn b{font-size:22px;line-height:1.15}.datebtn small{font-size:11px;line-height:1.3}.datebtn.yes{background:#daecd5;border-color:#95b98c}.datebtn.maybe{background:#fff0d5;border-color:#e4c17e}.datebtn.no{background:#fae3e1;border-color:#dbaba6}.datebtn.selected{outline:2px solid #55854a;outline-offset:1px}.availabilitychoices{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}.availabilitychoices button{flex:1;min-width:95px;border:2px solid transparent;color:var(--ink);background:#edf1ea}.availabilitychoices .yes{background:#daecd5}.availabilitychoices .maybe{background:#fff0d5}.availabilitychoices .no{background:#fae3e1}.availabilitychoices .chosen{border-color:var(--green)}.recommendation{padding:13px 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.recommendation small{display:block}.listrow{padding:12px 0;border-top:1px solid var(--line)}.listrow:last-child{padding-bottom:0}.empty{padding:30px 16px;text-align:center;color:var(--muted)}.biglink{display:block;border-radius:12px;text-align:center;text-decoration:none;padding:13px;background:var(--green);color:white}.kbd{font:12px monospace;overflow-wrap:anywhere;background:#edf2ec;padding:10px;border-radius:8px}.loading{min-height:65px;display:grid;place-items:center}.status{position:fixed;z-index:9;bottom:90px;left:50%;transform:translateX(-50%);border-radius:12px;background:var(--deep);color:white;padding:11px 18px;max-width:90%;display:none;box-shadow:var(--shadow)}dialog{border:1px solid var(--line);border-radius:19px;max-width:min(540px,94vw);width:100%;padding:21px;color:var(--ink);max-height:88dvh;overflow:auto}dialog::backdrop{background:#122c25a8}.dialoghead{margin-bottom:13px}.dialoghead button{font-size:20px}.dialogfoot{margin-top:16px}.wide{width:100%}.flag{font-size:12px;font-weight:bold;color:var(--amber)}@media(max-width:680px){main{padding:16px 13px 100px}.topinner{padding:13px 15px}.brand img{width:40px;height:40px}h1{font-size:23px}.grid{grid-template-columns:1fr}.card,.panel{padding:15px}.namebox form{flex-wrap:wrap}.namebox form button{min-width:85px}.datebtn{min-height:78px}.datebtn small{font-size:10px}.datebtn b{font-size:20px}.recommendation{align-items:flex-start}.recommendation button{font-size:13px}.formgrid{gap:9px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -1466,51 +1475,29 @@ body:has(#score23) #toast{z-index:200001!important}
 #score23 .faces23>*{display:grid;place-items:center;overflow:hidden;border-radius:50%;width:clamp(34px,6vh,60px);height:clamp(34px,6vh,60px);background:#fff8ee99;color:#36213b;border:2px solid #fff9;font-size:15px;object-fit:cover}
 @media(max-height:520px){#score23 .faces23{display:none}}
 
-/* V24: calm padel blues, existing imagery and reduced-motion support */
-:root,html[data-theme="light"]{--ink:#112b46;--muted:#526a80;--brand:#17669e;--accent:#17669e;--blue:#17669e}
-html[data-theme="dark"]{--ink:#e7f2ff;--muted:#a9bfd5;--brand:#71b9f4;--accent:#71b9f4;--blue:#71b9f4}
 #view .planning24{display:flex;align-items:center;justify-content:space-between;margin:10px 0;gap:12px}
 #view .planning24 h2{margin:0}
 #view .mine18{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #view .mine18>*{min-width:0;overflow-wrap:anywhere}
-#view .mine18 .evening20{background:#e8f2fc;color:#163d60;border-color:#c5dced}
-#view .mine18 .evening20:nth-child(2n){background:#dcecfb}
-html[data-theme="dark"] #view .mine18 .evening20{background:#15334e;color:#e5f1ff;border-color:#385671}
-#view #card15.match28{background-color:#153e68;border-color:#3475a5}
 #view .billGroup24 h4{font-size:.82rem;margin:14px 0 6px;color:var(--muted)}
-#view .billGroup24+.billGroup24{border-top:1px solid #aac2d64d;margin-top:8px;padding-top:5px}
-#view #br21 #hero{background-color:#144c79}
-#view :focus-visible{outline:3px solid #3291d2;outline-offset:3px}
+#view .billGroup24+.billGroup24{border-top:1px solid var(--line);margin-top:8px;padding-top:5px}
 @media(max-width:350px){#view .mine18{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-:root,html[data-theme="light"]{--bg:#f4f8fc;--paper:#fff;--line:#d8e5f1;--deep:#122d4e;--green:#17669e;--mint:#e7f2fc;--soft:#eff5fb;--chip:#d8e8f7;--lime:#c0e0fc;--onaccent:#fff}
-html[data-theme="dark"]{--bg:#0b1b2c;--paper:#152c43;--line:#314b63;--deep:#eaf4ff;--green:#8cc9f7;--mint:#203e5a;--soft:#152e47;--chip:#315b7d;--lime:#a5d6fa;--onaccent:#0f2237}
-html,html[data-theme="light"] body{background:#f4f8fc!important}
-html[data-theme="dark"],html[data-theme="dark"] body,html[data-theme="dark"] .topbar{background:#0b1b2c!important}
-html.boot30,html.boot30 body{background:#e8f2fc!important}
 #view .mine18 .evening20{display:grid;grid-template-columns:1fr auto;gap:7px;padding:12px;margin:0;align-items:start}
-#view .mine18 .stamp20{background:#d0e5f8;color:#184d79;grid-column:1/-1;width:100%;margin:0}
 #view .mine18 .town20{grid-column:1/-1;min-width:0}
-#view .mine18 .mini20{grid-column:1/-1;justify-self:start;max-width:100%;color:inherit}
+#view .mine18 .mini20{grid-column:1/-1;justify-self:start;max-width:100%;}
 #view .mine18 .evening20>span:last-child{display:none}
-html[data-theme="dark"] #view .mine18 .stamp20{background:#264d70;color:#deefff}
-#view .totals16 span,#view .totals16 span+span{background:#dbeafa;color:#153e68}
-#view .totals16 span+span{background:#e4f1fb;color:#153e68}
-html[data-theme="dark"] #view .totals16 span,html[data-theme="dark"] #view .totals16 span+span{background:#193a58;color:#e3f2ff}
-#welcome27.ready.form27{background:#e8f2fc!important;color:#163b5d!important}
-#welcome27.ready.form27 .land27{background:radial-gradient(closest-side,#b8d7f0,transparent) 0% 12%/85% 76% no-repeat,radial-gradient(closest-side,#d4eafa,transparent) 90% 87%/80% 75% no-repeat!important}
-#welcome27.ready.form27 #glass27{background:#f9fcffdb!important;box-shadow:0 12px 64px #22476f14}
-#welcome27.ready.form27 :is(#body27,h1,p,small,label,button,#skip27,#form27 label,.step27){color:#173b5b!important}
-#welcome27.ready.form27 #body27 button:not(.show29){background:#deeefb!important}
-#welcome27.ready.form27 #body27 button.go27{background:#174d7b!important;color:white!important}
-#welcome27.ready.form27 #body27 button.back27,#welcome27.ready.form27 #skip27{background:transparent!important}
-#welcome27.ready.form27 #body27 input{background:#fff!important;color:#173b5b!important;border-color:#acc8de!important}
-#view #br21{--ink:#163956;--purple:#c7e1f7;--edge:#d4e6f4}
-html[data-theme="dark"] #view #br21{--ink:#e4f2ff;--purple:#264d71;--edge:#32536e}
-#score23{background:radial-gradient(ellipse at 30% 0,#244666,transparent 63%),#0c1e31}
-#score23 .side23{background:linear-gradient(155deg,#e1f0ff,#a6cbea);color:#163b5b!important}
-#score23 .side23:last-child{background:linear-gradient(155deg,#cbe5fc,#7eb5e1)}
+#view .mine18 .stamp20{grid-column:1/-1;width:100%;margin:0}
+#view :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#view #br21 .primary{min-height:46px;justify-content:center;gap:10px}
+#view #br21 .primary:disabled{opacity:.9}
+#view #br21 .primary[aria-busy=true]:before{content:'';border:2px solid currentColor;border-right-color:transparent;border-radius:50%;width:14px;height:14px}
+#view #br21 #radarFeedback24{scroll-margin-top:100px;margin:10px 0 0;line-height:1.45;overflow-wrap:anywhere}
+#view #br21 #radarFeedback24:empty{margin:0}
+#view #br21 #out21 h2{font-size:clamp(18px,5vw,25px)}
+#view #br21 #out21 summary{min-height:44px;line-height:1.4;padding:8px 0}
+#view #br21 :is(.slots button,.switch21 button){min-height:44px}
+@media(prefers-reduced-motion:no-preference){#view #br21 .primary[aria-busy=true]:before{animation:search24 .9s linear infinite}@keyframes search24{to{transform:rotate(360deg)}}}
 </style></head>
 <body><dialog id="welcome27" aria-label="PadelMaten">
 <div class="land27" aria-hidden="true"><div class="fold27"></div><div class="fold27"></div></div>
@@ -1585,24 +1572,25 @@ function stamp(t){return typeof t==="number"?t:t?.toMillis?.()??(t?.seconds||0)*
 
 const windowStart="18:00",windowEnd="20:00";
 function matchFinished(m){if(!m.date)return false;if(m.date<today())return true;const times=[m.booker?m.time:"",m.second?.booker?m.second.time:""].filter(Boolean);if(!times.length)return false;const start=new Date(start16({date:m.date,time:times.sort().at(-1)}));return !isNaN(start)&&start.getTime()+(Number(m.duration)||90)*60000<=Date.now()}
-function roster(m){const legacy=(m.legacy||[]).map((name,i)=>({key:"legacy-"+i,name,old:true,at:0})), reserve=(m.legacyWait||[]).map((name,i)=>({key:"legacy-wait-"+i,name,old:true,at:0})),eligible=([u])=>matchFinished(m)||people[u]?.active!==false,order=(a,b)=>stamp(a[1])-stamp(b[1])||a[0].localeCompare(b[0]),sign=Object.entries(m.signups||{}).filter(eligible).sort(order).map(([key,t])=>({key,name:nameOf(key),old:false,at:stamp(t)})),may=Object.entries(m.maybeSignups||{}).filter(eligible).filter(([u])=>!Object.prototype.hasOwnProperty.call(m.signups||{},u)).sort(order).map(([key,t])=>({key,name:nameOf(key),old:false,maybe:true,at:stamp(t)}));let all=[...legacy,...reserve,...sign],capacity=m.capacity||4,firstPlayers=all.slice(0,capacity),secondPlayers=[],players=firstPlayers,confirmedWait=all.slice(capacity);
- if(m.second?.booker){let used=new Set;const fromSeeds=(seeds)=>Array.isArray(seeds)?seeds.map(seed=>all.find(p=>p.key===seed.key&&p.at===seed.at)).filter(p=>p&&!used.has(p.key)&&used.add(p.key)):[];firstPlayers=fromSeeds(m.second.firstSeeds);secondPlayers=fromSeeds(m.second.secondSeeds);let pool=all.filter(p=>!used.has(p.key));while(firstPlayers.length<4&&pool.length)firstPlayers.push(pool.shift());while(secondPlayers.length<4&&pool.length)secondPlayers.push(pool.shift());players=[...firstPlayers,...secondPlayers];confirmedWait=pool}
+function roster(m){const legacy=(m.legacy||[]).map((name,i)=>({key:"legacy-"+i,name,old:true,at:0})), reserve=(m.legacyWait||[]).map((name,i)=>({key:"legacy-wait-"+i,name,old:true,at:0})),eligible=([u])=>matchFinished(m)||people[u]?.active!==false,order=(a,b)=>stamp(a[1])-stamp(b[1])||a[0].localeCompare(b[0]),sign=Object.entries(m.signups||{}).filter(eligible).sort(order).map(([key,t])=>({key,name:nameOf(key),old:false,at:stamp(t)})),may=Object.entries(m.maybeSignups||{}).filter(eligible).filter(([u])=>!Object.prototype.hasOwnProperty.call(m.signups||{},u)).sort(order).map(([key,t])=>({key,name:nameOf(key),old:false,maybe:true,at:stamp(t)}));let all=orderRoster25(m,[...legacy,...reserve,...sign]),capacity=m.capacity||4,firstPlayers=all.slice(0,capacity),secondPlayers=[],players=firstPlayers,confirmedWait=all.slice(capacity);
+ if(m.booker&&Array.isArray(m.bookedRoster25)&&!m.second?.booker){const seeded=new Set(m.bookedRoster25.map(x=>x.key));firstPlayers=all.filter(p=>seeded.has(p.key)||validConfirm25(m,payer25(p),1)).slice(0,4);players=firstPlayers;confirmedWait=all.filter(p=>!players.includes(p))}
+ if(m.second?.booker){let used=new Set;const fromSeeds=(seeds)=>Array.isArray(seeds)?seeds.map(seed=>all.find(p=>p.key===seed.key&&p.at===seed.at)).filter(p=>p&&!used.has(p.key)&&used.add(p.key)):[];firstPlayers=fromSeeds(m.second.firstSeeds);secondPlayers=fromSeeds(m.second.secondSeeds);let pool=all.filter(p=>!used.has(p.key));for(const [n,target] of [[1,firstPlayers],[2,secondPlayers]])while(target.length<4){const i=pool.findIndex(p=>!m.bookedRoster25||validConfirm25(m,payer25(p),n));if(i<0)break;target.push(pool.splice(i,1)[0])}players=[...firstPlayers,...secondPlayers];confirmedWait=pool}
  if(matchFinished(m)&&m.historyRoster&&Array.isArray(m.historyRoster.first)&&Array.isArray(m.historyRoster.second)){const seen=new Set(),select=keys=>keys.map(k=>all.find(p=>p.key===k)).filter(p=>p&&!seen.has(p.key)&&seen.add(p.key));firstPlayers=select(m.historyRoster.first);secondPlayers=select(m.historyRoster.second);players=[...firstPlayers,...secondPlayers];confirmedWait=all.filter(p=>!seen.has(p.key))}
  return {players,firstPlayers,secondPlayers,confirmedWait,maybeWait:may,wait:[...confirmedWait,...may],all,maybe:may}}
 function seatCount24(m){return m?.second?.booker?8:(m?.capacity||4)}
 function isSecond(m){return !!m.second?.booker}
-function secondReady(m){return !isSecond(m)&&m.capacity===4&&roster(m).all.length>=8}
-function firstReady(m){return !m.booker&&roster(m).players.length>=m.capacity}
+function secondReady(m){return !isSecond(m)&&m.capacity===4&&readyCourt25(m,2)}
+function firstReady(m){return !m.booker&&readyCourt25(m,1)}
 function actionNeeded(m){return firstReady(m)||secondReady(m)}
 function displayTime(m){return m.booker&&m.time?m.time:"Tijd nog onbekend · "+windowStart+"–"+windowEnd}
 function allUpcoming(){let end=shift(today(),horizon());return Object.entries(matches).map(([id,m])=>({...m,id})).filter(m=>!m.cancelled&&m.date>=today()&&m.date<end&&!matchFinished(m))}
 function matchAt(d){const a=allUpcoming().filter(m=>m.date===d);return a.find(m=>m.signups?.[uid]||m.maybeSignups?.[uid])||a.find(m=>m.booker)||a.find(m=>m.id==="day-"+d)||a[0]}
-function rank(m){let r=roster(m),left=seatCount24(m)-r.players.length;if(left===1)return 0;if(secondReady(m))return 1;if(firstReady(m))return 2;if(left>0)return 4+(left-1)/10;return 9}
+function rank(m){let r=roster(m),left=seatCount24(m)-r.players.length;if(left===1)return 0;if(secondReady(m))return 1;if(firstReady(m))return 1;if(!m.booker&&left===0)return 2;if(left>0)return 4+(left-1)/10;return 9}
 function sorted(){return allUpcoming().sort((a,b)=>rank(a)-rank(b)||a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""))}
 function bookerName(m){return m.booker?(m.bookerLabel||nameOf(m.booker)):""}
-function canBook(m,n=1){if(!personal()||!active())return false;if(admin())return true;const b=n===2?m.second?.booker:m.booker;if(b)return b===uid;return !!m.signups?.[uid]}
+function canBook(m,n=1){if(!personal()||!active())return false;const b=bookingUnit({...m,id:m.id||matchId25(m)},n);const owner=n===2?m.second?.booker:m.booker;if(owner)return owner===uid&&!locked25(b);return readyCourt25(m,n)&&courtCandidates25(m,n).some(p=>payer25(p)===uid)}
 function urgency(m){const left=seatCount24(m)-roster(m).players.length;return !!(left>0&&[m,m.second].some(b=>b?.booker&&b.deadline&&new Date(b.deadline)-Date.now()<86400000))}
-function status(m){let left=seatCount24(m)-roster(m).players.length;if(secondReady(m))return [m.booker?"Tweede baan nodig":"2 banen mogelijk","second"];if(left===1)return ["Nog 1 speler nodig",m.booker?"hot":"warn"];if(left===0)return m.booker?[isSecond(m)?"2 banen geboekt · compleet":"Geboekt · compleet","good"]:["Klaar om te boeken","good"];return [left+" plekken vrij",""]}
+function status(m){let left=seatCount24(m)-roster(m).players.length;if(secondReady(m))return [m.booker?"Tweede baan nodig":"2 banen mogelijk","second"];if(left===1)return ["Nog 1 speler nodig",m.booker?"hot":"warn"];if(left===0)return m.booker?[isSecond(m)?"2 banen geboekt · compleet":"Geboekt · compleet","good"]:[readyCourt25(m,1)?"4 bevestigd · te boeken":confirmedCount25(m,1)+" van "+m.capacity+" definitief","good"];return [left+" plekken vrij",""]}
 function bookedFor(m,u){const r=roster(m);return r.firstPlayers.some(p=>p.key===u)&&!!m.booker||r.secondPlayers.some(p=>p.key===u)&&!!m.second?.booker}
 function playerSlot(p,guest=false){return '<div class="player">'+(p?avatarMarkup(guest?{}:people[p.key]||{},p.name):vacancy131())+'<span>'+E(p?.name||"Vrije plek")+'</span></div>'}
 function bookingUnits(m){const r=roster(m),split=isSecond(m);let a={...m,n:1,players:r.firstPlayers,seats:split?4:m.capacity};return split?[a,{...m.second,date:m.date,id:m.id,duration:m.duration,n:2,players:r.secondPlayers,seats:4}]:[a]}
@@ -1612,12 +1600,12 @@ function bookingBlock(b,m,guest=false){return court13(b,m,guest)}
 function safeLink(u){try{let x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch{return ""}}
 
 function fullMatchCard(m){const r=roster(m),[statusText,cl]=status(m),own=!!m.signups?.[uid],maybe=!!m.maybeSignups?.[uid],wait=r.confirmedWait.some(x=>x.key===uid),free=seatCount24(m)-r.players.length,extra=secondReady(m);
- return (open16(myCourt12(m))?B("Live speelavond","live16",id13(m.id,myCourt12(m).n),"wide"):"")+`<article class="card ${cl==="hot"?"hot":""}"><div class="row"><h3>${E(dt(m.date))}</h3><span class="label ${cl}">${E(statusText)}</span></div><small>${m.duration} min · ${r.players.length}/${seatCount24(m)} bevestigd${r.confirmedWait.length?" · "+r.confirmedWait.length+" reserve":""}${r.maybeWait.length?" · "+r.maybeWait.length+" misschien":""}</small><div class="progress"><i style="width:${Math.min(100,100*r.players.length/seatCount24(m))}%"></i></div>${bookingUnits(m).map(b=>bookingBlock(b,m)).join("")}
- ${extra?`<div class="courtbox9"><div class="row"><strong>Extra baan</strong><span class="label second">4 reserves compleet</span></div><div class="players">${r.confirmedWait.slice(0,4).map(p=>playerSlot(p)).join("")}</div><small>Boek een tweede baan zodra de eerste geboekt is.</small>${m.booker&&canBook(m,2)?B("Tweede baan registreren","book",m.id+"|2","wide"):""}</div>`:""}
- <div class="bookingline">${r.confirmedWait.length?"Reserves (bevestigd): "+E(r.confirmedWait.map(p=>p.name).join(", ")):""}${r.maybeWait.length?"<div class='reserve9'>Misschien-reserves: "+E(r.maybeWait.map(p=>p.name).join(", "))+"</div>":""}${urgency(m)?"<br><span class='flag'>Let op: annuleringstermijn nadert of is verstreken.</span>":""}</div>
- ${own?quick13(m):""}${lockUI12(m)}<div class="actions11 ${m.booker&&!extra?"booked131":""}">${B(own?(wait?"Reserve verlaten":"Afmelden"):maybe?"Ik kan":free?"Ik doe mee":"Op reservelijst","join",m.id,own?"light":"")}${m.booker&&!extra?"":B("Vrije banen zoeken","find11",m.id,"outline")}${B("WhatsApp delen","share",m.id,"whatsapp9")}</div>
+ return (open16(myCourt12(m))?B("Live speelavond","live16",id13(m.id,myCourt12(m).n),"wide"):"")+`<article class="card ${cl==="hot"?"hot":""}"><div class="row"><h3>${E(dt(m.date))}</h3><span class="label ${cl}">${E(statusText)}</span></div><small>${m.duration} min · ${r.players.length}/${seatCount24(m)} ${m.booker?"spelers":"beschikbaar"}${r.confirmedWait.length?" · "+r.confirmedWait.length+" reserve":""}${r.maybeWait.length?" · "+r.maybeWait.length+" misschien":""}</small><div class="progress"><i style="width:${Math.min(100,100*r.players.length/seatCount24(m))}%"></i></div>${bookingUnits(m).map(b=>bookingBlock(b,m)).join("")}
+ ${extra?`<div class="courtbox9"><div class="row"><strong>Extra baan</strong><span class="label second">4 reserves definitief</span></div><div class="players">${r.confirmedWait.slice(0,4).map(p=>playerSlot(p)).join("")}</div><small>Boek een tweede baan zodra de eerste geboekt is.</small>${m.booker&&canBook(m,2)?B("Tweede baan registreren","book",m.id+"|2","wide"):""}</div>`:""}
+ <div class="bookingline">${r.confirmedWait.length?"Beschikbare reserves: "+E(r.confirmedWait.map(p=>p.name).join(", ")):""}${r.maybeWait.length?"<div class='reserve9'>Misschien-reserves: "+E(r.maybeWait.map(p=>p.name).join(", "))+"</div>":""}${urgency(m)?"<br><span class='flag'>Let op: annuleringstermijn nadert of is verstreken.</span>":""}</div>
+ ${confirmPanel25(m)}${guestPanel25(m)}${own?quick13(m):""}${lockUI12(m)}<div class="actions11 ${m.booker&&!extra?"booked131":""}">${B(own?(wait?"Reserve verlaten":"Afmelden"):maybe?"Ik kan":free?"Ik kan":"Op reservelijst","join",m.id,own?"light":"")}${m.booker&&!extra?"":B("Vrije banen zoeken","find11",m.id,"outline")}${B("WhatsApp delen","share",m.id,"whatsapp9")}</div>
  ${bookingUnits(m).map(b=>canBook(m,b.n)?B((b.booker?"Boeking wijzigen":"Boeking registreren")+(isSecond(m)?" · Baan "+b.n:""),"book",m.id+"|"+b.n,"outline wide book11"):"").join("")}
- <details><summary>Reserveringsdetails</summary>${bookingUnits(m).map(b=>b.note||b.deadline||b.link?`<div class="listrow"><strong>Baan ${b.n}</strong>${b.note?"<p>"+E(b.note)+"</p>":""}${b.deadline?"<small>Annuleren vóór: "+E(b.deadline.replace("T"," "))+"</small>":""}${b.link&&safeLink(b.link)?'<p><a href="'+E(safeLink(b.link))+'" target="_blank" rel="noopener noreferrer">Reserveringslink ↗</a></p>':""}</div>`:"").join("")}${admin()?((m.legacy||[]).map((n,i)=>B("Oude inschrijving · "+n+" ×","legacyremove",m.id+"|legacy|"+i,"outline")).join("")+(m.legacyWait||[]).map((n,i)=>B("Oude reserve · "+n+" ×","legacyremove",m.id+"|legacyWait|"+i,"outline")).join("")+B("Speelavond verwijderen","cancel",m.id,"danger")):""}</details></article>`
+ ${m.booker?`<details><summary>Reserveringsdetails</summary>${bookingUnits(m).map(b=>b.note||b.deadline||b.link?`<div class="listrow"><strong>Baan ${b.n}</strong>${b.note?"<p>"+E(b.note)+"</p>":""}${b.deadline?"<small>Annuleren vóór: "+E(b.deadline.replace("T"," "))+"</small>":""}${b.link&&safeLink(b.link)?'<p><a href="'+E(safeLink(b.link))+'" target="_blank" rel="noopener noreferrer">Reserveringslink ↗</a></p>':""}</div>`:"").join("")}</details>`:""}${admin()?`<details><summary>Beheer</summary>${((m.legacy||[]).map((n,i)=>B("Oude inschrijving · "+n+" ×","legacyremove",m.id+"|legacy|"+i,"outline")).join("")+(m.legacyWait||[]).map((n,i)=>B("Oude reserve · "+n+" ×","legacyremove",m.id+"|legacyWait|"+i,"outline")).join("")+B("Speelavond verwijderen","cancel",m.id,"danger"))}</details>`:""}</article>`
 }
 function counts(d){let yes=[],maybe=[],no=[];for(let [id,p] of Object.entries(people)){if(!p.active||!p.name)continue;let v=p.availability?.[d];if(v==="yes")yes.push(nameOf(id));if(v==="maybe")maybe.push(nameOf(id));if(v==="no")no.push(nameOf(id))}return {yes,maybe,no}}
 
@@ -1629,17 +1617,17 @@ function calendarKind(d){const m=matchAt(d);return signupKind(m)||me()?.availabi
 function legacyChoices(){return Object.entries(me()?.availability||{}).filter(([d,v])=>d>=today()&&d<shift(today(),horizon())&&["yes","maybe"].includes(v)&&!signupKind(matchAt(d))).map(([d,v])=>({d,v}))}
 // planning replaced in v10
 
-function raw16(b,p){return p.key===b.booker|| (p.old?(b.legacyPaid||[]).includes(p.name):(b.paid||[]).includes(p.key))}
+function raw16(b,p){const u=payer25(p);return u===b.booker||(p.old?(b.legacyPaid||[]).includes(p.name):(b.paid||[]).includes(u))}
 function allBookingUnits(){return Object.entries(matches).map(([id,m])=>({...m,id})).flatMap(m=>bookingUnits(m).filter(b=>b.booker&&b.price>0).map(b=>({...b,date:m.date,id:m.id,m}))).sort((a,b)=>b.date.localeCompare(a.date)||a.n-b.n)}
-function group16(){const units=allBookingUnits();return `<details class="panel"><summary>Groepsoverzicht</summary><p class="muted">Betalingen worden per baan geregistreerd. Er wordt geen geld verstuurd.</p>${units.length?units.map(b=>`<div class="listrow"><h3>${E(dt(b.date))} · Baan ${b.n}</h3><small>${E(b.club)} · ${money(b.price)} totaal · ${money(cents16(b)/100)} p.p. · ${E(unitName(b))}</small>${canBook(b.m,b.n)?B(b.tikkie?"Tikkie wijzigen":"Tikkie toevoegen","book",b.id+"|"+b.n,"outline"):""}${b.players.map(p=>{let done=isPaid(b,p);return `<div class="row listrow"><span>${E(p.name)}</span>${p.key===b.booker?"<small>Boeker</small>":off16(b,p.key)?.state==="ask"?"Voorstel":done&&!raw16(b,p)?"Verrekend":canBook(b.m,b.n)?B(done?"✓ Betaald":"Markeer betaald","paid",b.id+"|"+p.key+"|"+b.n,done?"light":"outline"):"<small>"+(done?"✓ Betaald":"Open")+"</small>"}</div>`}).join("")}</div>`).join(""):"<p class='muted'>Nog geen kosten geregistreerd.</p>"}</details>`}
+function group16(){const units=allBookingUnits();return `<details class="panel"><summary>Groepsoverzicht</summary><p class="muted">Betalingen worden per baan geregistreerd. Er wordt geen geld verstuurd.</p>${units.length?units.map(b=>`<div class="listrow"><h3>${E(dt(b.date))} · Baan ${b.n}</h3><small>${E(b.club)} · ${money(b.price)} totaal · ${money(cents16(b)/100)} p.p. · ${E(unitName(b))}</small>${canBook(b.m,b.n)?B(b.tikkie?"Tikkie wijzigen":"Tikkie toevoegen","book",b.id+"|"+b.n,"outline"):""}${debtors25(b).map(p=>{let done=isPaid(b,p);return `<div class="row listrow"><span>${E(p.name)}</span>${p.key===b.booker?"<small>Boeker</small>":off16(b,p.key)?.state==="ask"?"Voorstel":done?"<small>✓ Betaald</small>":b.booker===uid?B("Markeer betaald","paid",b.id+"|"+p.key+"|"+b.n,"outline"):"<small>"+(done?"✓ Betaald":"Open")+"</small>"}</div>`}).join("")}</div>`).join(""):"<p class='muted'>Nog geen kosten geregistreerd.</p>"}</details>`}
 
 function historyMatches(){return Object.entries(matches).map(([id,m])=>({...m,id})).filter(m=>m.booker&&!m.cancelled&&matchFinished(m)&&bookedFor(m,uid)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))}
 
 function legacyDashboard(){const hist=historyMatches(),p=playerPaymentData(),up=allUpcoming().filter(m=>bookedFor(m,uid));return `<section class="panel"><div class="profilehero">${avatarMarkup(me()||{})}<div><h2>${E(me()?.name||"Jouw profiel")}</h2><p class="muted">${admin()?"Beheerder":"Speler"}</p></div></div><div class="profilemetrics"><div class="metric8"><b>${hist.length}</b><small>Gespeeld*</small></div><div class="metric8"><b>${up.length}</b><small>Gepland</small></div><div class="metric8"><b>${money(p.totalOwe)}</b><small>Te betalen</small></div></div><small>* Afgeleid van afgelopen geboekte speelavonden, geen aanwezigheidsbevestiging.</small></section>${personalPayments()}<section class="panel"><h3>Gespeelde wedstrijden</h3>${hist.length?hist.map(m=>`<div class="historyrow"><strong>${E(dt(m.date))} · ${E(m.time)}</strong><small>${E(bookingUnits(m).find(b=>b.players.some(p=>p.key===uid))?.club||m.club)} · ${m.duration} min</small><small>${E(roster(m).players.map(p=>p.name).join(", "))}</small></div>`).join(""):"<p class='muted'>Nog geen afgelopen geboekte speelavonden op jouw naam.</p>"}</section>`}
 function legacySettings(){const methods=authUser?.providerData?.map(p=>p.providerId)||[],hasGoogle=methods.includes("google.com"),hasPin=methods.includes("password");return `${legacyDashboard()}<section class="panel"><h3>Profiel & inloggen</h3>${B("Profielfoto wijzigen","photo13","","outline wide")}<div class="avataroptions">${avatarTypes.map(a=>`<button class="${(me()?.avatar||"initials")===a&&!me()?.photo?"selectedavatar":""}" data-action="avatar" data-id="${a}" aria-label="Kies avatar ${a}">${avatarMarkup({name:me()?.name,avatar:a})}</button>`).join("")}${hasGoogle&&googleAvatar()?B("Google-foto","avatar","google","outline"):""}</div><div class="actions">${B("Naam wijzigen","rename","","outline")}${online?B("Uitloggen","logout","","outline"):""}</div>${online?`<p><strong>${hasGoogle?"✓ Google gekoppeld":"Google niet gekoppeld"}</strong></p>${hasGoogle?"":B("Google koppelen","google","link","outline")}<p><strong>${E(status30())}</strong></p>${B("E-mail en pincode","profile","security29","outline wide")}<p class="muted">Gebruik op elk apparaat hetzelfde profiel.</p>`:""}<details><summary>Profiel-ID voor beheerherstel</summary><div class="kbd">${E(uid)}</div>${B("Kopieer ID","uid","","outline")}</details></section>${legacyNotificationPanel()}<section class="panel"><h3>Groep delen</h3><p>Deel alleen de volledige groepslink met vertrouwde vrienden.</p>${B("Kopieer groepslink","group","","wide")}</section>${admin()?`<section class="panel"><h3>Beheer · groepsinstellingen</h3><p>Alleen jouw beheerdersprofiel kan instellingen veranderen of spelers beheren.</p><form id="settingsform" class="formgrid"><label class="field">Vooruit plannen<select name="horizon">${[14,28,40].map(n=>`<option value="${n}" ${root.horizon===n?"selected":""}>${n} dagen</option>`).join("")}</select></label><label class="field">Standaardtijd bij boeking<input name="preferred" type="time" value="${E(root.preferred)}" required></label><label class="field full">Speelfrequentie<select name="cadence"><option value="7" ${root.cadence===7?"selected":""}>Iedere week</option><option value="14" ${root.cadence===14?"selected":""}>Om de week</option></select></label><button class="full">Opslaan</button></form></section><section class="panel"><h3>Spelers beheren</h3>${Object.entries(people).filter(([k,p])=>p.name).map(([k,p])=>`<div class="row listrow"><strong>${E(nameOf(k))}${k===uid?" (jij)":""}</strong>${k===uid?"":B(p.active?"Uitschakelen":"Activeren","toggleplayer",k,p.active?"danger":"outline")}</div>`).join("")||"<p class='muted'>Nog geen spelers.</p>"}<p class="muted">Uitschakelen blokkeert dit profiel en laat reserves doorschuiven. Iemand met de groepslink kan wel een nieuw profiel maken.</p></section><section class="panel"><h3>Gastplanning & back-up</h3><p class="muted">De gastplanning toont alleen informatie over speelavonden en spelersnamen. Betalingen, profielfoto’s en persoonlijke beschikbaarheid zijn niet in de gastgegevens opgenomen.</p>${B("Gastplanning bijwerken","mirror","","outline")}<p>Importeer de speelavonden uit PadelMaten 5.0. Oude namen blijven als oude inschrijvingen zichtbaar; alleen de beheerder kan die aanpassen.</p>${online?B("Oude planning importeren","import","","outline"):""} ${B("Back-up opslaan","backup","","outline")}</section>`:"<section class='panel'><small>Instellingen en oude inschrijvingen worden beheerd door de groepsbeheerder.</small></section>"}`}
 
-function fullGuestCard(m){const r=roster(m),[label,cl]=status(m);return `<article class="card"><div class="row"><h3>${E(dt(m.date))}</h3><span class="label ${cl}">${E(label)}</span></div><small>${m.duration} min · ${r.players.length}/${seatCount24(m)} bevestigd</small><div class="progress"><i style="width:${Math.min(100,100*r.players.length/seatCount24(m))}%"></i></div>${bookingUnits(m).map(b=>bookingBlock(b,m,true)).join("")}${r.confirmedWait.length?"<p>Reserves: "+E(r.confirmedWait.map(p=>p.name).join(", "))+"</p>":""}${r.maybeWait.length?"<p>Misschien-reserves: "+E(r.maybeWait.map(p=>p.name).join(", "))+"</p>":""}${secondReady(m)?"<p><strong>Extra baan mogelijk</strong></p>":""}${B("Aanmelden om mee te doen","signin","","wide")}</article>`}
-function guestHome(){const list=sorted();return `<div class="intro"><div><h2>Wanneer gaan we padellen?</h2><p class="muted">De komende ${horizon()} dagen</p></div></div><div class="guesthint"><div><strong>Welkom bij PadelMaten!</strong><small>Bekijk de planning of meld je aan om mee te doen.</small></div>${B("Aanmelden","signin")}</div><div class="grid">${list.length?list.map(guestCard).join(""):'<div class="panel empty">Nog geen speelavonden zichtbaar. De planning verschijnt zodra een speler een speelavond heeft aangemaakt en gesynchroniseerd.</div>'}</div>`}
+function fullGuestCard(m){const r=roster(m),[label,cl]=status(m);return `<article class="card"><div class="row"><h3>${E(dt(m.date))}</h3><span class="label ${cl}">${E(label)}</span></div><small>${m.duration} min · ${r.players.length}/${seatCount24(m)} ${m.booker?"spelers":"beschikbaar"}</small><div class="progress"><i style="width:${Math.min(100,100*r.players.length/seatCount24(m))}%"></i></div>${bookingUnits(m).map(b=>bookingBlock(b,m,true)).join("")}${r.confirmedWait.length?"<p>Reserves: "+E(r.confirmedWait.map(p=>p.name).join(", "))+"</p>":""}${r.maybeWait.length?"<p>Misschien-reserves: "+E(r.maybeWait.map(p=>p.name).join(", "))+"</p>":""}${secondReady(m)?"<p><strong>Extra baan mogelijk</strong></p>":""}${B("Aanmelden om mee te doen","signin","","wide")}</article>`}
+function guestHome(){const list=sorted();return groupBookings25(list)+`<div class="intro"><div><h2>Wanneer gaan we padellen?</h2><p class="muted">De komende ${horizon()} dagen</p></div></div><div class="guesthint"><div><strong>Welkom bij PadelMaten!</strong><small>Bekijk de planning of meld je aan om mee te doen.</small></div>${B("Aanmelden","signin")}</div><div class="grid">${list.length?list.map(guestCard).join(""):'<div class="panel empty">Nog geen speelavonden zichtbaar. De planning verschijnt zodra een speler een speelavond heeft aangemaakt en gesynchroniseerd.</div>'}</div>`}
 // guestPlanning replaced in v10
 
 
@@ -1665,7 +1653,7 @@ function preferences10(){return profileHead10("Favoriete clubs")+`<section class
 async function savePersonalPreferences(form){if(!requireName())return;const f=new FormData(form),update={favoriteClubs:f.getAll("club")};if(online)await memberRef().update(update);else Object.assign(me(),update);notice("Favoriete clubs opgeslagen.")}
 async function markAttendance(key){if(!requireName())return;const[id,k]=key.split("|"),m=matches[id];if(!m||!matchFinished(m)||!bookedFor(m,uid))return;const value=k==="yes";if(online)await matchRef(id).update({["attendance."+uid]:value});else m.attendance={...(m.attendance||{}),[uid]:value};notice("Aanwezigheid opgeslagen.")}
 function admin10(){const old=legacySettings(),dups=duplicateGroups(),members=Object.entries(people).filter(([id,p])=>p.name);if(!admin())return profileHead10("Groep beheren");if(profilePage==="players")return profileHead10("Spelers beheren")+`<section class="panel"><h3>Unieke spelersnamen</h3><p class="muted">${root.nameClaimsReady?"Dubbele namen worden bij een nieuwe registratie of naamswijziging geblokkeerd.":"Beveilig bestaande namen voordat nieuwe spelers zich aanmelden."}</p>${dups.length?'<div class="alert">Dubbele namen gevonden. Hernoem, schakel uit of verwijder eerst dubbele profielen.</div>':""}${B(root.nameClaimsReady?"Opnieuw controleren":"Namen beveiligen","initnames","","outline wide")}</section><section class="panel"><h3>Actieve spelers</h3>${members.filter(([id,p])=>p.active).map(([id,p])=>`<div class="listrow"><div class="row"><strong>${E(p.name)}${id===uid?" (jij)":""}</strong></div><div class="actions">${B("Hernoemen","adminrename",id,"outline")}${id===uid?"":B("Uitschakelen","toggleplayer",id,"outline")+B("Definitief verwijderen","deleteplayer",id,"delete101")}</div></div>`).join("")}</section><section class="panel"><h3>Inactieve spelers</h3>${members.filter(([id,p])=>!p.active).map(([id,p])=>`<div class="listrow"><strong>${E(p.name)}</strong><small> · ${p.archived?"Verwijderd":"Uitgeschakeld"}</small><div class="actions">${B("Hernoemen","adminrename",id,"outline")}${B("Herstellen","toggleplayer",id,"outline")+B("Definitief verwijderen","deleteplayer",id,"delete101")}</div></div>`).join("")||'<p class="muted">Geen inactieve spelers.</p>'}<small>Uitschakelen is omkeerbaar. Definitief verwijderen verwijdert het groepsprofiel en alle gekoppelde inschrijvingen en betaalgegevens, ook oude. Dit kan niet worden teruggedraaid.</small></section>`;if(profilePage==="archive")return profileHead10("Gearchiveerde speelavonden")+`<section class="panel">${Object.entries(matches).filter(([id,m])=>m.cancelled).sort((a,b)=>b[1].date.localeCompare(a[1].date)).map(([id,m])=>`<div class="row listrow"><div><strong>${E(dt(m.date))}</strong><small>${E(m.club)}</small></div>${B("Herstellen","restorematch",id,"outline")}</div>`).join("")||"<p class='muted'>Geen gearchiveerde avonden.</p>"}</section>`;return profileHead10("Groep beheren")+menu10([["Spelers beheren",members.filter(([id,p])=>p.active).length+" actief","profile","players"],["Speelavond toevoegen","Handmatig een losse avond voorstellen","new",""],["Archief","Verwijderde speelavonden herstellen","profile","archive"],["Activiteit","Recente wijzigingen","profile","activity"]])+section10(old,"Beheer · groepsinstellingen")+section10(old,"Gastplanning & back-up")}
-function oldSettings13(){if(["admin","players","archive"].includes(profilePage))return admin10();if(profilePage==="games")return myGames10();if(profilePage==="preferences")return preferences10();if(profilePage==="account")return profileHead10("Profiel & inloggen")+section10(legacySettings(),"Profiel & inloggen");if(profilePage==="notifications")return profileHead10("Meldingsinstellingen")+B(prefs34[uid]?.mine?"✓ Alleen mijn avonden · wijzig":"Alle speelavonden · wijzig","scope34","","wide outline")+'<p>Persoonlijke betalingen en zoekmeldingen blijven apart actief.</p>'+alertList21()+section10(legacyNotificationPanel(),"Pushmeldingen");if(profilePage==="feed")return profileHead10("Meldingen")+'<section class="panel">'+feedRows()+'</section>'+B("Meldingsinstellingen","profile","notifications","outline wide");if(profilePage==="activity")return profileHead10("Recente activiteit")+'<section class="panel">'+(Object.values(activityLog).sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt)).slice(0,40).map(x=>`<div class="listrow"><strong>${E(nameOf(x.actor))}</strong> · ${E(({join:"Ingeschreven",maybe:"Reserve",leave:"Keuze aangepast","player-delete":"Speler definitief verwijderd","player-archive":"Speler verwijderd","player-disable":"Speler uitgeschakeld","player-restore":"Speler hersteld","match-archive":"Speelavond gearchiveerd","match-restore":"Speelavond hersteld",book:"Baan geboekt",unbook:"Boeking verwijderd"})[x.type]||x.type)}<small>${x.date?E(dt(x.date)):""} · ${new Date(stamp(x.createdAt)).toLocaleString("nl-NL")}</small></div>`).join("")||'<p class="muted">Nog geen recente wijzigingen.</p>')+'</section>';return profileDashboard()+(admin()?'<section class="adminlink101"><button data-action="profile" data-id="admin"><span>Beheerder<small>Groepsinstellingen, spelers en speelavonden</small></span><span aria-hidden="true">›</span></button></section>':"")+menu10([["Mijn wedstrijden","Gepland en gespeeld","profile","games"],["Mijn kosten","Open en betaald","tab","costs"],["Profiel & inloggen","Naam, foto en inlogmethoden","profile","account"],["Favoriete clubs","Bovenaan in de banenkalender","profile","preferences"],["Meldingsinstellingen","Pushmeldingen en herinneringen","profile","notifications"],["Weekoverzicht delen","WhatsApp-bericht samenstellen","weekshare",""],["Groepslink delen","Vrienden uitnodigen","group",""],["Banenkalender","Beschikbaarheid controleren","tab","radar"]])+'<p class="muted" style="text-align:center">PadelMaten 24.0</p>'}
+function oldSettings13(){if(["admin","players","archive"].includes(profilePage))return admin10();if(profilePage==="games")return myGames10();if(profilePage==="preferences")return preferences10();if(profilePage==="account")return profileHead10("Profiel & inloggen")+section10(legacySettings(),"Profiel & inloggen");if(profilePage==="notifications")return profileHead10("Meldingsinstellingen")+B(prefs34[uid]?.mine?"✓ Alleen mijn avonden · wijzig":"Alle speelavonden · wijzig","scope34","","wide outline")+'<p>Persoonlijke betalingen en zoekmeldingen blijven apart actief.</p>'+alertList21()+section10(legacyNotificationPanel(),"Pushmeldingen");if(profilePage==="feed")return profileHead10("Meldingen")+'<section class="panel">'+feedRows()+'</section>'+B("Meldingsinstellingen","profile","notifications","outline wide");if(profilePage==="activity")return profileHead10("Recente activiteit")+'<section class="panel">'+(Object.values(activityLog).sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt)).slice(0,40).map(x=>`<div class="listrow"><strong>${E(nameOf(x.actor))}</strong> · ${E(({join:"Ingeschreven",maybe:"Reserve",leave:"Keuze aangepast","player-delete":"Speler definitief verwijderd","player-archive":"Speler verwijderd","player-disable":"Speler uitgeschakeld","player-restore":"Speler hersteld","match-archive":"Speelavond gearchiveerd","match-restore":"Speelavond hersteld",book:"Baan geboekt",unbook:"Boeking verwijderd"})[x.type]||x.type)}<small>${x.date?E(dt(x.date)):""} · ${new Date(stamp(x.createdAt)).toLocaleString("nl-NL")}</small></div>`).join("")||'<p class="muted">Nog geen recente wijzigingen.</p>')+'</section>';return profileDashboard()+(admin()?'<section class="adminlink101"><button data-action="profile" data-id="admin"><span>Beheerder<small>Groepsinstellingen, spelers en speelavonden</small></span><span aria-hidden="true">›</span></button></section>':"")+menu10([["Mijn wedstrijden","Gepland en gespeeld","profile","games"],["Mijn kosten","Open en betaald","tab","costs"],["Profiel & inloggen","Naam, foto en inlogmethoden","profile","account"],["Favoriete clubs","Bovenaan in de banenkalender","profile","preferences"],["Meldingsinstellingen","Pushmeldingen en herinneringen","profile","notifications"],["Weekoverzicht delen","WhatsApp-bericht samenstellen","weekshare",""],["Groepslink delen","Vrienden uitnodigen","group",""],["Banenkalender","Beschikbaarheid controleren","tab","radar"]])+'<p class="muted" style="text-align:center">PadelMaten 24.1 · testversie</p>'}
 
 function profileError10(){try{return sessionStorage.getItem("padel-profile-error")||""}catch{return ""}}
 let loadFailure32=''
@@ -1754,8 +1742,8 @@ function agenda18(){
  agendaFile(ev,"PadelMaten-"+today())
 }
 
-function book(key){if(!requireName())return;let [id,part]=key.split("|"),n=Number(part)||1,m=matches[id];if(!m||!canBook(m,n))return notice("Alleen een ingeschreven speler, de boeker of beheerder mag dit registreren.");if(lock12({...m,id},n)&&lock12({...m,id},n).actor!==uid&&!admin()&&!(n===2?m.second:m)?.booker)return notice("Een andere speler regelt deze baan al.");if(n===2&&!isSecond(m)&&(!m.booker||!secondReady(m)))return notice("Boek eerst baan 1. Vier bevestigde reserves zijn nodig voor de tweede baan.");let b=n===2?m.second||{}:m;
- modal(head("Baan "+n+" registreren")+`<form id="bookform" data-id="${E(id+"|"+n)}"><p class="muted">Boek eerst bij de club. Vul daarna het echte tijdstip in. Dit doet geen externe reservering.</p><div class="formgrid"><label class="field full">Status<select name="booker"><option value="${E(b.booker||uid)}">Geboekt door ${E(b.booker?unitName(b):nameOf(uid))}</option>${admin()&&b.booker===removedBooker101?'<option value="takeover">Overdragen aan mij als beheerder</option>':""}<option value="">Nog niet geboekt</option></select></label>${clubForm18(b.club||m.club||"")}${+n===1&&!b.booker?'<label class="field">Speelduur<select name="dur23">'+[30,60,90,120].map(v=>'<option value="'+v+'" '+(v===m.duration?'selected':'')+'>'+v+' min</option>').join('')+'</select></label>':''}<label class="field">Begintijd<input name="time" type="time" value="${E(b.time||m.time||root.preferred||"19:00")}" required></label><label class="field">${b.booker?"Bestaand totaal":"Baanhuur"} (€)<input name="price" type="number" min="0" max="10000" step=".01" value="${Number(b.price)||0}"></label><label class="field full">Kosteloos annuleren vóór (optioneel)<input name="deadline" type="datetime-local" value="${E(b.deadline||"")}"></label><div class="field full"><span id="helper33" class="guide33"></span></div><label class="field full">Tikkie per persoon (optioneel)<input type="text" autocomplete="off" name="tikkie" placeholder="Plak een Tikkie-bericht of link" maxlength="2000" value="${E(b.tikkie||"")}"><small id="check33" role="status"></small></label><label class="field full">Reserveringslink<input name="link" type="url" maxlength="1000" value="${E(b.link||"")}"></label><label class="field full">Baannummer of opmerkingen<input name="note" maxlength="300" value="${E(b.note||"")}"></label></div><button class="wide dialogfoot">Opslaan</button></form>`);assist33($("bookform"))}
+function book(key){if(!requireName())return;let [id,part]=key.split("|"),n=Number(part)||1,m=matches[id];if(!m||!canBook(m,n))return notice("Wacht op de definitieve bevestigingen. Alleen de boeker kan open kosten wijzigen.");if(lock12({...m,id},n)&&lock12({...m,id},n).actor!==uid&&!(n===2?m.second:m)?.booker)return notice("Een andere speler regelt deze baan al.");if(n===2&&!isSecond(m)&&(!m.booker||!secondReady(m)))return notice("Boek eerst baan 1. Vier bevestigde reserves zijn nodig voor de tweede baan.");let b=n===2?m.second||{}:m;
+ modal(head("Baan "+n+" registreren")+`<form id="bookform" data-id="${E(id+"|"+n)}"><p class="muted">Boek eerst bij de club. Vul daarna het echte tijdstip in. Dit doet geen externe reservering.</p><div class="formgrid"><label class="field full">Status<select name="booker"><option value="${E(b.booker||uid)}">Geboekt door ${E(b.booker?unitName(b):nameOf(uid))}</option>${false?'<option value="takeover">Overdragen aan mij als beheerder</option>':""}<option value="">Nog niet geboekt</option></select></label>${clubForm18(b.club||m.club||"")}${+n===1&&!b.booker?'<label class="field">Speelduur<select name="dur23">'+[30,60,90,120].map(v=>'<option value="'+v+'" '+(v===m.duration?'selected':'')+'>'+v+' min</option>').join('')+'</select></label>':''}<label class="field">Begintijd<input name="time" type="time" value="${E(b.time||m.proposal25?.[n]?.time||m.time||root.preferred||"19:00")}" required></label><label class="field">${b.booker?"Bestaand totaal":"Baanhuur"} (€)<input name="price" type="number" min="0" max="10000" step=".01" value="${Number(b.price)||0}"></label><label class="field full">Kosteloos annuleren vóór (optioneel)<input name="deadline" type="datetime-local" value="${E(b.deadline||"")}"></label><div class="field full"><span id="helper33" class="guide33"></span></div><label class="field full">Tikkie per persoon (optioneel)<input type="text" autocomplete="off" name="tikkie" placeholder="Plak een Tikkie-bericht of link" maxlength="2000" value="${E(b.tikkie||"")}"><small id="check33" role="status"></small></label><label class="field full">Reserveringslink<input name="link" type="url" maxlength="1000" value="${E(b.link||"")}"></label><label class="field full">Baannummer of opmerkingen<input name="note" maxlength="300" value="${E(b.note||"")}"></label></div><button class="wide dialogfoot">Opslaan</button></form>`);assist33($("bookform"))}
 function escICS(t){return String(t).replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;")}
 function timeICS(d,t){return d.replace(/-/g,"")+"T"+t.replace(":","")+"00"}
 function file(name,content,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
@@ -1796,9 +1784,9 @@ function deletePlayerDialog101(id){
  modal(head("Speler definitief verwijderen")+ `<form id="deleteplayerform" data-id="${E(id)}" class="authform"><p>Je verwijdert <strong>${E(player.name)}</strong> permanent uit PadelMaten, inclusief oude en toekomstige inschrijvingen, gespeelde status, betaalmarkeringen en meldingsgegevens van dit profiel.</p><p class="deletewarning101">Dit kan niet ongedaan worden gemaakt. Andere spelers en hun wedstrijden blijven bewaard.${bookings?" Deze speler staat als boeker bij "+bookings+" speelavond(en). De reserveringen blijven staan; de beheerder moet de afrekening zo nodig overnemen.":""}</p><details><summary>Ook het Firebase-inlogaccount verwijderen?</summary><p class="muted">Dat doet de groepsbeheerder apart in Firebase Authentication. Kopieer het profiel-ID voor je het groepsprofiel verwijdert.</p>${B("Kopieer profiel-ID","copyplayerid",id,"outline")}</details><label class="field">Typ VERWIJDER ter bevestiging<input name="confirmation" placeholder="VERWIJDER" autocomplete="off" required pattern="VERWIJDER"></label><button class="wide danger">Definitief verwijderen</button>${B("Annuleren","close","","outline wide")}</form>`)
 }
 function purgePlayerFromMatch101(m,id){
- const patch={},has=(obj,k)=>Object.prototype.hasOwnProperty.call(obj||{},k);
+ if(bookingUnits({...m,id:matchId25(m)}).some(b=>b.booker&&(hasPayment25(b)||locked25(b))&&(payer25(b.players.find(p=>p.key===id))===id||b.booker===id)))throw Error("Een speler met een bevestigde afrekening kan niet worden verwijderd zonder de historie te behouden.");const patch={},has=(obj,k)=>Object.prototype.hasOwnProperty.call(obj||{},k);
  const removeMap=(obj)=>{let copy={...(obj||{})};delete copy[id];return copy};
- for(const k of ["signups","maybeSignups","attendance"])if(has(m[k],id))patch[k]=removeMap(m[k]);
+ for(const k of ["signups","maybeSignups","attendance","confirmed25","guests25"])if(has(m[k],id))patch[k]=removeMap(m[k]);
  if((m.paid||[]).includes(id))patch.paid=m.paid.filter(v=>v!==id);
  if(m.createdBy===id)patch.createdBy=removedCreator101;
  if(m.booker===id)Object.assign(patch,{booker:removedBooker101,bookerLabel:"Verwijderde boeker",tikkie:"",link:"",note:""});
@@ -1861,10 +1849,10 @@ async function permanentlyDeletePlayer101(id,confirmation){
 async function archivePlayer(id){if(!admin()||id===uid||!people[id])return;if(!confirm("Verwijder "+people[id].name+" uit de actieve groep? Toekomstige inschrijvingen verdwijnen. Oude wedstrijden en betalingen blijven behouden. Controleer eventuele geboekte kosten."))return;
  let p=people[id];if(online)await memberRef(id).update({active:false,archived:true,availability:{}});else Object.assign(p,{active:false,archived:true,availability:{}});
  // Remove future reservations, while keeping historical records and payment flags.
- for(const m of Object.entries(matches).map(([id,m])=>({...m,id})).filter(m=>!matchFinished(m)&&(m.signups?.[id]||m.maybeSignups?.[id]))){const cleanup=x=>{let signups={...(x.signups||{})},maybeSignups={...(x.maybeSignups||{})};delete signups[id];delete maybeSignups[id];return {signups,maybeSignups}};if(online)await db.runTransaction(async tx=>{let r=matchRef(m.id),snap=await tx.get(r);if(snap.exists&&!matchFinished(snap.data()))tx.update(r,cleanup(snap.data()))});else Object.assign(matches[m.id],cleanup(matches[m.id]))}
+ for(const m of Object.entries(matches).map(([id,m])=>({...m,id})).filter(m=>!matchFinished(m)&&(m.signups?.[id]||m.maybeSignups?.[id]))){const cleanup=x=>{let signups={...(x.signups||{})},maybeSignups={...(x.maybeSignups||{})};delete signups[id];delete maybeSignups[id];const confirmed25={...(m?.confirmed25||{})},guests25={...(m?.guests25||{})};if(value!=="yes"){delete confirmed25[u];delete guests25[u]}return {signups,maybeSignups,confirmed25,guests25}};if(online)await db.runTransaction(async tx=>{let r=matchRef(m.id),snap=await tx.get(r);if(snap.exists&&!matchFinished(snap.data()))tx.update(r,cleanup(snap.data()))});else Object.assign(matches[m.id],cleanup(matches[m.id]))}
  await recordActivity("player-archive","",id);notice("Speler verwijderd uit de actieve groep.")}
 async function togglePlayer(id){if(!admin()||id===uid||!people[id])return;let p=people[id];if(p.active){if(online)await memberRef(id).update({active:false});else p.active=false;await recordActivity("player-disable","",id);notice("Speler uitgeschakeld.")}else{await claimProfile(id,p.name,{activate:true});await recordActivity("player-restore","",id);notice("Speler hersteld.")}}
-async function setCancelled(id,cancelled){if(!admin())throw Error("Alleen de beheerder kan dit doen.");const m=matches[id];if(!m)return;if(cancelled&&!confirm("Speelavond naar archief verplaatsen? De echte baan wordt NIET geannuleerd."))return;if(online)await matchRef(id).update({cancelled});else m.cancelled=cancelled;await recordActivity(cancelled?"match-archive":"match-restore",m.date,id);if(cancelled){undoMatchId=id;tab="home";focusMatch="";notice("Speelavond gearchiveerd. Herstel via Beheer.")}else{undoMatchId="";notice("Speelavond hersteld.")}
+async function setCancelled(id,cancelled){if(!admin())throw Error("Alleen de beheerder kan dit doen.");const m=matches[id];if(!m)return;if(cancelled&&bookingUnits({...m,id}).some(b=>b.booker&&(locked25(b)||hasPayment25(b))))throw Error("Een speelavond met bevestigde kosten blijft in de historie.");if(cancelled&&!confirm("Speelavond naar archief verplaatsen? De echte baan wordt NIET geannuleerd."))return;if(online)await db.runTransaction(async tx=>{const ref=matchRef(id),fresh=(await tx.get(ref)).data();if(cancelled&&bookingUnits({...fresh,id}).some(b=>b.booker&&(locked25(b)||hasPayment25(b))))throw Error("Deze afrekening is gewijzigd of afgesloten.");tx.update(ref,{cancelled})});else m.cancelled=cancelled;await recordActivity(cancelled?"match-archive":"match-restore",m.date,id);if(cancelled){undoMatchId=id;tab="home";focusMatch="";notice("Speelavond gearchiveerd. Herstel via Beheer.")}else{undoMatchId="";notice("Speelavond hersteld.")}
 }
 function showUndoNotice(text,id){const t=$("toast");t.innerHTML='<span>'+E(text)+'</span>'+B("Ongedaan maken","restorematch",id,"undo10");t.style.display="flex";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.display="none"},12000)}
 async function recordActivity(type,date="",target=""){if(!online){let id=uuid();activityLog[id]={type,date,target,actor:uid,createdAt:Date.now()};return}try{await groupRef.collection("activity").add({type,date,target,actor:uid,createdAt:serverTime()})}catch(e){console.warn("Activiteit niet vastgelegd.",e?.code)}}
@@ -1874,11 +1862,11 @@ function askedLeave(m,value){return !m||value==="yes"||!bookedFor(m,uid)||confir
 async function setAvailable(d,v=paint,opt={}){if(!requireName()||!dateValid(d)||d<today()||d>=shift(today(),horizon()))return;selectedDay=d;if(v==="view"){render();return}let existing=opt.matchId&&matches[opt.matchId]?{...matches[opt.matchId],id:opt.matchId}:matchAt(d),id=existing?.id||"day-"+d,old=calendarKind(d),value=opt.absolute?v:old===v?"":v;let celebrate13=0;
  // Old availability-only marks need an actual registration, rather than a second tap clearing them.
  if(!opt.absolute&&["yes","maybe"].includes(v)&&old===v&&!signupKind(existing))value=v;
- if(!opt.confirmed&&!askedLeave(existing,value))return;if(existing&&value!=="yes"&&bookedFor(existing,uid)){if(open16(myCourt12(existing))&&sessions16[id13(id,myCourt12(existing).n)])throw Error("De score loopt al. Houd de opstelling tijdens de speelavond gelijk.");const b=myCourt12({...existing,id});if(off16(b,uid)?.state==="ok")throw Error("De kosten zijn al verrekend. Overleg met de boeker voordat je de bezetting wijzigt.");if(off16(b,uid)||pending12(b,uid)||b.paid?.includes(uid))throw Error("Overleg eerst met de boeker over terugbetaling en laat de registratie corrigeren. Trek een open voorstel of melding eerst in.")}
+ if(!opt.confirmed&&!askedLeave(existing,value))return;if(existing&&value!=="yes"&&bookedFor(existing,uid)){if(hasPayment25(myCourt12(existing))||locked25(myCourt12(existing)))throw Error("De afrekening is al gestart of afgerond; overleg met de boeker.");if(open16(myCourt12(existing))&&sessions16[id13(id,myCourt12(existing).n)])throw Error("De score loopt al. Houd de opstelling tijdens de speelavond gelijk.");const b=myCourt12({...existing,id});if(off16(b,uid)?.state==="ok")throw Error("De kosten zijn al verrekend. Overleg met de boeker voordat je de bezetting wijzigt.");if(off16(b,uid)||pending12(b,uid)||b.paid?.includes(uid))throw Error("Overleg eerst met de boeker over terugbetaling en laat de registratie corrigeren. Trek een open voorstel of melding eerst in.")}
  let reserve111=false;const apply=(m,p)=>{celebrate13=value==="yes"&&m&&!m.signups?.[uid]&&roster(m).players.length===seatCount24(m)-1?m.capacity:0;reserve111=value==="yes"&&!!m&&!m.signups?.[uid]&&roster(m).players.length>=m.capacity;let av={...(p.availability||{})};if(value)av[d]=value;else delete av[d];for(const k of Object.keys(av))if(k<today())delete av[k];let next=m?choiceDelta(m,value,uid,serverTime()):null;if(!m&&["yes","maybe"].includes(value)){m=blankMatch(d,"",uid);m.club=opt.club||m.club;m.duration=[30,60,90,120].includes(opt.duration)?opt.duration:90;next=choiceDelta(m,value,uid,serverTime());return {av,data:{...m,...next},create:true}}return {av,data:next,create:false}};
  if(online){let ref=memberRef(),mref=matchRef(id);await db.runTransaction(async tx=>{let [ps,ms]=await Promise.all([tx.get(ref),tx.get(mref)]),p=ps.data(),m=ms.exists?ms.data():null;if(!p?.active)throw Error("Profiel uitgeschakeld.");if(m?.cancelled)throw Error("Deze speelavond is geannuleerd. Vraag de beheerder om herstel of kies een andere dag.");if(m&&matchFinished(m))throw Error("Deze speelavond is afgelopen.");let q=apply(m,p);if(value!=="yes"&&m?.signups?.[uid]){const rr=groupRef.collection("replies13").doc(id13(id,uid));if((await tx.get(rr)).exists)tx.delete(rr)}tx.update(ref,{availability:q.av});if(q.create)tx.set(mref,q.data);else if(q.data&&!sameMirror(q.data,{signups:m.signups||{},maybeSignups:m.maybeSignups||{}}))tx.update(mref,q.data)})}
  else{let m=matches[id]||null,p=me();let q=apply(m,p);if(value!=="yes")delete signals13[id13(id,uid)];p.availability=q.av;if(q.create)matches[id]=q.data;else if(q.data)Object.assign(matches[id],q.data)}
- if(value==="yes"||value==="maybe")buzz14();if(celebrate13&&!reserve111)complete31(celebrate13);await recordActivity(value==="yes"?"join":value==="maybe"?"maybe":"leave",d,id);notice(value==="yes"?(reserve111?"✓ Bevestigde reserve voor ":"✓ Ingeschreven voor ")+dt(d):value==="maybe"?"Op de reservelijst (misschien)":value==="no"?"Afmelding bijgewerkt":"Keuze gewist");return true;
+ if(value==="yes"||value==="maybe")buzz14();await recordActivity(value==="yes"?"join":value==="maybe"?"maybe":"leave",d,id);notice(value==="yes"?(reserve111?"✓ Beschikbare reserve voor ":"✓ Beschikbaar voor ")+dt(d):value==="maybe"?"Op de reservelijst (misschien)":value==="no"?"Afmelding bijgewerkt":"Keuze gewist");return true;
 }
 async function migrateChoices(){const choices=legacyChoices();if(!choices.length)return; if(!confirm("Wil je "+choices.length+" eerdere beschikbaarheidskeuze(s) omzetten in echte inschrijvingen of reserves?"))return;for(const x of choices)await setAvailable(x.d,x.v,{absolute:true,confirmed:true});notice("Oude keuzes omgezet.")}
 async function makeMatch(form){if(!admin())throw Error("Alleen de beheerder kan een losse speelavond voorstellen.");let d=form.date;if(!dateValid(d)||d<today()||d>=shift(today(),horizon()))throw Error("Controleer de datum.");let m=matchAt(d);if(form.join==="yes")await setAvailable(d,"yes",{absolute:true,club:form.club,duration:Number(form.duration)});else if(!m){let id="day-"+d,data=blankMatch(d,"",uid);data.duration=[30,60,90,120].includes(Number(form.duration))?Number(form.duration):90;data.club=form.club;if(online){let ref=matchRef(id);await db.runTransaction(async tx=>{let snap=await tx.get(ref);if(!snap.exists)tx.set(ref,data);else if(snap.data().cancelled)throw Error("Deze datum is geannuleerd.")})}else if(!matches[id])matches[id]=data}tab="home";filter="all"}
@@ -1977,7 +1965,7 @@ function handle33(a,id){
 }
 function quick33(k){
  const [id,n]=k.split("|"),b=by13(id,+n);
- if(!b||b.booker!==uid||!b.price||b.tikkie)return notice("Open Kosten opnieuw.");if(!online)return splitView21(b);
+ if(!b||b.booker!==uid||!b.price||b.tikkie||locked25(b))return notice("Open Kosten opnieuw.");if(!online)return splitView21(b);
  modal(head("Tikkie toevoegen")+'<form id="quick33"><p>'+E(b.club)+' · '+E(dt(b.date))+' · baan '+b.n+'</p><div class="guide33"><b>'+money(cents16(b)/100)+' per speler</b><small>Maak één deelbaar verzoek. Controleer het bedrag en de ontvanger in Tikkie.</small><div class="buttons33"><button type="button" class="outline" id="amount33">Kopieer bedrag</button></div></div><label class="field">Plak het bericht of de link<input name="link" required maxlength="2000" autocomplete="off" placeholder="https://tikkie.me/pay/…"></label><p id="status33" role="status">Groepsleden met toegang tot de boeking kunnen de link zien.</p><button class="wide">Koppel aan deze baan</button></form>');
  const f=$("quick33"),input=f.elements.link;
  $("amount33").onclick=async()=>{const text=(cents16(b)/100).toFixed(2).replace(".",",");try{await navigator.clipboard.writeText(text);$("amount33").textContent="Gekopieerd ✓"}catch{window.prompt("Kopieer bedrag",text)}};
@@ -1989,7 +1977,7 @@ function quick33(k){
  if(!confirm("Verzoek van "+money(cents16(b)/100)+" per speler voor "+dt(b.date)+" koppelen?"))return;
  await db.runTransaction(async tx=>{
  const ref=matchRef(id),s=await tx.get(ref),m=s.data(),fresh=m&&bookingUnit({...m,id},+n);
- if(!fresh||m.cancelled||fresh.booker!==uid||fresh.tikkie||fresh.date!==b.date||fresh.price!==b.price||fresh.seats!==b.seats)throw Error("Boeking gewijzigd. Open Kosten opnieuw.");
+ if(!fresh||m.cancelled||fresh.booker!==uid||locked25(fresh)||fresh.tikkie||fresh.date!==b.date||fresh.price!==b.price||fresh.seats!==b.seats)throw Error("Boeking gewijzigd. Open Kosten opnieuw.");
  tx.update(ref,+n===2?{"second.tikkie":l}:{tikkie:l})
  });
  if($("quick33")===f)$("modal").close();notice("Tikkie gekoppeld ✓")
@@ -1997,23 +1985,23 @@ function quick33(k){
 }
 
 function validPay(x){return typeof x==="string"&&x.length<=500&&/^https:\/\/tikkie[.]me\/pay\/[A-Za-z0-9_-]+$/.test(x)}
-function pay11(b){return validPay(b?.tikkie)?`<a data-tik="${E(key12(b,b.n,uid))}" class="pay11" target="_blank" rel="noopener noreferrer" href="${E(b.tikkie)}">Betaal ${money(due16(b,uid))} via Tikkie ↗</a>`:'<small>Nog geen Tikkie</small>'}
+function pay11(b){if(shareCents25(b,uid)!==cents16(b))return "<small>Je betaalt meerdere aandelen of een afrondingsverschil. Maak "+money(due16(b,uid))+" rechtstreeks over aan de boeker; gebruik niet één standaard-Tikkie.</small>";return validPay(b?.tikkie)?`<a data-tik="${E(key12(b,b.n,uid))}" class="pay11" target="_blank" rel="noopener noreferrer" href="${E(b.tikkie)}">Betaal ${money(due16(b,uid))} via Tikkie ↗</a>`:'<small>Nog geen Tikkie</small>'}
 function validateBooking(f){let tikkie=(f.tikkie||"").trim();if(tikkie&&(!validPay(tikkie)||!(Number(f.price)>0)))throw Error("Gebruik een originele https://tikkie.me/pay/… link en vul de huur in.");const price=Number(f.price)||0;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(f.time)||price<0||price>10000||!f.club?.trim()||!Number.isFinite(price)||!Number.isFinite(f.price))throw Error("Controleer tijd, club en prijs.");return {tikkie,time:f.time,club:f.club.trim().slice(0,150),price,deadline:f.deadline||"",link:safeLink(f.link).slice(0,1000),note:f.note||""}}
-async function saveBook(key,f){if(f.club==="other18")f.club=f.custom18||"";let [id,part]=key.split("|"),n=Number(part)||1,original=matches[id];if(!original||!canBook(original,n))throw Error("Geen boekingsrechten.");if(lock12({...original,id},n)&&lock12({...original,id},n).actor!==uid&&!admin()&&!(n===2?original.second:original)?.booker)throw Error("Een andere speler regelt deze baan al.");if(!f.booker&&!confirm("Boeking uit PadelMaten verwijderen? De echte baan wordt NIET geannuleerd."))return;f.price=Math.round((Number(f.price))*100)/100;const fields=f.booker?validateBooking(f):{},takeover=f.booker==="takeover";if(takeover&&(!admin()||(n===2?original.second?.booker:original.booker)!==removedBooker101||!confirm("Neem alleen de afrekening over als dit met de betrokken spelers is afgesproken. Doorgaan?")))return;
- const updates=m=>{const before=n===2?m.second:m;if(Object.values(offsets16).some(o=>o.match===id&&o.n===n)&&(!f.booker||before.price!==fields.price))throw Error("Deze boeking heeft een verrekening.");if(f.booker&&before?.price!==fields.price&&(before?.paid?.length||before?.legacyPaid?.length))throw Error("Pas het bedrag niet aan na bevestigde betalingen.");if(f.booker&&(before?.tikkie||"")!==((n===2?original.second:original)?.tikkie||""))throw Error("De Tikkie is inmiddels gewijzigd. Open de boeking opnieuw.");
+async function saveBook(key,f){if(f.club==="other18")f.club=f.custom18||"";let [id,part]=key.split("|"),n=Number(part)||1,original=matches[id];if(!original||!canBook(original,n))throw Error("Geen boekingsrechten.");if(lock12({...original,id},n)&&lock12({...original,id},n).actor!==uid&&!(n===2?original.second:original)?.booker)throw Error("Een andere speler regelt deze baan al.");if(!f.booker&&!confirm("Boeking uit PadelMaten verwijderen? De echte baan wordt NIET geannuleerd."))return;f.price=Math.round((Number(f.price))*100)/100;const fields=f.booker?validateBooking(f):{},takeover=f.booker==="takeover";if(takeover&&(!admin()||(n===2?original.second?.booker:original.booker)!==removedBooker101||!confirm("Neem alleen de afrekening over als dit met de betrokken spelers is afgesproken. Doorgaan?")))return;
+ const updates=m=>{const before=n===2?m.second:m;const unit=bookingUnit({...m,id},n);if(before?.booker&&locked25(unit))throw Error("Deze afrekening is afgesloten.");if(before?.booker&&before.booker!==uid)throw Error("Alleen de boeker kan wijzigen.");if(!before?.booker&&f.booker){if(!canBook(m,n))throw Error("Wacht op de definitieve bevestigingen van alle spelers.");if(!timeApproved25(m,n,fields.time,+f.dur23||m.duration))throw Error("De tijd of speelduur valt buiten de bevestigde afspraak. Vraag eerst opnieuw akkoord.");}if(!f.booker&&before?.booker&&hasPayment25(unit))throw Error("Verwijderen kan niet na bevestigde betalingen.");if(Object.values(offsets16).some(o=>o.match===id&&o.n===n)&&(!f.booker||before.price!==fields.price))throw Error("Deze boeking heeft een verrekening.");if(f.booker&&before?.price!==fields.price&&hasPayment25(unit))throw Error("Pas het bedrag niet aan na bevestigde betalingen.");if(f.booker&&(before?.tikkie||"")!==((n===2?original.second:original)?.tikkie||""))throw Error("De Tikkie is inmiddels gewijzigd. Open de boeking opnieuw.");
  if(fields.tikkie&&fields.tikkie!==before?.tikkie&&allBookingUnits().some(y=>y.tikkie===fields.tikkie&&(y.id!==id||y.n!==n)))throw Error("Deze Tikkie hoort al bij een andere baan. Maak een nieuw verzoek.");
- if(fields.tikkie&&before?.tikkie===fields.tikkie&&fields.price!==before.price)throw Error("De prijs is gewijzigd. Vervang of verwijder de oude Tikkie.");if(!canBook(m,n))throw Error("Geen boekingsrechten.");if((before?.booker||"")!==((n===2?original.second:original)?.booker||""))throw Error("Deze boeking is intussen gewijzigd. Open de speelavond opnieuw.");if(n===2){if(!f.booker)return {second:null,capacity:4};if(!m.booker||(!isSecond(m)&&!secondReady(m)))throw Error("Boek eerst baan 1 en wacht op vier bevestigde reserves.");return {second:{...fields,booker:takeover?uid:m.second?.booker||uid,bookerLabel:takeover?"":m.second?.bookerLabel||"",paid:m.second?.paid||[],legacyPaid:m.second?.legacyPaid||[],firstSeeds:m.second?.firstSeeds||roster(m).all.slice(0,4).map(p=>({key:p.key,at:p.at})),secondSeeds:m.second?.secondSeeds||roster(m).all.slice(4,8).map(p=>({key:p.key,at:p.at}))},capacity:8}}if(!f.booker){if(isSecond(m))throw Error("Verwijder eerst de tweede boeking als die ook is geannuleerd.");return {tikkie:"",booker:"",bookerLabel:"",time:"",price:0,deadline:"",link:"",note:"",paid:[],legacyPaid:[]}}return {...fields,...(!m.booker&&[30,60,90,120].includes(+f.dur23)?{duration:+f.dur23}:{}),booker:takeover?uid:m.booker||uid,bookerLabel:takeover?"":m.bookerLabel||""}};
+ if(fields.tikkie&&before?.tikkie===fields.tikkie&&fields.price!==before.price)throw Error("De prijs is gewijzigd. Vervang of verwijder de oude Tikkie.");if(!canBook(m,n))throw Error("Geen boekingsrechten.");if((before?.booker||"")!==((n===2?original.second:original)?.booker||""))throw Error("Deze boeking is intussen gewijzigd. Open de speelavond opnieuw.");if(n===2){if(!f.booker)return {second:null,capacity:4};if(!m.booker||(!isSecond(m)&&!secondReady(m)))throw Error("Boek eerst baan 1 en wacht op vier bevestigde reserves.");return {second:{...fields,booker:takeover?uid:m.second?.booker||uid,bookerLabel:takeover?"":m.second?.bookerLabel||"",paid:m.second?.paid||[],legacyPaid:m.second?.legacyPaid||[],firstSeeds:m.second?.firstSeeds||roster(m).firstPlayers.map(p=>({key:p.key,at:p.at})),secondSeeds:m.second?.secondSeeds||courtCandidates25(m,2).map(p=>({key:p.key,at:p.at}))},capacity:8}}if(!f.booker){if(isSecond(m))throw Error("Verwijder eerst de tweede boeking als die ook is geannuleerd.");return {tikkie:"",booker:"",bookerLabel:"",time:"",price:0,deadline:"",link:"",note:"",paid:[],legacyPaid:[]}}return {...fields,...(!m.booker?{bookedRoster25:roster(m).firstPlayers.map(p=>({key:p.key,at:p.at}))}:{}),...(!m.booker&&[30,60,90,120].includes(+f.dur23)?{duration:+f.dur23}:{}),booker:takeover?uid:m.booker||uid,bookerLabel:takeover?"":m.bookerLabel||""}};
  if(fields.tikkie&&fields.tikkie!==(n===2?original.second:original)?.tikkie){
  const seats=n===2||isSecond(original)?4:original.capacity;
  if(!confirm("Klopt het Tikkie-bedrag van "+money(split33(fields.price,seats).part/100)+" per speler en is de ontvanger juist? PadelMaten kan dit niet uitlezen."))throw Error("Controleer de link en het bedrag.");
  }
- if(online){let ref=matchRef(id);await db.runTransaction(async tx=>{let snap=await tx.get(ref);if(!snap.exists)throw Error("Speelavond niet gevonden.");const claim=groupRef.collection("arranging").doc(id+"_"+n),l=(await tx.get(claim)).data();if(l&&stamp(l.at)>Date.now()-900000&&l.actor!==uid&&!admin()&&!(n===2?snap.data().second:snap.data())?.booker)throw Error("Een andere speler regelt deze baan.");tx.update(ref,updates(snap.data()));if(l&&(l.actor===uid||admin()))tx.delete(claim)})}else {Object.assign(original,updates(original));delete claims12[id+"_"+n]}await recordActivity(f.booker?"book":"unbook",original.date,id);notice("Boeking opgeslagen.");
+ if(online){let ref=matchRef(id);await db.runTransaction(async tx=>{let snap=await tx.get(ref);if(!snap.exists)throw Error("Speelavond niet gevonden.");const claim=groupRef.collection("arranging").doc(id+"_"+n),l=(await tx.get(claim)).data();if(l&&stamp(l.at)>Date.now()-900000&&l.actor!==uid&&!(n===2?snap.data().second:snap.data())?.booker)throw Error("Een andere speler regelt deze baan.");tx.update(ref,updates(snap.data()));if(l&&(l.actor===uid||admin()))tx.delete(claim)})}else {Object.assign(original,updates(original));delete claims12[id+"_"+n]}await recordActivity(f.booker?"book":"unbook",original.date,id);notice("Boeking opgeslagen.");
 }
-async function paid(key,expected){let [id,player,part]=key.split("|"),n=Number(part)||1,m=matches[id];if(!m||!canBook(m,n))return;const change=data=>{const b=bookingUnit({...data,id},n),p=b?.players.find(p=>p.key===player);if(!b?.booker||!p||p.key===b.booker||data.cancelled)return null;const original=bookingUnit({...m,id},n);if(!original||original.price!==b.price||original.booker!==b.booker||original.date!==b.date||raw16(original,p)!==raw16(b,p))throw Error("Betaling gewijzigd. Open Kosten opnieuw.");if(off16(b,player)?.state==="ask"||due16(b,player)<=0)throw Error("Controleer eerst de verrekening.");if(expected&&(raw16(b,p)||due16(b,player)!==expected.amount||b.booker!==uid))throw Error("Betaling gewijzigd. Controleer Kosten.");let field=p.old?"legacyPaid":"paid",val=p.old?p.name:player,list=b[field]||[],next=list.includes(val)?list.filter(x=>x!==val):[...list,val];return n===2?{second:{...data.second,[field]:next}}:{[field]:next}};
+async function paid(key,expected){let [id,player,part]=key.split("|"),n=Number(part)||1,m=matches[id];if(!m||bookingUnit({...m,id},n)?.booker!==uid)throw Error("Alleen de boeker mag ontvangst bevestigen.");const change=data=>{const b=bookingUnit({...data,id},n),p=debtors25(b).find(p=>p.key===player);if(!b?.booker||b.booker!==uid||!p||p.key===b.booker||data.cancelled)return null;if(raw16(b,p)||isPaid(b,p))throw Error("Deze ontvangst is definitief.");const original=bookingUnit({...m,id},n);if(!original||original.price!==b.price||original.booker!==b.booker||original.date!==b.date||raw16(original,p)!==raw16(b,p))throw Error("Betaling gewijzigd. Open Kosten opnieuw.");if(off16(b,player)?.state==="ask"||due16(b,player)<=0)throw Error("Controleer eerst de verrekening.");if(expected&&(raw16(b,p)||due16(b,player)!==expected.amount||b.booker!==uid))throw Error("Betaling gewijzigd. Controleer Kosten.");let field=p.old?"legacyPaid":"paid",val=p.old?p.name:player,list=b[field]||[],next=[...new Set([...list,val])];return n===2?{second:{...data.second,[field]:next}}:{[field]:next}};
  if(online){let ref=matchRef(id);await db.runTransaction(async tx=>{let d=(await tx.get(ref)).data(),u=change(d);if(u){const signal=groupRef.collection("paymentSignals").doc(id+"_"+n+"_"+player);const report=await tx.get(signal),reported=report.exists;if(expected&&(!reported||report.data().price!==expected.b.price||report.data().booker!==uid||report.data().date!==expected.b.date))throw Error("Melding gewijzigd.");if(reported)tx.delete(signal);tx.update(ref,u)}})}else{let u=change(m);if(u)Object.assign(m,u);delete pays12[id+"_"+n+"_"+player]}}
 async function importOld(){if(!online||!admin())return;if(!confirm("Oude speelavonden toevoegen? De oude namen worden als historische inschrijvingen overgenomen. Bestaande nieuwe speelavonden blijven intact."))return;let snap=await db.collection("groups").doc(group).get();if(!snap.exists)return notice("Geen oude planning gevonden.");let old=JSON.parse(snap.data().payload),n=0;for(let m of old.matches||[]){if(!dateValid(m.date)||!/^\d{2}:\d{2}$/.test(m.time))continue;let id="old-"+String(m.id||uuid()).replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,100),ref=matchRef(id),data={...blankMatch(m.date,m.time,uid),duration:[60,90,120].includes(m.duration)?m.duration:90,capacity:m.capacity===8?8:4,club:String(m.club||"Locatie flexibel").slice(0,150),booker:m.booker?uid:"",bookerLabel:String(m.booker||"").slice(0,80),price:Math.min(10000,Math.max(0,Number(m.price)||0)),deadline:String(m.deadline||"").slice(0,30),link:safeLink(m.link).slice(0,1000),note:String(m.note||"").slice(0,300),legacy:(m.players||[]).slice(0,8).map(String),legacyWait:(m.wait||[]).slice(0,40).map(String),legacyPaid:(m.paid||[]).slice(0,8).map(String)};await db.runTransaction(async tx=>{let ex=await tx.get(ref);if(!ex.exists){tx.set(ref,data);n++}})}notice(n+" oude speelavond(en) toegevoegd. Oude beschikbaarheid blijft in de originele back-up.")}
-async function legacyRemove(key){if(!admin())return;let [id,field,index]=key.split("|"),m=matches[id],i=Number(index);if(!m||!["legacy","legacyWait"].includes(field)||!Number.isInteger(i))return;let name=m[field][i];if(!name||!confirm("Oude inschrijving van "+name+" verwijderen?"))return;let updated=m[field].filter((_,j)=>j!==i);if(online)await matchRef(id).update({[field]:updated,legacyPaid:(m.legacyPaid||[]).filter(n=>n!==name)});else{m[field]=updated;m.legacyPaid=(m.legacyPaid||[]).filter(n=>n!==name)}}
-document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if(!b)return;e.preventDefault();let a=b.dataset.action,id=b.dataset.id;if(["mode21","date21","split21"].includes(a))return extra21(a,id);if(a.endsWith("34")){act34(a,id);return}if(a.endsWith("33")){handle33(a,id);return}if(a.endsWith("20")){handle20(a,id);return}
+async function legacyRemove(key){if(!admin())return;let [id,field,index]=key.split("|"),m=matches[id],i=Number(index);if(!m||!["legacy","legacyWait"].includes(field)||!Number.isInteger(i))return;let name=m[field][i];if(bookingUnits({...m,id}).some(b=>b.booker&&(hasPayment25(b)||locked25(b))))throw Error("De afrekening is vergrendeld.");if(!name||!confirm("Oude inschrijving van "+name+" verwijderen?"))return;let updated=m[field].filter((_,j)=>j!==i);if(online)await matchRef(id).update({[field]:updated,legacyPaid:(m.legacyPaid||[]).filter(n=>n!==name)});else{m[field]=updated;m.legacyPaid=(m.legacyPaid||[]).filter(n=>n!==name)}}
+document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if(!b)return;e.preventDefault();let a=b.dataset.action,id=b.dataset.id;if(a.endsWith("25")){action25(a,id);return}if(["mode21","date21","split21"].includes(a))return extra21(a,id);if(a.endsWith("34")){act34(a,id);return}if(a.endsWith("33")){handle33(a,id);return}if(a.endsWith("20")){handle20(a,id);return}
  if(["tab","profile","detailback","show","all13","find11","live16"].includes(a))empty20="";
  if(a.endsWith("16")){action16(a,id);return}if(a.endsWith("15")){action15(a,id);return}if(a.endsWith("13")){action13(a,id);return}if(a==="tab"||a==="profile"){if($("toast").querySelector('[data-action="undo12"]'))$("toast").style.display="none";livePage16="";expanded16="";if(motion14())$("view").animate?.([{opacity:.55,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:160});all131=false;week13="";offset15=0;choice15="";}
  if(a==="claim12"||a==="free12"){actionWork(()=>claim12(id,a==="free12"));return}
@@ -2055,8 +2043,15 @@ document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if
  if(a==="pushon"){actionWork(enablePush);return}
  if(a==="pushoff"){actionWork(disablePush);return}
  if(a==="copytext"){copy(awaitShareText);return}
- if(a==="find11"){clubMode21=false;status21="";const m=matches[id];if(!m)return;return11={id:focusMatch,tab:tab==="radar"?"planning":tab};day11=m.date;duration11=m.duration;courts34=availabilityTarget(m).courts;tab="radar";focusMatch="";render();window.scrollTo(0,0);return}
- if(a==="back11"){clubMode21=false;status21='';window.scrollTo(0,0);tab=return11?.tab||"planning";focusMatch=return11?.id||"";return11=null;render();return}
+ if(a==="find11"){
+  const m=matches[id];
+  if(!m||m.cancelled)return notice("Deze speelavond is niet meer beschikbaar.");
+  return openSearch24(m.date,m)
+ }
+ if(a==="back11"){
+  clubMode21=false;status21='';tab=return11?.tab||"planning";focusMatch=return11?.id||"";empty20=return11?.empty||"";
+  const scroll=return11?.scroll||0;return11=null;render();window.scrollTo(0,scroll);return
+ }
  if(a==="date11"){day11=id;render();return}
  if(a==="duration11"){duration11=Number(id);render();return}
  if(a==="club11"){club11=Number(id);render();return}
@@ -2099,14 +2094,14 @@ document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if
  if(a==="adminrename"){if(!admin())return;modal(head("Speler hernoemen")+`<form id="adminrenameform" data-id="${E(id)}"><label class="field">Unieke naam<input name="name" maxlength="40" required value="${E(people[id]?.name||"")}"></label><button class="wide">Opslaan</button></form>`);return}
  if(a==="legacyremove"){actionWork(()=>legacyRemove(id));return}
  if(a==="import"){actionWork(importOld);return}
- if(a==="paid"){const [mid,u,num]=id.split("|"),b=by13(mid,+num);if(!confirm(b?.paid?.includes(u)?"Ontvangst terugdraaien? Regel een eventuele terugbetaling zelf.":"Heb je de ontvangst van "+money(due16(b,u))+" op je rekening gecontroleerd?"))return;actionWork(()=>paid(id));return}
+ if(a==="paid"){const [mid,u,num]=id.split("|"),b=by13(mid,+num);if(!b||b.booker!==uid||raw16(b,{key:u}))return notice("Alleen de boeker kan een open ontvangst definitief bevestigen.");if(!confirm("Heb je de ontvangst van "+money(due16(b,u))+" op je rekening gecontroleerd? Dit kan niet worden teruggedraaid."))return;actionWork(()=>paid(id));return}
  if(a==="join"){actionWork(()=>join(id));return}
  if(a==="dayjoin"){actionWork(()=>join("",id));return}
  if(a==="availability"){if(!requireName())return;selectedDay=id;let selected=paint;if(selected==="view"){render();return}const run=async()=>{const before=calendarKind(id);if(await setAvailable(id,selected)&&tab==="planning"&&!focusMatch){undo12={d:id,before,after:before===selected?"":selected,at:Date.now()};$("toast").innerHTML+=" "+B("Ongedaan maken","undo12","","outline");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",10000)}render()};availabilityQueue=availabilityQueue.then(run).catch(e=>notice(errtext(e)));return}
 });
 let availabilityQueue=Promise.resolve();
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("article.compact10")){e.preventDefault();e.target.click()}});
-document.addEventListener("submit",e=>{let form=e.target;if(form.id==="roundForm131"){e.preventDefault();actionWork(()=>submit13(form));return}if(form.id==="report11"){e.preventDefault();actionWork(()=>saveReport11(form));return}if(!["security29","nameform","renameform","newform","bookform","settingsform","notifyform","adminrenameform","preferencesform","deleteplayerform"].includes(form.id))return;e.preventDefault();let f=Object.fromEntries(new FormData(form));actionWork(async()=>{if(form.id==="security29"){
+document.addEventListener("submit",e=>{let form=e.target;if(["prefsForm25","guestForm25","timeForm25"].includes(form.id)){e.preventDefault();actionWork(()=>submit25(form));return}if(form.id==="roundForm131"){e.preventDefault();actionWork(()=>submit13(form));return}if(form.id==="report11"){e.preventDefault();actionWork(()=>saveReport11(form));return}if(!["security29","nameform","renameform","newform","bookform","settingsform","notifyform","adminrenameform","preferencesform","deleteplayerform"].includes(form.id))return;e.preventDefault();let f=Object.fromEntries(new FormData(form));actionWork(async()=>{if(form.id==="security29"){
  const text=await securitySubmit29(form.dataset.op,f)
  form.reset()
  if(form.isConnected&&$("modal").open)modal(head("E-mail en pincode")+"<p>"+E(text)+"</p>"+B("Klaar","close","","wide"))
@@ -2120,7 +2115,7 @@ function normValue(x){if(x===null||typeof x!=="object")return x;if(typeof x.toMi
 function sameMirror(a,b){return JSON.stringify(normValue(a))===JSON.stringify(normValue(b))}
 function publicPlayer(p){return {name:p.name,active:p.active}}
 const publicFields=["date","time","duration","capacity","club","booker","bookerLabel","signups","legacy","legacyWait","cancelled"];
-function publicMatch(m){const d=Object.fromEntries(publicFields.map(k=>[k,m[k]]));d.maybeSignups=m.maybeSignups||{};d.second=m.second?.booker?{booker:m.second.booker,bookerLabel:m.second.bookerLabel||"",time:m.second.time,club:m.second.club,firstSeeds:m.second.firstSeeds||[],secondSeeds:m.second.secondSeeds||[]}:null;return d}
+function publicMatch(m){const d=Object.fromEntries(publicFields.map(k=>[k,m[k]]));d.maybeSignups=m.maybeSignups||{};d.guests25=Object.fromEntries(Object.entries(m.guests25||{}).map(([k,g])=>[k,{name:g.name,at:g.at}]));d.publicConfirmed25=confirmedCount25(m,1);if(m.bookedRoster25)d.bookedRoster25=m.bookedRoster25;d.second=m.second?.booker?{booker:m.second.booker,bookerLabel:m.second.bookerLabel||"",time:m.second.time,club:m.second.club,firstSeeds:m.second.firstSeeds||[],secondSeeds:m.second.secondSeeds||[]}:null;return d}
 function queueMirror(){if(!online||!personal()||!active()||!Object.values(mirrorReady).every(Boolean))return;if(mirrorBusy){mirrorAgain=true;return}clearTimeout(mirrorTimer);mirrorTimer=setTimeout(syncMirrors,250)}
 async function syncMirrors(){if(mirrorBusy||!personal()||!active())return;mirrorBusy=true;mirrorAgain=false;const jobs=[];for(const [kind,source,convert] of [["publicPlayers",people,publicPlayer],["publicMatches",matches,publicMatch]])for(const [id,value] of Object.entries(source)){if(kind==="publicMatches"&&value.date<today())continue;const data=convert(value);if(Object.values(data).includes(undefined)||sameMirror(data,mirrorData[kind][id]))continue;jobs.push([kind,id,data])}
  try{for(let i=0;i<jobs.length;i+=8){await Promise.all(jobs.slice(i,i+8).map(([kind,id,data])=>groupRef.collection(kind).doc(id).set(data))) }mirrorError=false}
@@ -2195,15 +2190,14 @@ function compare11(i){
  ${ok&&r.times.length?'<div class="slot11">'+times11.filter(t=>r.times.includes(t)).map(t=>'<strong>'+t+'</strong>').join("")+'</div>':""}
  <small class="credit18">Foto · ${E(credits18[i])}</small><div class="links11"><a href="${c.url}" target="_blank" rel="noopener noreferrer">Kijken bij club ↗</a>${personal()?B("Controle delen","report11",i,"outline"):B("Aanmelden","signin")}</div></details>`
 }
-let period34=2,city34="Alle",courts34=1,sort34="Tijd",recent34={},prefs34={},rules34="",changes34={},peak34=false;
+let period34=2,city34="Alle",courts34=1,sort34="Tijd",recent34={},prefs34={},rules34="",changes34={},peak34=true;
 const towns34=["Joure","Joure","Lemmer","Sneek","Heerenveen","Heerenveen","Sneek","Sneek","Sneek","Lemmer"];
 const parts34=["Ochtend","Middag","Avond"];
 function times34(p=period34){return Array.from({length:[8,10,10][p]},(_,i)=>String([8,12,17][p]+Math.floor(i/2)).padStart(2,"0")+":"+(i%2?"30":"00"))}
 function key34(i){return [day11,i,duration11,period34,courts34].join("_")}
 
 function past34(t){return day11<today()||day11===today()&&t<=new Date().toTimeString().slice(0,5)}
-// Directe Banenradar 24: de URL blijft leeg totdat de geteste Cloud Run-dienst
-// afzonderlijk is goedgekeurd. De bestaande wachtrij blijft intussen werken.
+// A missing configuration must never enqueue a delayed Firestore request.
 const RADAR_URL24='';
 function directRadarUrl24(){
  try{
@@ -2282,9 +2276,21 @@ function badge21(i){
 const channels21=['Bookaball','Meet & Play','Playtomic','Playtomic','Sportstad','PadelOS','Playtomic','Playtomic','Meet & Play','Meet & Play'];
 function locations34(i){
  const path={2:'padelclub-lemmer',3:'plaza-padel-sneek',6:'padelclub-sneek',7:'allied-sportsclub'}[i];
- return path?'https://playtomic.com/clubs/'+path:i===9?"https://meetandplay.nl/club/07807?sport=padel":i===5?'https://player.padelos.co/club/216900?date='+day11+'&courtSize=Double':i===0?'https://padelhaljoure.bookaball.com/nl/bookings/create':sources11[i].url
+ return path?'https://playtomic.com/clubs/'+path:i===9?"https://meetandplay.nl/club/07807?sport=padel":i===5?'https://player.padelos.co/club/216900?date='+day11+'&courtSize=Double':i===0?padel:sources11[i].url
 }
 let clubMode21=false,more21=typeof innerWidth!=="undefined"&&innerWidth>740,scan21="",status21="",scanSeq21=0;
+const automatic24=new Set([1,8,9]);
+function filterMatches24(i){
+ return (city34==="Alle"||towns34[i]===city34)&&(surface121==="Alle"||type121[i]===surface121||type121[i]==='Binnen en buiten')
+}
+function openSearch24(date,m){
+ if(!days().includes(date)&&!m)return notice('Kies een dag in de planning.');
+ return11={id:focusMatch,empty:empty20,tab:tab==="radar"?"planning":tab,scroll:window.scrollY};
+ day11=date;duration11=Number(m?.duration??90);courts34=m?availabilityTarget(m).courts:1;
+ period34=2;peak34=true;window22=null;city34=surface121='Alle';
+ clubMode21=false;status21='';focusMatch=empty20='';tab='radar';route12=false;
+ return scan22()
+}
 function watchKey34(){return code21(day11,duration11,period34,courts34,city34,surface121,peak34)}
 function alerts21(){return watches21(prefs34[uid]).filter(x=>decode21(x.k).date>=today())}
 function alertList21(){return alerts21().map(({k})=>{const x=decode21(k);return '<div class="watchLine21">'+B('×','watch34',k,'outline')+E([dt(x.date),x.peak?'18–20 uur':parts34[x.period],x.duration+' min',x.courts+'×',x.city==='Alle'?'alle plaatsen':x.city,x.roof==='Alle'?'binnen/buiten':x.roof].join(' · '))+'</div>'}).join('')}
@@ -2306,13 +2312,18 @@ function club34(r,index){
 function radar(){
  if(!days().includes(day11)&&!matchAt(day11))day11=today();
  const m=matchAt(day11),w=watchKey34(),watching=alerts21().some(x=>x.k===w);
- const items=sources11.map((_,i)=>result34(i,m)).filter(r=>clubMode21||(city34==="Alle"||towns34[r.i]===city34)&&(surface121==="Alle"||type121[r.i]===surface121||type121[r.i]==='Binnen en buiten')).sort((a,b)=>clubMode21?a.i-b.i:Number(!!b.best)-Number(!!a.best)||Number(a.indicative)-Number(b.indicative)||(sort34==="Prijs"?(a.price??Infinity)-(b.price??Infinity):0)||a.rank-b.rank||Number(favorite121(b.i))-Number(favorite121(a.i))||a.i-b.i);
+ const items=sources11.map((_,i)=>result34(i,m)).filter(r=>clubMode21||filterMatches24(r.i)).sort((a,b)=>clubMode21?a.i-b.i:Number(!!b.best)-Number(!!a.best)||Number(a.indicative)-Number(b.indicative)||(sort34==="Prijs"?(a.price??Infinity)-(b.price??Infinity):0)||a.rank-b.rank||Number(favorite121(b.i))-Number(favorite121(a.i))||a.i-b.i);
  const top=items[0],available=items.filter(x=>x.best),d=dateObj(day11),monday=shift(day11,-(d.getDay()+6)%7),last=days().at(-1);
  const btn=(html,a,id,on,dis=false)=>`<button data-action="${a}" data-id="${E(id)}" aria-pressed="${on}" ${dis?'disabled':''}>${html}</button>`;
  const sel=(label,id,opts,v)=>'<label>'+label+'<select id="'+id+'">'+opts.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join("")+'</select></label>';
- const intro=`<div id="br21"><section id="hero"><h1>Banenradar</h1></section><div class="switch21">${btn("Banen zoeken","mode21","search",!clubMode21)}${btn("Clubcheck","mode21","clubs",clubMode21)}${B("Terug","back11")}</div>`;
+ const intro=`<div id="br21"><section id="hero"><h1>Banenradar</h1></section><div class="switch21">${btn("Zoekfilters","mode21","search",!clubMode21)}${btn("Clubs","mode21","clubs",clubMode21)}${B("Terug","back11")}</div>`;
  if(clubMode21)return intro+'<div class="clubs21">'+items.map(club34).join('')+'</div></div>';
  const dayBtn=x=>btn(dateObj(x).toLocaleDateString("nl-NL",{weekday:"short"}).slice(0,2)+'<b>'+Number(x.slice(-2))+'</b>',"date21",x,x===day11,x<today()||x>last);
+ const auto=items.filter(x=>automatic24.has(x.i)),manual=items.filter(x=>!automatic24.has(x.i));
+ const current=scan21&&scan21===radarKey24(),live=rad23[radarKey24()];
+ const pending=current&&live?.phase==='searching';
+ const progress=pending?Number(live.completed||0)+' van '+Number(live.total||3)+' clubs gecontroleerd…':'Clubs controleren…';
+ const feedback=scan21?(current?progress:'De vorige zoekopdracht loopt nog. Zoek daarna opnieuw met deze filters.'):status21;
  const panel=`<aside><div class="line"><b id="month">${d.toLocaleDateString('nl-NL',{month:'long',year:'numeric'})}</b><div>${btn('‹','date21',shift(day11,-7)<today()?today():shift(day11,-7),false,monday<=today())}${btn('›','date21',shift(day11,7)>last?last:shift(day11,7),false,shift(monday,7)>last)}</div></div>
  <div id="dates">${Array.from({length:7},(_,i)=>dayBtn(shift(monday,i))).join("")}</div>
  <div class="seg${window22?" custom22":""}" style="--x:${period34*100}%">${parts34.map((n,i)=>btn('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="'+iconsRadar21[i]+'"/></svg>'+n,'part34',n,!window22&&period34===i)).join('')}</div>
@@ -2320,10 +2331,15 @@ function radar(){
  ${slider22()}
  <details id="more21" ${more21?'open':''}><summary>Filters · ${city34==='Alle'?'alle plaatsen':city34} · ${courts34===1?'1 baan':'2 banen'}</summary>
  ${sel('Plaats','city34',cities21,city34)+sel('Locatie','roof21',surfaces21,surface121)+sel('Groep','size21',['4 spelers','8 spelers'],courts34*4+' spelers')}</details>
- ${B(scan21?'Controleren…':'↻  Controleer tijden','scan34','','primary')}${personal()&&!window22&&checks[m?.id]?.state==='verified'?B(watching?'✓ Bewaking stoppen':'Bewaak dagdeel','watch34',w,'watch21'):''}${personal()?alertList21():''}</aside>`;
- const result=`<div id="out21" aria-live="polite"><div class="line"><h2>${available.length?available.length+' '+(available.length===1?'club':'clubs')+' met tijden':'Clubs bekijken'}</h2>${sel('Op','sort21',['Tijd','Prijs'],sort34)}</div>
- <p id="note"> ${E(dt(day11))} · ${duration11} min · ${courts34*4} spelers<br>${online?''+E(radarNote23()):'Voorbeeldtijden · alleen om te testen.'}${sort34==='Prijs'?' Bekende prijzen eerst.':''}</p>
- ${scan21?'<article><h3>'+E(scan21)+'</h3><div class="progress"></div><p>'+E(directRadarUrl24()?'Resultaten verschijnen per club.':'Aanvraag wordt opgeslagen…')+'</p></article>':(status21?'<p class="scanStatus">'+E(status21)+'</p>':'')+(top?.best?'<button class="pick21" data-action="slot34" data-id="'+top.i+'|'+top.best+'"><span>'+(top.indicative?'Indicatieve tijd':sort34==="Prijs"&&top.price!=null?"Laagste bekende prijs":"Beste bevestigde tijd")+' · '+E(sources11[top.i].name)+'</span><b>'+top.best+' ↗</b>'+(top.price!=null?'<span>'+money(top.price)+(courts34===2?' voor 2 banen':' per baan')+'</span>':'')+'</button>':status21?'':'<p class="scanStatus">Nog geen vrije tijd bevestigd. Bekijk de clubkalenders hieronder.</p>')+(rules34?'<p>'+E(rules34)+'</p>':'')+items.map(club34).join('')}`;
+ ${personal()?'<button class="primary" data-action="scan34" aria-busy="'+!!scan21+'" '+(scan21?'disabled':'')+'>'+(scan21?'Zoeken…':'Banen zoeken')+'</button>':B('Aanmelden om te zoeken','signin','','primary')}
+ <div id="radarFeedback24" role="status" aria-live="polite">${E(feedback)}</div>
+ ${personal()?alertList21():''}</aside>`;
+ const pick=top?.best?'<button class="pick21" data-action="slot34" data-id="'+top.i+'|'+top.best+'"><span>'+(top.indicative?'Indicatieve tijd':sort34==="Prijs"&&top.price!=null?"Laagste bekende prijs":"Beste bevestigde tijd")+' · '+E(sources11[top.i].name)+'</span><b>'+top.best+' ↗</b>'+(top.price!=null?'<span>'+money(top.price)+(courts34===2?' voor 2 banen':' per baan')+'</span>':'')+'</button>':'';
+ const heading=available.length?available.length+' '+(available.length===1?'club':'clubs')+' met tijden':!auto.length?'Clubkalenders':current?'Beschikbaarheid controleren':live?.phase==='complete'&&freshRadar24(live)&&live.state==='verified'?'Geen vrije tijd bevestigd':'Beschikbaarheid';
+ const note=!auto.length?'Alleen handmatige controle voor dit filter.':!directRadarUrl24()?'Automatisch zoeken is tijdelijk niet beschikbaar.':!current&&!status21?radarNote23():'';
+ const result=`<div id="out21"><div class="line"><h2 aria-live="polite">${E(heading)}</h2>${available.length?sel('Op','sort21',['Tijd','Prijs'],sort34):''}</div>
+ <p id="note">${E(dt(day11))} · ${E(range22().map(time22).join('–'))} · ${duration11} min · ${courts34*4} spelers${note?'<br>'+E(note):''}</p>
+ ${pick}${auto.map(club34).join('')}${manual.length?'<details '+(!auto.length||status21?'open':'')+'><summary>Zelf bekijken bij de club ('+manual.length+')</summary>'+manual.map(club34).join('')+'</details>':''}`;
  return intro+'<div class="radMain21">'+panel+result+(m&&actionNeeded(m)?'<details class="panel"><summary>Boekingsalarm in agenda</summary><label class="field">Dagen vooraf<input type="number" id="lead-'+E(m.id)+'" value="14" min="1" max="60"></label><label class="field">Tijd<input type="time" id="release-'+E(m.id)+'" value="18:00"></label>'+B("Agenda-alarm","release",m.id,"outline")+'</details>':'')+'</div></div></div>'
 }
 document.addEventListener('change',e=>{
@@ -2390,7 +2406,7 @@ function nextAction34(m){
  if(open16(b))return B(read16(b).done?"Eindstand bekijken":"Live · start scorebord","live16",id13(m.id,b.n),"wide live34");
  if(start16(b)-Date.now()<=3600000&&start16(b)>Date.now())return routes13(b,m);
  }
- if(actionNeeded(m)&&m.signups?.[uid])return '<div class="ready34"><b>'+(secondReady(m)?"Twee groepen compleet":"Groep compleet")+'</b>'+lockUI12(m)+'</div>';
+ if(actionNeeded(m)&&m.signups?.[uid])return '<div class="ready34"><b>'+(secondReady(m)?"Twee groepen definitief":"Groep definitief")+'</b>'+lockUI12(m)+'</div>';
  return ""
 }
 function partner34(u){
@@ -2445,7 +2461,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest?.("#card15")&&["Arro
 function act34(a,id){ if(["part34","dur34"].includes(a))status21="";
  if(a==="peak34")peak34=!peak34;else if(a==="sort34")sort34=id;else if(a==="pass34")return pass34(id);
  if(a==="give34")return actionWork(()=>give34(id));
- if(a==="part34"){window22=null;peak34=false;period34=parts34.indexOf(id)}
+ if(a==="part34"){window22=null;period34=parts34.indexOf(id);peak34=period34===2}
  else if(a==="dur34")duration11=parseInt(id);
  else if(a==="size34")courts34=parseInt(id);
  else if(a==="day34")return move34(+id);
@@ -2481,7 +2497,7 @@ async function give34(key){
 }
 function after34(){
  const m=historyMatches().find(m=>m.date===today()&&m.attendance?.[uid]!==false);
- if(!m)return "";
+ if(!m||bookingUnits(m).filter(b=>b.booker).every(b=>locked25(b)))return "";
  const b=myCourt12(m),s=b&&sessions16[id13(m.id,b.n)];
  return '<section class="summary21"><small>VANDAAG GESPEELD</small><h3>'+E(b?.club||m.club)+'</h3>'+(s&&valid16(b,s)?results21(s,tally16(s).rounds):!counts131(m,uid)?B("Vul je rondes in","score13",m.id,"outline wide"):"")+B("Afrekenen","tab","costs","wide")+"</section>" 
 }
@@ -2554,13 +2570,13 @@ function payActions12(x,incoming){
 }
 async function pay12(k,remove,confirmed=false){
  const [id,u,t]=k.split("|"),n=+t,b=bookingUnit({...matches[id],id},n),key=key12(b,n,u);
-if(!remove&&off16(b,u)?.state==="ask")throw Error("Er loopt een voorstel."); if(!remove&&(!b||u!==uid||!b.booker||b.booker===uid||!keys13(b).includes(u)||b.paid?.includes(u)||b.m?.cancelled||matches[id].cancelled||due16(b,u)<=0))throw Error("Geen open betaling meer.");if(!remove&&!confirmed&&!confirm("Heb je "+money(due16(b,u))+" al aan "+unitName(b)+" betaald? Hiermee meld je de betaling aan de boeker."))return;
+if(remove&&(!b||u!==uid&&b.booker!==uid||raw16(b,{key:u})||locked25(b)))throw Error("Deze ontvangst is definitief of niet van jou.");if(!remove&&off16(b,u)?.state==="ask")throw Error("Er loopt een voorstel."); if(!remove&&(!b||u!==uid||!b.booker||b.booker===uid||!keys13(b).includes(u)||b.paid?.includes(u)||b.m?.cancelled||matches[id].cancelled||due16(b,u)<=0))throw Error("Geen open betaling meer.");if(!remove&&!confirmed&&!confirm("Heb je "+money(due16(b,u))+" al aan "+unitName(b)+" betaald? Hiermee meld je de betaling aan de boeker."))return;
  const d={actor:u,booker:b.booker,match:id,n,date:b.date,price:b.price,at:serverTime()};
  if(online){const ref=groupRef.collection("paymentSignals").doc(key);if(remove)await ref.delete();else await db.runTransaction(async tx=>{
  const s=await tx.get(matchRef(id)),q=await tx.get(ref);
  if(!s.exists||(q.exists&&q.data().booker===b.booker&&q.data().price===b.price&&q.data().date===b.date))throw Error("Betaling is al gemeld of gewijzigd.");
  const m=s.data(),fresh=bookingUnit({...m,id},n);
- if(!fresh||m.cancelled||fresh.booker!==b.booker||fresh.date!==b.date||fresh.price!==b.price||fresh.tikkie!==b.tikkie||fresh.seats!==b.seats||!keys13(fresh).includes(u)||fresh.paid?.includes(u))throw Error("Boeking gewijzigd. Controleer Kosten opnieuw.");
+ if(!fresh||m.cancelled||fresh.booker!==b.booker||fresh.date!==b.date||fresh.price!==b.price||fresh.tikkie!==b.tikkie||fresh.seats!==b.seats||shareCents25(fresh,u)!==shareCents25(b,u)||!keys13(fresh).includes(u)||fresh.paid?.includes(u))throw Error("Boeking gewijzigd. Controleer Kosten opnieuw.");
  const offset=(await tx.get(groupRef.collection("offsets16").doc(key))).data();
  if((offset?.state||"")!==(off16(b,u)?.state||"")||offset?.credit!==off16(b,u)?.credit)throw Error("Verrekening gewijzigd. Open Kosten opnieuw.");
  tx.set(ref,d)
@@ -2780,7 +2796,7 @@ function place20(m){
 function date20(d){return E(dt(d,{weekday:"short"}).slice(0,2).toUpperCase()+" "+Number(d.slice(-2)))}
 function line20(m){
  const r=roster(m),b=myCourt12(m),mine=personal()&&signupKind(m),remaining=seatCount24(m)-r.players.length;
- const state=mine?(r.players.some(p=>p.key===uid)?"Je speelt":mine==="maybe"?"Misschien · reserve":"Reserve"):remaining===1?"Nog 1 plek":remaining===0?"Vol":"";
+ const state=mine?(r.players.some(p=>p.key===uid)?(m.booker?"Je speelt":validConfirm25(m,uid)?"Definitief":"Beschikbaar"):mine==="maybe"?"Misschien · reserve":"Reserve"):remaining===1?"Nog 1 plek":remaining===0?"Vol":"";
  return `<button class="evening20" data-action="show" data-id="${E(m.id)}"><span class="stamp20">${date20(m.date)}</span><span class="town20"><b>${E(place20(m))}</b><small>${E(dt(m.date,{month:"long"}))} · ${b.booker?E(b.time):"Tijd volgt"}</small>${state?'<em>'+state+'</em>':''}</span><span class="mini20"><span>${r.players.slice(0,4).map(p=>avatarMarkup(personal()?people[p.key]||{}:{},p.name)).join('')}</span>${r.players.length} van ${seatCount24(m)}</span><span>›</span></button>`
 }
 function list20(){
@@ -2793,19 +2809,19 @@ function home20(list,week,d,next,tasks){
  const m=selectMatch15(d),r=m&&roster(m),b=m&&myCourt12(m),n=r?.players.length||0,cap=seatCount24(m),kind=personal()?signupKind(m):"",more=list.filter(x=>x.date===d)
  const mine=personal()?list.filter(x=>signupKind(x)).sort((a,b)=>rank(a)-rank(b)||a.date.localeCompare(b.date)):[]
  const closed=!m&&(matches["day-"+d]?.cancelled||Object.values(matches).some(x=>x.date===d&&!x.cancelled&&matchFinished(x)))
- const act=closed?'<button disabled>Gesloten</button>':!personal()?B("Aanmelden","signin"):kind==="yes"?B(r.players.some(p=>p.key===uid)?"✓ Ik speel mee · afmelden":"Reserve · afmelden","join",m.id,"joined21"):B(n===cap?"Op reserve":"Ik doe mee ↗","yes15",d)
+ const act=m&&!m.booker&&kind==="yes"&&n>=cap&&candidate25(m,uid)?confirmButtons25(m):closed?'<button disabled>Gesloten</button>':!personal()?B("Aanmelden","signin"):kind==="yes"?B(r.players.some(p=>p.key===uid)?(m.booker?"✓ Ik speel mee · afmelden":"Beschikbaar · afmelden"):"Reserve · afmelden","join",m.id,"joined21"):B(n===cap?"Op reserve":"Ik kan ↗","yes15",d)
  const status=kind==="maybe"?"Misschien · reserve":kind==="yes"&&!r.players.some(p=>p.key===uid)?"Op reserve":cap-n===1?"Nog 1 plek":n+" van "+cap
  const faces=Array.from({length:cap},(_,i)=>{const p=r?.players[i];return p?'<span class="person21" data-who="'+E(p.key)+'">'+avatarMarkup(personal()?people[p.key]||{}:{},p.name)+'</span>':vacancy131()}).join("")
  const open=closed?"disabled":'data-action="'+(m?'show':'preview20')+'" data-id="'+E(m?.id||d)+'"'
- return '<div class="planning24"><h2>Jouw planning</h2>'+B("Maand","tab","planning","outline")+'</div>'+weekRow15(week,d)+(next&&next.id!==m?.id?matchStrip31(next):"")+'<div class="layout18"><div class="main18">'+(more.length>1?'<select id="choose15" aria-label="Speelavond kiezen">'+more.map((x,i)=>'<option value="'+E(x.id)+'" '+(m?.id===x.id?'selected':'')+'>Avond '+(i+1)+' · '+E(x.booker?x.club+' '+x.time:x.club||'Tijd volgt')+'</option>').join("")+'</select>':"")+
+ return groupBookings25(list)+recommend25(list)+'<div class="planning24"><h2>Jouw planning</h2>'+B("Maand","tab","planning","outline")+'</div>'+weekRow15(week,d)+(next&&next.id!==m?.id?matchStrip31(next):"")+'<div class="layout18"><div class="main18">'+(more.length>1?'<select id="choose15" aria-label="Speelavond kiezen">'+more.map((x,i)=>'<option value="'+E(x.id)+'" '+(m?.id===x.id?'selected':'')+'>Avond '+(i+1)+' · '+E(x.booker?x.club+' '+x.time:x.club||'Tijd volgt')+'</option>').join("")+'</select>':"")+
  (b?.booker&&personal()&&bookedFor(m,uid)?'<div id="card15" data-day="'+d+'" data-state="ticket">'+ticket16(m,b)+'<div class="ops28">'+act+'</div></div>':`<section id="card15" data-day="${d}" class="match28" data-state="${b&&open16(b)?'live':b?.booker?'booked':n===cap?'full':n===cap-1?'near':n?'going':'empty'}" aria-live="polite">
  <button class="open28" ${open} aria-label="Bekijk ${E(dt(d))}"><span>↗</span></button>
- <div><span class="pill28">${closed?"Gesloten":kind==="yes"&&r.players.some(p=>p.key===uid)?(n===cap?"Groep compleet":"✓ Je speelt"):kind==="yes"?"Reserve":kind==="maybe"?"Misschien · reserve":b&&open16(b)?"Live":b?.booker?"Geboekt":n===cap?"Groep compleet":n===cap-1?"Nog één plek":n===0?"Start een speelavond":"Wie doet er mee?"}</span>
+ <div><span class="pill28">${closed?"Gesloten":m&&n?status25(m):"Wie doet er mee?"}</span>
  <h2>${date20(d)}</h2><strong>${b?.booker?E(b.time):'Tijd en plek volgen'}</strong>
  <div class="location28">${b?.booker||place20(m)!=="Locatie volgt"?E(place20(m)):""}</div></div>
  <div class="team28"><div class="faces28">${faces}</div>${kind==="yes"&&r?.wait.some(p=>p.key===uid)?'<span class="reserve21" data-who="'+E(uid)+'">'+avatarMarkup(me())+' Reserve</span>':""}<b>${n} van ${cap} spelers${r?.wait.length?' · '+r.wait.length+' reserve':''}</b></div>
  <div class="ops28">${act}${!closed&&personal()&&kind!=="yes"?B(kind==="maybe"?"Misschien intrekken":"Misschien",kind==="maybe"?"clear15":"maybe15",d,"outline"):""}</div></section>`)+
- ` ${!closed&&!b?.booker?nextAction34(m):""}<div class="quick28">${!closed?B("Banenradar",m?"find11":"courts20",m?m.id:d,"outline"):""}${m&&!closed?B(n===cap-1?"Vraag de laatste speler":"WhatsApp delen","share",m.id,"outline"):""}</div>
+ ` ${!closed&&!b?.booker?nextAction34(m):""}
  </div><div class="side18">${focus33(true)}${personal()?after34():""}`+
  (personal()?'<h2>Jouw speelavonden</h2>'+(mine.length?'<div class="mine18">'+mine.slice(0,4).map(line20).join('')+'</div>' : B("Kies je eerste speelavond →","tab","planning","outline wide")):list.length?'<h2>Komende speelavonden</h2><div class="mine18">'+list.slice(0,4).map(line20).join('')+'</div>':"")+
  B("Meer speelavonden →","all13","","see20 wide")+"</div></div>"+
@@ -2818,8 +2834,8 @@ function banner20(d,m){
  const b=m&&myCourt12(m)
  return `<div class="row"><button class="back20" data-action="detailback">‹ ${all131?'Alle speelavonden':tab==='planning'?'Planning':tab==='me'&&profilePage==='feed'?'Meldingen':tab==='radar'?'Banenkalender':tab==='me'?'Profiel':tab==='costs'?'Kosten':'Home'}</button>
  ${B('Planning ↗','plan20',d,'back20')}</div>
- <section class="hero20"><span>${b?.booker?'Geboekt':'Nog te boeken'}</span><h2>${E(dt(d))}</h2><b>${E(place20(m))}</b><div>${b?.booker?E(b.time):'18:00–20:00'} · ${m?.duration||90} min</div>
- <footer>${[prev,next].map((x,i)=>'<button aria-label="'+(i?'Volgende':'Vorige')+' speelavond" '+(x?'data-action="show" data-id="'+E(x.id)+'"':'disabled')+'>'+(i?'›':'‹')+'</button>').join('')}</footer></section>`
+ <section class="hero20" data-prev25="${E(prev?.id||"")}" data-next25="${E(next?.id||"")}"><span>${b?.booker?'Geboekt':'Nog te boeken'}</span><h2>${E(dt(d))}</h2><b>${E(place20(m))}</b><div>${b?.booker?E(b.time):'18:00–20:00'} · ${m?.duration||90} min</div>
+</section>`
 }
 function detail20(m){
  const d=m.date,kind=personal()&&signupKind(m)
@@ -2832,14 +2848,14 @@ function vacant20(){
  if(m)return detail20(m)
  if(!days().includes(d)||matches['day-'+d]?.cancelled)return B('Terug','detailback')+'<p>Deze avond is gesloten.</p>'
  return banner20(d,null)+'<section class="panel"><h3>Spelers · 0 van 4</h3><div class="field13">'+('<button class="seat13" data-action="'+(personal()?'newyes20':'signin')+'" data-id="'+E(d)+'" aria-label="Ik doe mee">'+vacancy131()+'</button>').repeat(4)+'</div><p>Wees de eerste die zich aanmeldt.</p>'+
- (personal()?B('Ik doe mee','newyes20',d,'wide')+B('Misschien · op reserve','newmaybe20',d,'outline wide'):B('Aanmelden','signin','','wide'))+'</section>'
+ (personal()?B('Ik doe mee','newyes20',d,'wide')+B('Misschien · op reserve','newmaybe20',d,'outline wide')+B('Vrije banen zoeken','courts20',d,'outline wide'):B('Aanmelden','signin','','wide'))+'</section>'
 }
 function handle20(a,id){
  if(a==="brand20"){
  tab="home";profilePage="main";all131=route12=false;paint="view";offset15=0;
  selectedDay=focusMatch=empty20=livePage16=expanded16=week13=choice15="";return11=null;
  render();window.scrollTo(0,0);replay20();return}
- if(a==="courts20"){clubMode21=false;status21="";day11=id;duration11=90;courts34=1;return11={tab:"home"};tab="radar";focusMatch=empty20="";render();window.scrollTo(0,0);return}
+ if(a==="courts20")return openSearch24(id,matchAt(id))
  if(a==="preview20"){
   back20=window.scrollY;empty20=id;focusMatch="";render();window.scrollTo(0,0);animate15(".hero20");return
  }
@@ -2857,7 +2873,7 @@ function handle20(a,id){
 }
 let finger20=null
 document.addEventListener('touchstart',e=>{finger20=e.touches.length===1&&e.target.closest('.hero20')&&!e.target.closest('button')?e.touches[0]:null},{passive:true})
-document.addEventListener('touchend',e=>{if(!finger20)return;const x=finger20.clientX-e.changedTouches[0].clientX,y=finger20.clientY-e.changedTouches[0].clientY;finger20=null;if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)document.querySelectorAll('.hero20 footer button')[x>0?1:0]?.click()},{passive:true})
+document.addEventListener('touchend',e=>{if(!finger20)return;const x=finger20.clientX-e.changedTouches[0].clientX,y=finger20.clientY-e.changedTouches[0].clientY;finger20=null;if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)swipeDetail25(x>0)},{passive:true})
 
 let all131=false;
 function home(){if(livePage16){const b=courtBy16(livePage16);if(current23(b)||eligible16(b))return liveUI16(b);livePage16=""}
@@ -2898,7 +2914,7 @@ function summary20(d,m){
 function calendar13(guest=false){
  const d=(guest?guestDay:selectedDay)||today(),m=matchAt(d),cal=month10(guest),split=cal.indexOf('<div class="calendar10">');
  const controls=guest?"":`<div class="paint13">${["yes","maybe"].map((x,i)=>'<button data-action="paint" data-id="'+x+'" aria-pressed="'+(x===paint)+'" class="'+x+'">'+(i?"? Misschien":"✓ Ik kan")+'</button>').join("")}</div><small>Kies een antwoord en tik of sleep over meerdere dagen. Tik opnieuw op je antwoord om te stoppen.</small>`;
- const pick=guest?null:recommend()[0];return (pick&&!guest?B("Beste speeldag · "+date13(pick.d)+" · "+pick.r.all.length+" bevestigd →","show",pick.m.id,"bestDay21"):"")+'<div class="plan28">'+cal.slice(0,split)+controls+cal.slice(split)+'<div class="planSide28"><h3>Speelavond</h3>'+summary20(d,m)+(guest?B("Aanmelden om mee te doen","signin","","wide"):B("Banenkalender","tab","radar","outline wide")+
+ const pick=guest?null:recommend()[0];return (pick&&!guest?B("Beste speeldag · "+date13(pick.d)+" · "+pick.r.all.length+" bevestigd →","show",pick.m.id,"bestDay21"):"")+'<div class="plan28">'+cal.slice(0,split)+controls+cal.slice(split)+'<div class="planSide28"><h3>Speelavond</h3>'+summary20(d,m)+(guest?B("Aanmelden om mee te doen","signin","","wide"):B("Vrije banen zoeken",m?"find11":"courts20",m?m.id:d,"outline wide")+
  (legacyChoices().length?B("Oude keuzes omzetten","migratechoices","","quiet10"):"")+
  '<details open class="panel"><summary>Beste speeldagen</summary>'+recommend().slice(0,5).map(x=>B(date13(x.d)+" · "+x.r.all.length+" bevestigd","show",x.m.id,"quiet10 wide")).join("")+'</details>')+'</div></div>'
 }
@@ -2908,11 +2924,11 @@ function group13(rows){return '<section class="links13">'+rows.map(([t,i,a,id])=
 function dashboard13(){
  let past=historyMatches().filter(m=>m.attendance?.[uid]!==false).length;
  return `<section class="person13"><button class="edit131" data-action="photo13" aria-label="Profielfoto wijzigen">${avatarMarkup(me()||{})}<span>${icon13("edit")}</span></button><h2>${E(me()?.name)}</h2><small>${admin()?"Beheerder":"Speler"}${style27()?" · "+E(style27()):""}</small></section>`+B("Mijn spelerskaart","who13",uid,"wide outline")+performance14(past)+
- group13([["Mijn wedstrijden","planning","profile","games"],["Meldingen","bell","profile","feed"],["Profiel bewerken","edit","profile","account"],[mail29()?"E-mail en pincode":"E-mailadres koppelen","gear","profile","security29"],["Speelstijl","person","style27",""],...(admin()?[["Beheer","gear","profile","admin"]]:[])])+
- '<details class="panel"><summary>Meer opties</summary>'+group13([["Mijn kosten","costs","tab","costs"],["Weekoverzicht delen","planning","weekshare",""],["Groepslink delen","person","group",""],["Banenkalender","planning","tab","radar"],["Meldingsinstellingen","bell","profile","notifications"]])+'<label class="field">Weergave<select id="theme13">'+[["auto","Automatisch"],["light","Licht"],["dark","Donker"]].map(([k,t])=>'<option value="'+k+'" '+(k===mode13?"selected":"")+'>'+t+'</option>').join("")+'</select></label></details><details class="panel"><summary>Agenda op je beginscherm</summary><p>Download je geboekte speelavonden en importeer het bestand in je agenda. Voeg daarna de Agenda-widget toe aan je beginscherm.</p><small>Eenmalige kopie. Verwerk wijzigingen en afmeldingen zelf in je agenda.</small>'+B("Mijn boekingen downloaden (.ics)","agenda18","","outline wide")+'</details>'+B("Afmelden","logout","","outline wide exit18")+'<p class="version13">PadelMaten 24.0</p>'
+ group13([["Mijn wedstrijden","planning","profile","games"],["Meldingen","bell","profile","feed"],["Profiel bewerken","edit","profile","account"],[mail29()?"E-mail en pincode":"E-mailadres koppelen","gear","profile","security29"],["Speelvoorkeuren","person","profile","speel25"],["Speelstijl","person","style27",""],...(admin()?[["Beheer","gear","profile","admin"]]:[])])+
+ '<details class="panel"><summary>Meer opties</summary>'+group13([["Mijn kosten","costs","tab","costs"],["Weekoverzicht delen","planning","weekshare",""],["Groepslink delen","person","group",""],["Banenradar","planning","tab","radar"],["Meldingsinstellingen","bell","profile","notifications"]])+'<label class="field">Weergave<select id="theme13">'+[["auto","Automatisch"],["light","Licht"],["dark","Donker"]].map(([k,t])=>'<option value="'+k+'" '+(k===mode13?"selected":"")+'>'+t+'</option>').join("")+'</select></label></details><details class="panel"><summary>Agenda op je beginscherm</summary><p>Download je geboekte speelavonden en importeer het bestand in je agenda. Voeg daarna de Agenda-widget toe aan je beginscherm.</p><small>Eenmalige kopie. Verwerk wijzigingen en afmeldingen zelf in je agenda.</small>'+B("Mijn boekingen downloaden (.ics)","agenda18","","outline wide")+'</details>'+B("Afmelden","logout","","outline wide exit18")+'<p class="version13">PadelMaten 24.0</p>'
 }
 function settings(){
- if(profilePage==="security29")return security29();
+ if(profilePage==="account")return oldSettings13()+prefsForm25();if(profilePage==="speel25")return profileHead10("Speelvoorkeuren")+prefsForm25();if(profilePage==="security29")return security29();
  if(profilePage==="main")return dashboard13();
  if(profilePage==="feed")return '<div class="row"><h2>Meldingen</h2>'+B("Instellingen","profile","notifications","quiet10")+'</div>'+feedRows()+activity15()
  if(admin()&&profilePage==="admin")return profileHead10("Beheer")+B("＋ Speelavond toevoegen","new","","wide")+group13([["Spelers beheren","person","profile","players"],["Speelavonden","planning","profile","avonden"],["Archief","more","profile","archive"],["Groepsinstellingen","gear","profile","beheer13"],["Recente activiteit","clock","profile","activity"]])
@@ -2938,13 +2954,12 @@ function viewOrder13(b){
 }
 const stamp13=b=>JSON.stringify([keys13(b),teams13[id13(b.id,b.n)]?.players||[],teams13[id13(b.id,b.n)]?.score||""]);
 function court13(b,m,guest=false){
- const key=id13(m.id,b.n),edit=edit13===key,ids=guest?keys13(b):edit?draft13:viewOrder13(b),t=teams13[key],ok=can13(m,b)&&!valid16(b,sessions16[key])&&b.players.length===4&&!b.players.some(p=>p.old),score=!guest&&t?.score&&JSON.stringify(ids)===JSON.stringify(t.players)&&!edit?t.score:"";
+ const key=id13(m.id,b.n),edit=edit13===key,ids=guest?keys13(b):edit?draft13:viewOrder13(b),t=teams13[key],ok=can13(m,b)&&!valid16(b,sessions16[key])&&b.players.length===4&&!b.players.some(p=>p.old||p.guest),score=!guest&&t?.score&&JSON.stringify(ids)===JSON.stringify(t.players)&&!edit?t.score:"";
  const cells=Array.from({length:b.seats},(_,i)=>{
- const u=ids[i],p=b.players.find(p=>p.key===u),label=p?.name||"Vrije plek",action=edit?"swap13":p?(guest||p.old?"":"who13"):guest?"signin":m.signups?.[uid]?"":"join";
- return `<button class="seat13 ${edit&&pick13===i?"picked13":""}" ${edit?'draggable="true"':""} ${action?'data-action="'+action+'" data-id="'+E(edit?i:p?u:m.id)+'"':"disabled"}>${p?avatarMarkup(guest?{}:people[u]||{},label):vacancy131()}<span class="tag13">${E(label)}</span></button>`}).join("");
+ const u=ids[i],p=b.players.find(p=>p.key===u),label=p?.name||"Vrije plek",action=edit?"swap13":p?(guest||p.old?"":p.guest?"guestInfo25":"who13"):guest?"signin":m.signups?.[uid]?"":"join";
+ return `<button class="seat13 ${edit&&pick13===i?"picked13":""}" ${edit?'draggable="true"':""} ${action?'data-action="'+action+'" data-id="'+E(edit?i:p?u:m.id)+'"':"disabled"}>${p?avatarMarkup(guest?{}:people[u]||{},label):vacancy131()}<span class="tag13">${E(label)}${p?.guest?" · Gast":""}</span></button>`}).join("");
  let minutes=b.booker?Number(b.time.slice(0,2))*60+Number(b.time.slice(3))+m.duration:0,end=String(Math.floor(minutes/60)%24).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0");
- return `<section class="court13"><strong>${isSecond(m)?"Baan "+b.n+" · ":""}${b.booker?"✓ Geboekt":"Nog te boeken"}</strong><p>${b.booker?E(b.time+" – "+end+" · "+b.club):"Start tussen 18.00 en 20.00 uur"}</p><div class="field13 ${b.seats===8?"eight13":""}">${cells}</div><button type="button" class="courtToggle18" aria-pressed="false" data-action="angle18">Schuin van boven</button>
- <label class="angle28">Kijkhoek <input type="range" min="0" max="38" value="0" aria-label="Kijkhoek baan ${b.n}"><output>0°</output></label>
+ return `<section class="court13"><strong>${isSecond(m)?"Baan "+b.n+" · ":""}${b.booker?"✓ Geboekt":"Nog te boeken"}</strong><p>${b.booker?E(b.time+" – "+end+" · "+b.club):"Start tussen 18.00 en 20.00 uur"}</p><div class="field13 ${b.seats===8?"eight13":""}">${cells}</div>
  ${score?"<p>Links – rechts · "+E(score)+"</p>":""}
  ${b.booker?'<div class="row"><span>Geboekt door</span><strong>'+E(unitName(b))+'</strong></div>'+(!guest&&b.price?'<div class="row"><span>Kosten per speler</span><strong>'+money(cents16(b)/100)+'</strong></div>':""):""}
  ${ok&&!guest?(edit?teamsLabel31(ids)+'<small class="teamNote31">Tik op twee spelers om te wisselen. De indeling is pas definitief na opslaan.</small><div class="mix13">'+B("Loot teams","random13","","outline")+B("Opslaan","commit13",m.id+"|"+b.n)+B("Annuleren","exit13","","quiet10")+"</div>":B("Teams indelen of loten","edit13",m.id+"|"+b.n,"quiet10")):""}
@@ -3186,7 +3201,7 @@ function burst13(){
 let sessions16={},offsets16={},flip16="",demoCourt16="",livePage16="",phase16="",lastClock16="";
 function start16(b){const base=Date.parse(b.date+"T"+b.time+":00Z");if(!Number.isFinite(base))return NaN;const hh=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Amsterdam",hour:"2-digit",hourCycle:"h23"}).format(base));return base-((hh-new Date(base).getUTCHours()+24)%24)*3600000}
 function clock16(b){return !online&&demoCourt16===id13(b.id,b.n)?start16(b)+3000:Date.now()}
-function eligible16(b){return !!b?.booker&&personal()&&active()&&b.players.length===4&&!b.players.some(p=>p.old)&&keys13(b).includes(uid)}
+function eligible16(b){return !!b?.booker&&personal()&&active()&&b.players.length===4&&!b.players.some(p=>p.old||p.guest)&&keys13(b).includes(uid)}
 function open16(b){return eligible16(b)&&current23(b)&&phase23(b)==="Live"}
 function courtBy16(key){let i=key.lastIndexOf("_"),id=key.slice(0,i);return matches[id]&&!matches[id].cancelled?by13(id,+key.slice(i+1)):null}
 function valid16(b,s){return s&&b&&b.booker&&s.start===start16(b)&&b.players.length===4&&Array.isArray(s.players)&&s.players.length===4&&keys13(b).every(u=>s.players.includes(u))}
@@ -3236,7 +3251,7 @@ function clockCheck16(){
  if(!loaded||!root||document.hidden||$("modal").open||!personal())return;
  const el=document.getElementById("time16"),b=el?.dataset?.key&&courtBy16(el.dataset.key);
  if(b)el.textContent=countdown16(b);
- if(tab==='radar'&&radarKey23&&rad23[radarKey23]?.checkedAt&&!fresh11({checked:Date.parse(rad23[radarKey23].checkedAt)})){delete rad23[radarKey23];render()}
+
  const state=boards23().map(b=>b.id+b.n+phase23(b)+(livePage16?Math.ceil((until23(b)-clock16(b))/60000):'')).join('|')+';'+(livePage16?String(open16(courtBy16(livePage16))):allUpcoming().filter(m=>bookedFor(m,uid)).map(m=>m.id+open16(myCourt12(m))+(start16(myCourt12(m))+m.duration*60000>Date.now())).join(","));
  if(state!==lastClock16){lastClock16=state;if(tab==="home"&&!all131&&!busyc)render()}
 }
@@ -3247,11 +3262,11 @@ function off16(b,u){
  return d&&d.price===b.price&&d.booker===b.booker&&r?.other===k&&r.state===d.state?d:null
 }
 const cents16=b=>Math.floor(Math.round(b.price*100)/b.seats);
-function due16(b,u){const d=off16(b,u);return (cents16(b)-(d?.state==="ok"?d.credit:0))/100}
+function due16(b,u){const d=off16(b,u);return Math.max(0,(shareCents25(b,u)-(d?.state==="ok"?d.credit:0))/100)}
 function isPaid(b,p){return raw16(b,p)||due16(b,p.key)<=0}
 function playerPaymentData(){
  let owe=[],receive=[],history=[];
- for(const b of allBookingUnits())for(const p of b.players){
+ for(const b of allBookingUnits())for(const p of debtors25(b)){
  const incoming=b.booker===uid;if(p.key===b.booker||!incoming&&p.key!==uid||b.booker===removedBooker101)continue;
  const x={b,m:b.m,n:b.n,key:p.key,name:incoming?p.name:unitName(b),club:b.club,amount:due16(b,p.key),person:incoming?p.key:b.booker,incoming,k:key12(b,b.n,p.key),o:off16(b,p.key),waiting:pending12(b,p.key),old:p.old};
  (isPaid(b,p)?history:incoming?receive:owe).push(x)
@@ -3260,14 +3275,14 @@ function playerPaymentData(){
  return {owe,receive,history,totalOwe:total(owe),totalReceive:total(receive)}
 }
 let expanded16="";
-function ready16(x){return !x.o&&!x.waiting&&!x.old}
+function ready16(x){return !x.o&&!x.waiting&&!x.old&&shareCents25(x.b,x.key)===cents16(x.b)}
 function pair16(x,rows){return ready16(x)&&rows.find(y=>y.person===x.person&&ready16(y)&&x.incoming!==y.incoming)}
 function costs(){
  const {owe,receive,history,totalReceive,totalOwe}=playerPaymentData(),rows=owe.concat(receive);
  function row(x,paid=false){
  const {b,k,person,o,incoming,waiting}=x,ask=o?.state==="ask",other=!incoming&&pair16(x,rows);
  const state=paid?"Afgerond":ask?"Voorstel":waiting?incoming?"Controleer je bank":"Gemeld":incoming?"Open":o?"Restbedrag":b.tikkie?"Tikkie klaar":"Open";
- return '<div class="bill16"><button class="billHead16" data-action="bill16" data-id="'+E(k)+'">'+avatarMarkup(people[person]||{},x.name)+'<span>'+E(x.name)+'<small>'+E(dt(b.date))+' · '+E(b.club)+'</small></span><span>'+money(paid?cents16(b)/100:x.amount)+'<small>'+state+' '+(expanded16===k?"▴":"▾")+'</small></span></button>'+
+ return '<div class="bill16"><button class="billHead16" data-action="bill16" data-id="'+E(k)+'">'+avatarMarkup(people[person]||{},x.name)+'<span>'+E(x.name)+'<small>'+E(dt(b.date))+' · '+E(b.club)+'</small></span><span>'+money(paid?shareCents25(b,x.key)/100:x.amount)+'<small>'+state+' '+(expanded16===k?"▴":"▾")+'</small></span></button>'+
  (expanded16===k?'<div class="body16"><p>Baan '+b.n+' · '+money(b.price)+' / '+b.seats+' spelers</p>'+
  (o?'<p>'+money(o.credit/100)+(ask?" voorgesteld":" verrekend")+' met '+E(x.name)+' · '+E(dt(matches[offsets16[o.other].match]?.date||b.date))+'</p>':"")+
  (paid?(incoming?"Ontvangst verwerkt":"Betaling verwerkt"):ask?
@@ -3846,9 +3861,9 @@ function registration22(){
 }
 
 const viewers23=new Map(),seen23={},rad23={}
-let lastPair23,radarKey23='',stopRadar23,requested23={},listenerUid23=''
+let lastPair23,requested23={},listenerUid23=''
 function until23(b){return start16(b)+Number(b.duration)*60000}
-function canSee23(b){return !!b?.booker&&personal()&&active()&&b.players.length===4&&!b.players.some(p=>p.old)&&clock16(b)>=start16(b)}
+function canSee23(b){return !!b?.booker&&personal()&&active()&&b.players.length===4&&!b.players.some(p=>p.old||p.guest)&&clock16(b)>=start16(b)}
 function current23(b){return canSee23(b)&&clock16(b)<until23(b)+3600000}
 function boards23(){return Object.entries(matches).filter(([id,m])=>m.booker&&!m.cancelled).flatMap(([id,m])=>bookingUnits({...m,id})).filter(current23)}
 function phase23(b,s=read16(b)){return s.done||!current23(b)?'Eindstand':clock16(b)>=until23(b)+(s.extra||0)*60000?'Tijd voorbij':'Live'}
@@ -3862,8 +3877,7 @@ function sync23(){
  if(listenerUid23!==owner){
  for(const off of viewers23.values())off()
  viewers23.clear();for(const k of Object.keys(seen23))delete seen23[k]
- stopRadar23?.();radarKey23='';listenerUid23=owner;requested23={};scan21='';status21=''
- if(owner&&!directRadarUrl24())groupRef.collection('radarRequests23').doc(owner).get().then(doc=>{const d=doc.data();if(owner===listenerUid23&&d&&Date.now()-stamp(d.at)<7200000&&!Object.keys(requested23).length){requested23={[d.date+'_'+d.duration]:stamp(d.at)};if(tab==='radar')render()}}).catch(()=>{})
+ scanSeq21++;listenerUid23=owner;requested23={};scan21='';status21=''
  for(const k of Object.keys(rad23))delete rad23[k]
  }
  const keys=owner&&tab==='home'?boards23().filter(b=>!eligible16(b)).map(b=>id13(b.id,b.n)):[]
@@ -3872,14 +3886,7 @@ function sync23(){
  const set=v=>{if(owner===listenerUid23&&viewers23.has(k)){seen23[k]=v;render()}}
  viewers23.set(k,groupRef.collection('games16').doc(k).onSnapshot(d=>set(d.data()||null),()=>set(false)))
  }
- const key=owner&&tab==='radar'&&!directRadarUrl24()&&courts34===1?radarKey24():''
- if(key!==radarKey23){
- stopRadar23?.();radarKey23=key
- if(key)stopRadar23=groupRef.collection('radarResults23').doc(key).onSnapshot(d=>{
- if(key!==radarKey23||owner!==listenerUid23)return
- rad23[key]=d.data()||null;if(rad23[key]?.checkedAt&&(!directRadarUrl24()||rad23[key].phase==='complete'))status21='';render()
- },()=>{if(key===radarKey23){status21='Controle niet bereikbaar. Controleer de groepsrechten.';render()}})
- }
+
 }
 function banner23(){return boards23().map(b=>{
  const k=id13(b.id,b.n),s=read16(b),q=tally16(s),mine=eligible16(b),mode=phase23(b,s)
@@ -3908,11 +3915,12 @@ function liveUI16(b){
 }
 async function directScan24(endpoint,date,duration,key,courts,range,surface){
  const owner=authUser,groupId=groupRef.id,requested=Date.now();
- const same=()=>authUser?.uid===owner?.uid&&groupRef?.id===groupId;
+ const seq=++scanSeq21;
+ const same=()=>seq===scanSeq21&&authUser?.uid===owner?.uid&&groupRef?.id===groupId;
  const current=()=>same()&&tab==='radar'&&day11===date&&duration11===duration&&courts34===courts&&radarKey24()===key;
  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),85000);
  requested23={[key]:requested};
- scan21='Clubs controleren…';status21='';render();
+ scan21=key;status21='';delete rad23[key];render();revealRadar24();
  try{
   const token=await owner.getIdToken();
   if(!same())throw Error('Groep gewijzigd');
@@ -3923,14 +3931,28 @@ async function directScan24(endpoint,date,duration,key,courts,range,surface){
    if(!same())return;
    if(data?.error)throw Error(String(data.error).slice(0,200));
    const result=data?.result;
-   if(result?.date===date&&result.duration===duration&&result.courts===courts&&result.from===range[0]&&result.to===range[1]&&result.surface===surface&&Array.isArray(result.slots)&&Array.isArray(result.sources)){
-    if(!rad23[key]||Date.parse(result.checkedAt)>=Date.parse(rad23[key].checkedAt)){rad23[key]=result;if(current())render()}
+   if(!result&&data?.status==='busy')return;
+   if(result?.date!==date||result.duration!==duration||result.courts!==courts||result.from!==range[0]||result.to!==range[1]||result.surface!==surface||!Array.isArray(result.slots)||!Array.isArray(result.sources)||!Array.isArray(result.sourceStates)||!Number.isFinite(Date.parse(result.checkedAt))||!['searching','complete'].includes(result.phase)){
+    throw Error('Geen geldig antwoord voor deze zoekopdracht. Controleer bij de club.')
    }
+   if(!rad23[key]||Date.parse(result.checkedAt)>=Date.parse(rad23[key].checkedAt)){rad23[key]=result;if(current())render()}
   };
   const response=await call(endpoint);
   if(response.ok&&response.headers.get('content-type')?.includes('application/x-ndjson')&&response.body){
    const reader=response.body.getReader(),decoder=new TextDecoder();let rest='',complete=false;
-   try{while(true){const {done,value}=await reader.read();if(done)break;rest+=decoder.decode(value,{stream:true});if(rest.length>500000)throw Error('Ongeldig antwoord');let n;while((n=rest.indexOf("\n"))>=0){const line=rest.slice(0,n);rest=rest.slice(n+1);if(line){const data=JSON.parse(line);apply(data);if(data.status==='complete')complete=true}}}
+   const consume=line=>{
+    if(!line.trim())return;
+    const data=JSON.parse(line);apply(data);if(data.status==='complete')complete=true
+   };
+   try{
+    while(true){
+     const {done,value}=await reader.read();
+     rest+=decoder.decode(value,{stream:!done});
+     if(rest.length>500000)throw Error('Ongeldig antwoord');
+     const lines=rest.split('\n');rest=lines.pop();
+     for(const line of lines)consume(line);
+     if(done){consume(rest);break}
+    }
     if(!complete)throw Error('Controle onderbroken. Bevestig de getoonde tijden bij de club.')
    }finally{reader.releaseLock()}
   }else{
@@ -3947,30 +3969,39 @@ async function directScan24(endpoint,date,duration,key,courts,range,surface){
     if(current()&&data.status!=='cached')status21='Controle niet afgerond. Bekijk de clubkalenders.';
    }
   }
- }catch(e){if(current())status21=e.name==='AbortError'?'De zoekdienst duurt te lang. Bekijk de reeds getoonde resultaten of controleer bij de club.':(e.message||'Zoekdienst tijdelijk niet bereikbaar. Controleer bij de club.')}
- finally{
+  if(current()&&rad23[key]?.phase!=='complete'&&!status21)throw Error('Controle onderbroken. Controleer bij de club.')
+ }catch(e){
+  if(current())status21=e.name==='AbortError'?'De zoekdienst reageert te laat. Controleer bij de club.':e instanceof TypeError||e instanceof SyntaxError?'Geen verbinding met de zoekdienst. Probeer opnieuw of controleer bij de club.':(e.message||'Zoekdienst tijdelijk niet bereikbaar.')
+ }finally{
   clearTimeout(timer);
-  if(same()){scan21='';if(tab==='radar'){render();if(current())$('out21')?.scrollIntoView({block:'start'})}}
+  if(same()){
+   delete requested23[key];scan21='';
+   if(rad23[key]?.phase==='searching'){
+    const partial=rad23[key];
+    rad23[key]={...partial,phase:'interrupted',sourceStates:partial.sourceStates.map(x=>x.status==='pending'?{...x,status:'error'}:x)};
+   }
+   if(tab==='radar')render()
+  }
  }
 }
+function revealRadar24(){
+ $('radarFeedback24')?.scrollIntoView?.({block:'center',behavior:'instant'})
+}
 async function scan22(){
- if(scan21)return
- const date=day11,duration=duration11,key=radarKey24(),endpoint=directRadarUrl24()
- if(!online||!personal()||!active()){status21='Meld je aan als groepslid om te zoeken.';render();return}
- if((!endpoint&&courts34!==1)||![60,90,120].includes(duration)){status21='Controleer deze combinatie rechtstreeks bij de club.';render();return}
- if(!navigator.onLine){status21='Geen verbinding. Probeer het opnieuw.';render();return}
- if(endpoint)return directScan24(endpoint,date,duration,key,courts34,range22().slice(),surface121)
- scan21='Zoekopdracht versturen…';status21='';render()
- try{
- const ref=groupRef.collection('radarRequests23').doc(uid)
- await db.runTransaction(async tx=>{
- const d=(await tx.get(ref)).data()
- if(d&&Date.now()-stamp(d.at)<61000)throw Error('wacht')
- tx.set(ref,{date,duration,at:serverTime()})
- })
- requested23={[key]:Date.now()}
- }catch(e){if(key===radarKey23)status21=e.message==='wacht'?'Wacht één minuut tussen twee aanvragen.':'Aanvraag mislukt. Controleer je verbinding en de nieuwe groepsrechten.'}
- finally{scan21='';if(tab==='radar'){render();$('out21')?.scrollIntoView({block:'start'})}}
+ const date=day11,duration=duration11,key=radarKey24(),endpoint=directRadarUrl24();
+ const explain=message=>{status21=message;render();revealRadar24()};
+ if(scan21){render();revealRadar24();return}
+ if(!online||!personal()||!active())return explain('Meld je aan als actief groepslid om te zoeken.');
+ if(!endpoint)return explain('Banenradar is niet geladen. Open de clubkalenders hieronder of vernieuw de pagina.');
+ if(![60,90,120].includes(duration)||![1,2].includes(courts34))return explain('Kies 60, 90 of 120 minuten en één of twee banen.');
+ if(![...automatic24].some(filterMatches24))return explain('Voor deze keuze zijn alleen clubkalenders beschikbaar.');
+ if(navigator.onLine===false)return explain('Je bent offline. Maak verbinding en probeer opnieuw.');
+ if(day11===today()&&past34(time22(range22()[1])))return explain('De gekozen starttijden zijn voorbij. Kies een later tijdstip of een andere dag.');
+ const previous=rad23[key];
+ if(previous?.phase==='complete'&&previous.state==='verified'&&freshRadar24(previous)&&previous.verifiedCount===previous.total){
+  status21='';render();$('out21')?.scrollIntoView?.({block:'start'});return
+ }
+ return directScan24(endpoint,date,duration,key,courts34,range22().slice(),surface121)
 }
 function radarNote23(){
  if((!directRadarUrl24()&&courts34!==1)||duration11===30)return 'Voor deze keuze kun je de tijden bij de clubs bekijken.'
@@ -3980,13 +4011,84 @@ function radarNote23(){
   if(r?.phase==='searching'&&Number(r.busyUntil)<=Date.now())return 'Controle is niet afgerond. Probeer opnieuw of controleer bij de club.'
   if(r?.phase==='complete'&&r.state==='error'&&freshRadar24(r))return 'Geen bron kon worden geverifieerd. Controleer de clubkalenders; dit betekent niet dat de banen vol zijn.'
   if(asked&&!(t>=asked-120000)&&Date.now()-asked<85000)return 'Zoekdienst wordt gestart…'
-  if(!freshRadar24(r))return Number.isFinite(t)?'De vorige controle is verouderd. Zoek opnieuw naar actuele tijden.':'Controleer direct bij de automatische bronnen. Overige clubs kun je handmatig bekijken.'
+  if(!freshRadar24(r))return Number.isFinite(t)?'De vorige controle is verouderd. Zoek opnieuw naar actuele tijden.':'Automatisch bij T.V. Joure, De Vliegende Bal Sneek en Ready Again Lemmer.'
+  if(r.phase==='interrupted')return 'Controle onderbroken. Controleer de tijden bij de club.'
   return 'Gecontroleerd om '+new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Amsterdam'})+' · '+Number(r.verifiedCount||0)+' van '+Number(r.total||3)+' bronnen volledig gecontroleerd. Bevestig de actuele beschikbaarheid bij de club.'
  }
- if(asked&&!(t>=asked-120000))return Date.now()-asked>1800000?'Nog geen antwoord. Controleer de clubkalenders of probeer opnieuw.':'Aangevraagd · je laatste zoekopdracht wordt bij de volgende controle verwerkt. Dit kan 15 minuten of langer duren. Nieuwe tijden verschijnen hier vanzelf.'
- if(!fresh11({checked:t}))return 'De snelle zoekdienst is nog niet gekoppeld. De tijdelijke wachtrij controleert drie clubs; dit kan langer dan een kwartier duren. Bij alle clubs kun je direct doorklikken.'
- return 'Controle om '+new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Amsterdam'})+' · '+(r.sources?.length||0)+' bronnen uitgelezen. Bevestig dubbelbaan, duur en prijs bij de club.'
+ return 'Automatisch zoeken is tijdelijk niet beschikbaar.'
 }
+
+// PadelMaten 24.1 - availability is not a reservation.
+// All writes still go through existing group-scoped Firestore paths.
+function matchId25(m){return m?.id||Object.keys(matches).find(id=>matches[id]===m)||"day-"+m?.date}
+function payer25(p){return p?.host||p?.key}
+function pref25(u){const p=people[u]?.playPrefs25||{};return {max:[1,2,3,4,5,6,7].includes(p.max)?p.max:1,rest:p.rest!==false,hand:p.hand||"",side:p.side||""}}
+function week25(d){const x=dateObj(d);return shift(d,-((x.getDay()+6)%7))}
+function spec25(m,n=1){const t=m?.proposal25?.[n];return t?.time?{time:t.time,duration:t.duration||m.duration}:{time:"18:00–20:00",duration:m?.duration||90}}
+function specKey25(m,n=1){const t=spec25(m,n);return t.time+"/"+t.duration}
+function validConfirm25(m,u,n=1){return !!m?.signups?.[u]&&m.confirmed25?.[u]?.[n]===specKey25(m,n)}
+function countsAs25(m,u){const id=matchId25(m);return Object.entries(matches).filter(([k,x])=>k!==id&&!x.cancelled&&((x.booker&&bookedFor({...x,id:k},u))||validConfirm25(x,u,1)||validConfirm25(x,u,2))).map(([k,x])=>({id:k,date:x.date}))}
+function fits25(m,u,prefs=pref25(u),existing=countsAs25(m,u)){const d=m.date,w=week25(d);return !existing.some(x=>x.date===d||(prefs.rest&&Math.abs((dateObj(x.date)-dateObj(d))/86400000)<=1.05))&&existing.filter(x=>week25(x.date)===w).length<prefs.max}
+function scarcity25(u){return Object.values(matches).filter(x=>!x.cancelled&&!x.booker&&x.date>=today()&&x.signups?.[u]&&fits25(x,u)).length}
+function guestPlayer25(u,g){return {key:"guest25-"+u,host:u,guest:true,name:g.name+" (Gast)",at:stamp(g.at),old:false}}
+function orderRoster25(m,all){
+ // Existing reservations keep their ordering. New ones have an explicit frozen roster;
+ // reserve promotion after booking requires a new commitment, not an availability click.
+ const original=all.slice(),withGuests=[];
+ for(const a of original){withGuests.push(a);const g=m.guests25?.[a.key];if(g?.name)withGuests.push(guestPlayer25(a.key,g))}
+ if(m.booker){
+  if(!Array.isArray(m.bookedRoster25))return withGuests;
+  const seed=new Map(m.bookedRoster25.map((p,i)=>[p.key,i]));
+  const first=withGuests.filter(p=>seed.has(p.key)).sort((a,b)=>seed.get(a.key)-seed.get(b.key));
+  const remain=withGuests.filter(p=>!seed.has(p.key));
+  // Previously booked roster is kept intact; do not make a new player a debtor
+  // solely because he clicked "available".
+  const replacements=remain.filter(p=>validConfirm25(m,payer25(p),1));
+  const ordered=[...first,...replacements,...remain.filter(p=>!replacements.includes(p))];
+  return ordered;
+ }
+ if(!personal())return withGuests; // public projection does not disclose player preferences
+ const eligible=original.filter(p=>p.old||validConfirm25(m,p.key,1)||fits25(m,p.key));
+ const sorted=eligible.sort((a,b)=>Number(validConfirm25(m,b.key,1))-Number(validConfirm25(m,a.key,1))||scarcity25(a.key)-scarcity25(b.key)||a.at-b.at||a.key.localeCompare(b.key));
+ const proposed=[],pending=[];
+ // A host and guest stay together. Never silently split them over two courts.
+ for(const p of sorted){const g=m.guests25?.[p.key],bundle=g?.name?[p,guestPlayer25(p.key,g)]:[p];if(bundle.length===2&&proposed.length%4===3)pending.push(...bundle);else proposed.push(...bundle);if(proposed.length%4===0&&pending.length)proposed.push(...pending.splice(0))}
+ return proposed.concat(pending);
+}
+function courtCandidates25(m,n){const r=roster(m);if(n===2&&m.booker)return r.confirmedWait.slice(0,4);return n===2?r.all.slice(4,8):r.all.slice(0,m.capacity||4)}
+function candidate25(m,u,n=1){return courtCandidates25(m,n).some(p=>payer25(p)===u)}
+function confirmedCount25(m,n){if(!personal()&&n===1&&Number.isInteger(m.publicConfirmed25))return m.publicConfirmed25;return courtCandidates25(m,n).filter(p=>validConfirm25(m,payer25(p),n)).length}
+function readyCourt25(m,n){const p=courtCandidates25(m,n),seats=n===2?4:(m.capacity||4);return p.length===seats&&p.every(x=>!x.old&&validConfirm25(m,payer25(x),n))&&p.every(x=>!x.guest||p.some(y=>y.key===x.host))}
+function timeApproved25(m,n,t,duration){const spec=spec25(m,n);return duration===spec.duration&&(spec.time==="18:00–20:00"?t>="18:00"&&t<="20:00":t===spec.time)}
+function status25(m){if(m.booker)return roster(m).players.length===seatCount24(m)?"Geboekt · compleet":"Geboekt";const a=roster(m).players.length,c=confirmedCount25(m,1);return a>=(m.capacity||4)?c===a?"4 bevestigd · te boeken":a+" beschikbaar · "+c+" definitief":a+" van "+(m.capacity||4)+" beschikbaar"}
+function confirmButtons25(m,n=1){const id=matchId25(m)+"|"+n;return validConfirm25(m,uid,n)?'<div class="ops28">'+'<strong>✓ Definitief</strong>'+B("Toch niet","decline25",id,"outline")+'</div>':B("Ik speel definitief mee","confirm25",id,"wide")+B("Deze keer niet","decline25",id,"outline")}
+function confirmPanel25(m){
+ if(!personal()||!active()||!m.signups?.[uid])return "";
+ const n=m.booker?2:1,cs=courtCandidates25(m,n);if(m.booker&&m.bookedRoster25&&!m.second?.booker&&roster(m).firstPlayers.length<4&&roster(m).confirmedWait.some(p=>p.key===uid))return B("Ik speel definitief mee om de vrije plek te vullen","replace25",m.id,"wide");if(cs.length<(n===2?4:m.capacity)||!candidate25(m,uid,n)||n===2&&m.second?.booker)return "";
+ const p=spec25(m,n);
+ return '<section class="panel check25"><div class="row"><strong>'+confirmedCount25(m,n)+'/'+cs.length+' definitief</strong><small>'+E(p.time)+' · '+p.duration+' min</small></div>'+confirmButtons25(m,n)+B("Ander tijdstip voorstellen","time25",m.id+"|"+n,"quiet10")+'</section>'
+}
+function guestPanel25(m){if(!personal()||!m.signups?.[uid]||m.booker||m.cancelled)return "";const g=m.guests25?.[uid];return '<div class="guest25">'+(g?'<span>Gast: '+E(g.name)+'</span>'+B("Verwijderen","removeGuest25",m.id,"quiet10"):B("Gast toevoegen","guest25",m.id,"outline"))+'</div>'}
+function groupBookings25(list){const booked=list.filter(x=>x.booker).slice(0,4);return booked.length?'<section class="panel grouped25"><h3>Geboekte speelavonden</h3>'+booked.flatMap(m=>bookingUnits(m).filter(b=>b.booker).map(b=>'<div class="booking25"><button class="plain13" data-action="show" data-id="'+E(m.id)+'"><strong>'+E(dt(m.date))+' · '+E(b.time)+'</strong><small>'+E(b.club)+' · '+b.players.length+'/'+b.seats+' spelers · '+(b.players.length===b.seats?'Compleet':'Geboekt')+'</small></button>'+(personal()&&b.players.some(p=>payer25(p)===uid)?B("Agenda","agenda",m.id,"outline"):"")+'</div>')).join("")+'</section>':""}
+function recommend25(list){if(!personal())return "";const c=list.filter(m=>!m.booker&&candidate25(m,uid)&&roster(m).players.length>=m.capacity).sort((a,b)=>confirmedCount25(b,1)-confirmedCount25(a,1)||courtCandidates25(a,1).reduce((s,p)=>s+scarcity25(payer25(p)),0)-courtCandidates25(b,1).reduce((s,p)=>s+scarcity25(payer25(p)),0)||a.date.localeCompare(b.date))[0];return c?'<section class="panel check25"><div class="row"><strong>Voorgestelde avond</strong>'+B("Bekijken","show",c.id,"outline")+'</div><small>'+E(dt(c.date))+' · '+status25(c)+'</small></section>':""}
+function prefsForm25(){const p=pref25(uid);const options=(a,v)=>a.map(([k,t])=>'<option value="'+E(k)+'" '+(String(k)===String(v)?"selected":"")+'>'+E(t)+'</option>').join("");return '<section class="panel"><form id="prefsForm25"><label class="field">Maximaal aantal avonden per week<select name="max">'+options([1,2,3,4,5,6,7].map(n=>[n,n+" ×"]),p.max)+'</select></label><label class="field"><input type="checkbox" name="rest" '+(p.rest?"checked":"")+'> Niet twee dagen achter elkaar spelen</label><label class="field">Speelhand<select name="hand">'+options([["","Geen voorkeur"],["right","Rechts"],["left","Links"]],p.hand)+'</select></label><label class="field">Baanpositie<select name="side">'+options([["","Geen voorkeur"],["right","Rechts"],["left","Links"],["both","Beide"]],p.side)+'</select></label><button class="wide">Opslaan</button></form></section>'}
+function swipeDetail25(next){const h=document.querySelector(".hero20"),id=h?.dataset[next?"next25":"prev25"];if(!id)return;focusMatch=id;empty20="";render();window.scrollTo(0,0)}
+function debtors25(b){if(!b)return [];const out=new Map;for(const p of b.players||[]){const k=payer25(p);if(!out.has(k))out.set(k,{...p,key:k,name:p.guest?nameOf(k):p.name,old:p.guest?false:p.old,shares25:0});const q=out.get(k);q.shares25++;if(q.shares25>1)q.name=nameOf(k)+" + gast"}return [...out.values()]}
+function shareCents25(b,u){if(!b)return 0;const p=debtors25(b).find(p=>p.key===u);if(!p)return 0;const base=cents16(b),remainder=Math.round(b.price*100)-base*b.seats;const responsible=b.players.some(p=>payer25(p)===b.booker)?b.booker:debtors25(b)[0]?.key;return base*p.shares25+(u===responsible?remainder:0)}
+function hasPayment25(b){return !!b?.booker&&(!!b.paid?.length||!!b.legacyPaid?.length||debtors25(b).some(p=>p.key!==b.booker&&off16(b,p.key)?.state==="ok"))}
+function locked25(b){return !!b?.booker&&(Number(b.price)===0&&matchFinished(b)||Number(b.price)>0&&b.players.length===b.seats&&debtors25(b).every(p=>isPaid(b,p)))}
+async function mutate25(id,fn){if(!personal()||!active())throw Error("Meld je aan.");if(online){const ref=matchRef(id),pr=memberRef();await db.runTransaction(async tx=>{const [ms,ps]=await Promise.all([tx.get(ref),tx.get(pr)]);const m=ms.data(),p=ps.data();if(!m||m.cancelled||!p?.active||matchFinished(m))throw Error("Deze speelavond is gesloten.");const output=await fn({...m,id},p,tx);if(output.match)tx.update(ref,output.match);if(output.profile)tx.update(pr,output.profile)})}else{const m=matches[id];if(!m||m.cancelled||matchFinished(m))throw Error("Deze speelavond is gesloten.");const output=await fn({...m,id},me(),null);if(output.match)Object.assign(m,output.match);if(output.profile)Object.assign(me(),output.profile)}render()}
+async function confirm25(id,n){await mutate25(id,async(m,p,tx)=>{
+ if((n===1?m.booker:m.second?.booker)||!m.signups?.[uid]||!candidate25(m,uid,n)||courtCandidates25(m,n).length<(n===2?4:m.capacity))throw Error("Je staat niet in de voorgestelde groep.");
+ let existing=countsAs25(m,uid);const ledger=p.confirmationLedger25||{},live={};for(const [mid,x] of Object.entries(ledger)){if(mid===id)continue;let other=matches[mid];if(tx){const snap=await tx.get(matchRef(mid));other=snap.data()}if(other&&!other.cancelled&&(other.booker&&bookedFor({...other,id:mid},uid)||validConfirm25(other,uid,1)||validConfirm25(other,uid,2))){live[mid]=x;if(!existing.some(z=>z.id===mid))existing.push({id:mid,date:other.date})}}
+ if(!fits25(m,uid,p.playPrefs25||pref25(uid),existing))throw Error("Deze avond past niet bij je speelvoorkeuren. Pas zo nodig je voorkeuren aan.");
+ return {match:{confirmed25:{...(m.confirmed25||{}),[uid]:{...(m.confirmed25?.[uid]||{}),[n]:specKey25(m,n)}}},profile:{confirmationLedger25:{...live,[id]:{date:m.date}}}}
+ });notice("Je deelname is definitief bevestigd.")}
+async function replace25(id){await mutate25(id,async(m,p,tx)=>{const b=bookingUnit(m,1);if(!m.booker||!m.bookedRoster25||m.second?.booker||b.players.length>=4||!m.signups?.[uid]||hasPayment25(b)||locked25(b)||!fits25(m,uid))throw Error("Deze reserveplek is niet meer beschikbaar.");if(!confirm("Definitief meespelen om "+m.time+"?"))return {};return {match:{confirmed25:{...(m.confirmed25||{}),[uid]:{1:specKey25(m,1)}},bookedRoster25:[...b.players.map(p=>({key:p.key,at:p.at})),{key:uid,at:stamp(m.signups[uid])}]},profile:{confirmationLedger25:{...(p.confirmationLedger25||{}),[id]:{date:m.date}}}}});notice("De vrije plek is definitief bevestigd.")}
+function showGuest25(id){modal(head("Gast toevoegen")+'<form id="guestForm25" data-id="'+E(id)+'"><label class="field">Naam gast<input name="name" maxlength="40" required></label><small>Je betaalt ook het aandeel van je gast. Bevestig jullie deelname samen.</small><button class="wide">Toevoegen</button></form>')}
+async function guestChange25(id,name){await mutate25(id,async(m)=>{if(m.booker||!m.signups?.[uid])throw Error("Een gast kan alleen vóór de boeking aan je eigen beschikbaarheid worden toegevoegd.");const guests25={...(m.guests25||{})},confirmed25={...(m.confirmed25||{})};if(name){if(guests25[uid])throw Error("Je hebt al een gast.");if(!roster(m).players.some(p=>p.key===uid)||roster(m).players.length>=m.capacity)throw Error("Deze baan is al vol.");if(Object.values(people).some(p=>p.name?.toLowerCase()===name.toLowerCase()))throw Error("Gebruik voor een vast lid het bestaande profiel.");guests25[uid]={name,at:serverTime()}}else delete guests25[uid];delete confirmed25[uid];return {match:{guests25,confirmed25}}});notice(name?"Gast toegevoegd. Bevestig jullie deelname wanneer de groep compleet is.":"Gast verwijderd.")}
+async function submit25(form){const f=Object.fromEntries(new FormData(form));if(form.id==="prefsForm25"){const max=Number(f.max);if(!Number.isInteger(max)||max<1||max>7||!["","left","right"].includes(f.hand)||!["","left","right","both"].includes(f.side))throw Error("Ongeldige voorkeuren.");const playPrefs25={max,rest:f.rest==="on",hand:f.hand,side:f.side};if(online)await memberRef().update({playPrefs25});else me().playPrefs25=playPrefs25;notice("Speelvoorkeuren opgeslagen.")}else if(form.id==="guestForm25"){const name=f.name.trim().replace(/\s+/g," ");if(!name||name.length>40)throw Error("Vul een naam in.");await guestChange25(form.dataset.id,name)}else{const [id,num]=form.dataset.id.split("|"),n=+num;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(f.time))throw Error("Kies een geldige tijd.");await mutate25(id,async m=>{if(!candidate25(m,uid,n)||(n===1?m.booker:m.second?.booker))throw Error("Alleen een voorgestelde speler kan de tijd aanpassen.");return {match:{proposal25:{...(m.proposal25||{}),[n]:{time:f.time,duration:m.duration}},confirmed25:Object.fromEntries(Object.entries(m.confirmed25||{}).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).filter(([i])=>+i!==n))]))}}});notice("Nieuw tijdstip voorgesteld. Iedereen moet opnieuw bevestigen.")}if($("modal").open)$("modal").close()}
+function action25(a,key){const [id,num]=String(key||"").split("|"),n=+num||1,m=matches[id];if(a==="replace25")return actionWork(()=>replace25(id));if(a==="confirm25")return actionWork(()=>confirm25(id,n));if(a==="decline25"&&m)return actionWork(()=>setAvailable(m.date,"no",{absolute:true,matchId:id}));if(a==="guest25")return showGuest25(id);if(a==="removeGuest25")return actionWork(()=>guestChange25(id,""));if(a==="time25"&&m)return modal(head("Tijdstip afspreken")+'<form id="timeForm25" data-id="'+E(key)+'"><label class="field">Begintijd<input type="time" name="time" value="19:00" required></label><p>Iedere speler bevestigt opnieuw voordat er geboekt wordt.</p><button class="wide">Voorstellen</button></form>');if(a==="guestInfo25")return notice("Gastspeler · kosten via uitnodiger.")}
 
 launch20()
 var logo20Ready=true
