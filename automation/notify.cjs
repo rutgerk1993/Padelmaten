@@ -27,6 +27,41 @@ const eq=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
 function units(m,r){const split=!!m.second?.booker,a={...m,n:1,players:r.first,seats:split?4:m.capacity};return split?[a,{...m.second,n:2,players:r.second,seats:4}]:[a]}
 function dueAmounts(m,people,today){if(m.date>=today)return [];return units(m,rosters(m,people,today)).filter(b=>b.booker&&b.booker!=="removed-booker"&&b.price>0).flatMap(b=>b.players.filter(p=>!p.old&&p.key!==b.booker&&!(b.paid||[]).includes(p.key)).map(p=>({uid:p.key,amount:Math.floor(Math.round(b.price*100)/b.seats)/100,n:b.n})))}
 const formatMoney=n=>n.toLocaleString("nl-NL",{style:"currency",currency:"EUR"});
+// A booking/reminder belongs to a specific booked court, not to the entire
+// match document. A reserve, note, payment or unrelated court edit must not
+// cancel delivery to still-assigned players. No raw fields are added to outbox.
+function bookedEventCourt24(key,item){
+ const k=String(key||"").match(/^(book|matchday|matchbefore)\|([12])\|/);
+ if(!k||!item)return null;
+ const n=Number(k[2]),b=n===1?item:item.second;
+ return b?.booker&&b.booker!=="removed-booker"?{n,b,type:k[1]}:null;
+}
+function scopedBookingEvent24(key){return /^(book|matchday|matchbefore)\|[12]\|/.test(String(key||""))}
+function matchVersion24(key,item){
+ if(!scopedBookingEvent24(key))return hash(JSON.stringify(norm(item)));
+ const court=bookedEventCourt24(key,item);
+ if(!court)return null;
+ const {n,b,type}=court;
+ return hash(JSON.stringify(norm({type,n,date:item.date,duration:item.duration,booker:b.booker,time:b.time,club:b.club,...(type==="book"?{price:b.price,capacity:item.capacity}:{})})));
+}
+function matchEventCurrent24(q,item,people,today){
+ if(!item||item.date!==q.matchDate||item.date<today||item.cancelled&&!q.key.startsWith("cancel|"))return false;
+ if(q.key.startsWith("full|"))return !item.booker&&item.capacity===4&&rosters(item,people,today).players.length===4;
+ if(q.key.startsWith("cancel|")&&!item.cancelled)return false;
+ if(q.key.startsWith("unbook|")&&item.booker)return false;
+ const current=q.matchVersionScope==="court-v1"?matchVersion24(q.key,item):hash(JSON.stringify(norm(item)));
+ return current!==null&&q.matchVersion===current;
+}
+function eventRecipientCurrent24(q,item,u,people,today){
+ if(!item)return true;
+ if(q.key.startsWith("full|"))return rosters(item,people,today).players.some(p=>p.key===u);
+ if(scopedBookingEvent24(q.key)){
+  const court=bookedEventCourt24(q.key,item);
+  return !!court&&units(item,rosters(item,people,today)).some(b=>b.n===court.n&&b.players.some(p=>p.key===u));
+ }
+ return true;
+}
+
 // Keep only hashed registration tokens in the outbox. Success for a desktop
 // never suppresses a pending phone; retry only failed active destinations.
 async function deliverDevices24(devices,delivered,{send,record,revoke}){
@@ -86,7 +121,7 @@ async function main(){
   const event=ref.collection("events").doc(hash(key)),eventId=hash(ref.id+"|"+key);
   const out=root.collection("notificationOutbox24").doc(eventId);
   const lifetime=kind==="payments"?7*86400000:kind==="test"?3600000:radar20?5*60000:24*3600000;
-  await db.runTransaction(async tx=>{const s=await tx.get(event);if(s.exists)return;tx.create(event,{createdAt:FieldValue.serverTimestamp()});tx.create(out,{eventId,key,refId:ref.id,users,title,body,kind,target:target.href,match:item?ref.id:"",matchDate:item?.date||"",...(item?{matchVersion:hash(JSON.stringify(norm(item)))}:{}),...(radar20?.spec?{search21:radar20.spec}:{}),expiresAt:now.getTime()+lifetime,delivered:[],createdAt:FieldValue.serverTimestamp()})});
+  await db.runTransaction(async tx=>{const s=await tx.get(event);if(s.exists)return;tx.create(event,{createdAt:FieldValue.serverTimestamp()});tx.create(out,{eventId,key,refId:ref.id,users,title,body,kind,target:target.href,match:item?ref.id:"",matchDate:item?.date||"",...(item?{matchVersion:matchVersion24(key,item),...(scopedBookingEvent24(key)?{matchVersionScope:"court-v1"}:{})}:{}),...(radar20?.spec?{search21:radar20.spec}:{}),expiresAt:now.getTime()+lifetime,delivered:[],createdAt:FieldValue.serverTimestamp()})});
  }
  async function drainOutbox24(){
   const snap=await root.collection("notificationOutbox24").orderBy("expiresAt").limit(100).get();
@@ -95,20 +130,15 @@ async function main(){
    if(q.expiresAt<=now.getTime()){await doc.ref.delete();continue}
    if(quiet&&q.kind!=="test")continue;
    const item=q.match?(await root.collection("matches").doc(q.match).get()).data():null;
-   if(q.match&&q.kind!=="payments"){
-    if(!item||item.date!==q.matchDate||item.date<today||item.cancelled&&!q.key.startsWith("cancel|")){await doc.ref.delete();continue}
-    if(q.key.startsWith("full|")&&(item.booker||item.capacity!==4||rosters(item,people,today).players.length!==4)){await doc.ref.delete();continue}
-    if(q.key.startsWith("cancel|")&&!item.cancelled){await doc.ref.delete();continue}
-    if(q.key.startsWith("unbook|")&&item.booker){await doc.ref.delete();continue}
-   }
+   if(q.match&&q.kind!=="payments"&&!matchEventCurrent24(q,item,people,today)){await doc.ref.delete();continue}
    if(q.kind==="payments"){
     if(q.key.startsWith("due2|")||q.key.startsWith("due7|")){
      const [,id,n,u]=q.key.split("|"),m=(await root.collection("matches").doc(id).get()).data();
      const b=m&&units(m,rosters(m,people,today)).find(x=>x.n===+n);
      if(!b||!b.booker||b.paid?.includes(u)||!b.players.some(p=>p.key===u)||pending(id,b,u,m)){await doc.ref.delete();continue}
     }else if(q.match&&(!item||q.matchVersion!==hash(JSON.stringify(norm(item))))){await doc.ref.delete();continue}
-   }else if(item&&!q.key.startsWith("full|")&&q.matchVersion!==hash(JSON.stringify(norm(item)))){await doc.ref.delete();continue}
-   const users=q.users.filter(u=>active.includes(u)&&(q.kind==="test"||people[u].notifications?.[q.kind]!==false)&&(!item||q.kind==="payments"||!prefs.get(u)?.mine||item.signups?.[u]||item.maybeSignups?.[u]||item.booker===u||item.second?.booker===u)&&(!q.key.startsWith("full|")||rosters(item,people,today).players.some(p=>p.key===u)));
+   }
+   const users=q.users.filter(u=>active.includes(u)&&(q.kind==="test"||people[u].notifications?.[q.kind]!==false)&&(!item||q.kind==="payments"||!prefs.get(u)?.mine||item.signups?.[u]||item.maybeSignups?.[u]||item.booker===u||item.second?.booker===u)&&eventRecipientCurrent24(q,item,u,people,today));
    if(!users.length){await doc.ref.delete();continue}
    const delivered=new Set(q.deliveredDevices||[]);
    const complete=new Set();
@@ -163,7 +193,7 @@ async function main(){
   if(!passed&&m.capacity===4&&m.booker&&all===7&&prev.allCount!==7)await sendEvent(ref,"near-second|"+edition+"|"+round,interested,"🎾 Nog één reserve voor baan 2",sp+" · Meld je aan.","places");
   for(const b of units(m,r)){
    if(!b.booker)continue;const sig=[b.booker,b.time,b.club,b.price].join("|"),previous=b.n===1?prev.book1:prev.book2;
-   if(!passed&&previous!==sig)await sendEvent(ref,"book|"+b.n+"|"+edition+"|"+sig+"|"+(prev.bookRound||0),active.filter(u=>b.players.some(p=>p.key===u)),previous?"🎾 Boeking baan "+b.n+" gewijzigd":"🎾 Baan "+b.n+" geboekt",sp+" · "+b.time+" · "+b.club,"booking");
+   if(!passed&&(previous!==sig||previous&&prev.edition&&prev.edition!==edition))await sendEvent(ref,"book|"+b.n+"|"+edition+"|"+sig+"|"+(prev.bookRound||0),active.filter(u=>b.players.some(p=>p.key===u)),previous?"🎾 Boeking baan "+b.n+" gewijzigd":"🎾 Baan "+b.n+" geboekt",sp+" · "+b.time+" · "+b.club,"booking");
    if(m.date===today && /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(b.time||"")){
     const [hh,mm]=b.time.split(":").map(Number),start=hh*60+mm,clock=hour*60+minute,recipients=b.players.filter(p=>!p.old).map(p=>p.key);
     if(clock>=9*60 && clock<start-120)await sendEvent(ref,"matchday|"+b.n+"|"+m.date+"|"+b.time,recipients,"🎾 Vandaag padellen!",b.time+" · "+b.club,"matchday");
@@ -291,6 +321,6 @@ function hits21(pref,r,city,now){
  return out
 }
 function matchesWatch20(p,r,city,now){return !!hits21(p,r,city,now).length}
-module.exports={matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts,deliverDevices24};
+module.exports={matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts,deliverDevices24,matchVersion24,matchEventCurrent24,eventRecipientCurrent24};
 if(require.main===module)main().catch(()=>{console.error("Controle mislukt. Controleer Firebase-rechten, configuratie en Secrets; er worden geen gevoelige gegevens gelogd.");process.exitCode=1});
 
