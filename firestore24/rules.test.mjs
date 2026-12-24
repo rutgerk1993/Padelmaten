@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const host=process.env.FIRESTORE_EMULATOR_HOST;
 assert.equal(host,'127.0.0.1:8089');
 const project='demo-padelmaten24';
-const env=await initializeTestEnvironment({projectId:project,firestore:{host:'127.0.0.1',port:8089,rules:fs.readFileSync('firestore.rules','utf8')}});
+const env=await initializeTestEnvironment({projectId:project,firestore:{host:'127.0.0.1',port:8089,rules:fs.readFileSync(process.env.TEST_RULES || 'firestore.rules','utf8')}});
 const gid='a'.repeat(32),base='padelV6/'+gid,users=['alice','bob','chris','dani','admin'],at=Timestamp.fromMillis(1798500000000);
 const p={name:'Speler',active:true,availability:{}};
 const m={date:'2027-01-03',time:'',duration:90,capacity:4,club:'Locatie flexibel',createdBy:'alice',booker:'',bookerLabel:'',price:0,deadline:'',link:'',note:'',paid:[],signups:Object.fromEntries(users.slice(0,4).map(u=>[u,at])),legacy:[],legacyWait:[],legacyPaid:[],cancelled:false,maybeSignups:{}};

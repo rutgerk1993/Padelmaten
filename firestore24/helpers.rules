@@ -77,7 +77,7 @@
     function firstBooking25(d) {
       let old=resource.data;
       let changes=d.diff(old).affectedKeys();
-      return changes.hasOnly(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid','tikkie','duration','bookedRoster25'])
+      return d.duration==old.duration && changes.hasOnly(['time','club','booker','bookerLabel','price','deadline','link','note','paid','legacyPaid','tikkie','duration','bookedRoster25'])
         && (old.booker=='' ?
           (d.booker==request.auth.uid && d.paid.size()==0 && d.legacyPaid.size()==0
             && d.duration==old.duration && d.capacity==4 && d.get('bookedRoster25',[]).size()==4
@@ -145,6 +145,10 @@
       let old=resource.data;
       return admin(gid) && !anyPaid25(old)
         && d.diff(old).affectedKeys().hasOnly(['cancelled','signups','maybeSignups','legacy','legacyWait','attendance','historyRoster','guests25','confirmed25','createdBy'])
+        && d.get('guests25',{}).diff(old.get('guests25',{})).addedKeys().size()==0
+        && d.get('guests25',{}).diff(old.get('guests25',{})).changedKeys().size()==0
+        && d.get('confirmed25',{}).diff(old.get('confirmed25',{})).addedKeys().size()==0
+        && d.get('confirmed25',{}).diff(old.get('confirmed25',{})).changedKeys().size()==0
         && (old.booker=='' || d.diff(old).affectedKeys().hasOnly(['cancelled','signups','maybeSignups','guests25','confirmed25','attendance']));
     }
     function emptyNew25(d) {

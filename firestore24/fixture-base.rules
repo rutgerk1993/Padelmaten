@@ -1,0 +1,148 @@
+// Test-only subset of the supplied 20/23 rules, never deployed.
+// Membership, profile, match, payment and mirror paths are retained for 24.1 tests.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed(gid) { return request.auth != null && gid.matches('^[a-f0-9]{32,64}$'); }
+    function rootPath(gid) { return /databases/$(database)/documents/padelV6/$(gid); }
+    function enabled(gid) { return signed(gid) && exists(rootPath(gid)); }
+    function personal(gid) {
+      return enabled(gid) && request.auth.token.firebase.sign_in_provider in ['google.com','password']
+        && !exists(/databases/$(database)/documents/padelV6/$(gid)/removedPlayers/$(request.auth.uid));
+    }
+    function admin(gid) { return personal(gid) && get(rootPath(gid)).data.adminUid == request.auth.uid; }
+    function member(gid) {
+      return personal(gid)
+        && exists(/databases/$(database)/documents/padelV6/$(gid)/players/$(request.auth.uid))
+        && get(/databases/$(database)/documents/padelV6/$(gid)/players/$(request.auth.uid)).data.active == true;
+    }
+    function validProfile(d) {
+      return d.keys().hasOnly(['name','active','availability','avatar','photo','pinName','notifications','nameKey','archived','preferredDays','favoriteClubs'])
+        && d.keys().hasAll(['name','active','availability'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.active is bool && d.availability is map && d.availability.size() <= 120;
+    }
+    function payLink(d) {
+      return d.get('tikkie','') == '' || (d.booker != '' && d.price > 0 && d.tikkie is string && d.tikkie.size() <= 500 && d.tikkie.matches('^https://tikkie[.]me/pay/[A-Za-z0-9_-]+$'));
+    }
+    function validMatch(d) {
+      return d.keys().hasOnly(['date','time','duration','capacity','club','createdBy',
+        'booker','bookerLabel','price','deadline','link','note','paid','signups',
+        'legacy','legacyWait','legacyPaid','cancelled','maybeSignups','second','attendance','historyRoster','tikkie'])
+        && d.keys().hasAll(['date','time','duration','capacity','club','createdBy',
+        'booker','bookerLabel','price','deadline','link','note','paid','signups',
+        'legacy','legacyWait','legacyPaid','cancelled'])
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.time is string && (d.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') || (d.time == '' && d.booker == ''))
+        && d.duration in [30,60,90,120] && d.capacity in [4,8]
+        && d.club is string && d.club.size() <= 150
+        && d.createdBy is string && d.createdBy.size() <= 128
+        && d.booker is string && d.booker.size() <= 128
+        && d.bookerLabel is string && d.bookerLabel.size() <= 80
+        && payLink(d) && d.price is number && d.price >= 0 && d.price <= 10000
+        && d.deadline is string && d.deadline.size() <= 30
+        && d.link is string && d.link.size() <= 1000
+        && (d.link == '' || d.link.matches('^https?://.*$'))
+        && d.note is string && d.note.size() <= 300
+        && d.signups is map && d.signups.size() <= 100
+        && d.paid is list && d.paid.size() <= 100
+        && d.legacy is list && d.legacy.size() <= 8
+        && d.legacyWait is list && d.legacyWait.size() <= 40
+        && d.legacyPaid is list && d.legacyPaid.size() <= 8
+        && d.cancelled is bool
+        && (!('maybeSignups' in d) || (d.maybeSignups is map && d.maybeSignups.size() <= 100))
+        && (!('attendance' in d) || (d.attendance is map && d.attendance.size() <= 100))
+        && (!('historyRoster' in d) || validHistoryRoster(d.historyRoster))
+        && (d.get('second', null) == null || (d.capacity == 8 && d.booker != '' && validSecond(d.second)));
+    }
+    function validHistoryRoster(r) {
+      return r is map && r.keys().hasOnly(['first','second']) && r.keys().hasAll(['first','second'])
+        && r.first is list && r.first.size() <= 8 && r.second is list && r.second.size() <= 4;
+    }
+    function validSeedAt(seeds, i) {
+      return seeds.size() <= i || (seeds[i] is map
+        && seeds[i].keys().hasOnly(['key','at']) && seeds[i].keys().hasAll(['key','at'])
+        && seeds[i].key is string && seeds[i].key.size() <= 128 && seeds[i].at is number);
+    }
+    function validSeeds(seeds) {
+      return seeds is list && seeds.size() <= 4 && validSeedAt(seeds, 0)
+        && validSeedAt(seeds, 1) && validSeedAt(seeds, 2) && validSeedAt(seeds, 3);
+    }
+    function validSecond(b) {
+      return b is map && b.keys().hasOnly(['booker','bookerLabel','time','club','price','deadline','link','note','paid','legacyPaid','firstSeeds','secondSeeds','tikkie'])
+        && b.keys().hasAll(['booker','bookerLabel','time','club','price','deadline','link','note','paid','legacyPaid','firstSeeds','secondSeeds'])
+        && b.booker is string && b.booker.size() > 0 && b.booker.size() <= 128
+        && b.bookerLabel is string && b.bookerLabel.size() <= 80
+        && b.time is string && b.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && b.club is string && b.club.size() > 0 && b.club.size() <= 150
+        && payLink(b) && b.price is number && b.price >= 0 && b.price <= 10000
+        && b.deadline is string && b.deadline.size() <= 30
+        && b.link is string && b.link.size() <= 1000 && (b.link == '' || b.link.matches('^https?://.*$'))
+        && b.note is string && b.note.size() <= 300
+        && b.paid is list && b.paid.size() <= 100
+        && b.legacyPaid is list && b.legacyPaid.size() <= 8
+        && validSeeds(b.firstSeeds) && validSeeds(b.secondSeeds);
+    }
+    function ownMapUpdate(before, after) {
+      let u = request.auth.uid;
+      return after.diff(before).affectedKeys().hasOnly([u])
+        && (!after.keys().hasAny([u]) || after[u] == request.time
+          || (before.keys().hasAny([u]) && before[u] == after[u]));
+    }
+    function ownSignup(d) {
+      return ownMapUpdate(resource.data.signups, d.signups)
+        && ownMapUpdate(resource.data.get('maybeSignups', {}), d.get('maybeSignups', {}))
+        && !(d.signups.keys().hasAny([request.auth.uid])
+          && d.get('maybeSignups', {}).keys().hasAny([request.auth.uid]));
+    }
+    function regularCreate(d) { return d.createdBy==request.auth.uid && d.capacity==4 && d.booker==''; }
+    function attendanceUpdate(d) {
+      let u = request.auth.uid;
+      return resource.data.booker != ''
+        && resource.data.signups.keys().hasAny([u])
+        && d.diff(resource.data).affectedKeys().hasOnly(['attendance'])
+        && d.attendance.diff(resource.data.get('attendance', {})).affectedKeys().hasOnly([u])
+        && d.attendance[u] is bool;
+    }
+    function publicSecondMatches(m,d) { return m.get('second',null)==d; }
+    function publicMatchMatches(gid, id, d) {
+      let m = getAfter(/databases/$(database)/documents/padelV6/$(gid)/matches/$(id)).data;
+      return d.keys().hasOnly(['date','time','duration','capacity','club','booker','bookerLabel','signups','legacy','legacyWait','cancelled','maybeSignups','second'])
+        && d.keys().hasAll(['date','time','duration','capacity','club','booker','bookerLabel','signups','legacy','legacyWait','cancelled','maybeSignups','second'])
+        && d.date == m.date && d.time == m.time && d.duration == m.duration
+        && d.capacity == m.capacity && d.club == m.club
+        && d.booker == m.booker && d.bookerLabel == m.bookerLabel
+        && d.signups == m.signups && d.legacy == m.legacy && d.legacyWait == m.legacyWait
+        && d.cancelled == m.cancelled && d.maybeSignups == m.get('maybeSignups', {})
+        && publicSecondMatches(m, d.second);
+    }
+    match /padelV6/{gid} {
+      match /players/{playerId} {
+        allow get, list: if personal(gid);
+        allow update: if personal(gid) && validProfile(request.resource.data)
+          && ((request.auth.uid == playerId && resource.data.active == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','nameKey','availability','photo','avatar','pinName','notifications','preferredDays','favoriteClubs'])));
+      }
+      match /publicMatches/{matchId} {
+        allow get, list: if enabled(gid);
+        allow create, update: if member(gid) && publicMatchMatches(gid, matchId, request.resource.data);
+      }
+      match /offsets16/{key} {
+        allow delete: if admin(gid) || (member(gid) && resource.data.state == 'ask'
+          && request.auth.uid in [resource.data.booker,resource.data.payer]);
+      }
+      match /matches/{matchId} {
+        allow get, list: if member(gid);
+        allow create: if member(gid) && validMatch(request.resource.data)
+          && (admin(gid) || (matchId == 'day-' + request.resource.data.date && regularCreate(request.resource.data)));
+        allow update: if member(gid) && validMatch(request.resource.data)
+          && (admin(gid)
+            || (resource.data.cancelled == false &&
+              ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['signups','maybeSignups'])
+                && ownSignup(request.resource.data))
+              || bookingUpdate(request.resource.data) || secondUpdate(request.resource.data) || attendanceUpdate(request.resource.data))));
+        allow delete: if false;
+      }
+    }
+  }
+}
