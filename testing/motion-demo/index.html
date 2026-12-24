@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PadelMaten – Motion-proef</title>
+<link rel="stylesheet" href="/motion-demo/style.css">
+<script defer src="/motion-demo/motion.js"></script>
+<script defer src="/motion-demo/demo.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div class="brand"><div class="mark" aria-hidden="true">PM</div><div><h1>PadelMaten</h1><p>Animatievoorbeeld · fictieve gegevens</p></div></div>
+    <div class="avatar" aria-label="Voorbeeldprofiel Rutger">RU</div>
+  </header>
+  <div class="intro"><p class="eyebrow">JOUW WEEK</p><h2>Op naar de baan.</h2><p>Bekijk de overgangen, aanmelding en speelavondkaart.</p></div>
+  <nav class="tabs" aria-label="Voorbeeldnavigatie">
+    <button type="button" aria-pressed="true" data-panel="home">Home</button>
+    <button type="button" aria-pressed="false" data-panel="planning">Planning</button>
+    <button type="button" aria-pressed="false" data-panel="kosten">Kosten</button>
+  </nav>
+  <section id="home" class="view" aria-label="Home">
+    <article class="match">
+      <div class="date"><span>WO</span><strong>13</strong><span>JAN</span></div>
+      <div class="match-details"><p class="eyebrow">VOLGENDE SPEELAVOND</p><h2>Padel in Joure</h2><p>Woensdag · 19.00–20.30</p><button id="details" class="text-btn" type="button">Bekijk speelavond <span aria-hidden="true">↗</span></button></div>
+      <div class="status">
+        <div class="status-line"><strong id="occupancy" aria-live="polite">3 van 4 spelers</strong><span id="status-label">Nog 1 plek</span></div>
+        <div class="progress" aria-hidden="true"><div id="fill"></div></div>
+        <div class="players" aria-hidden="true"><span>JV</span><span>MK</span><span>SD</span><span id="player" class="empty">+</span></div>
+      </div>
+      <button id="join" type="button" class="primary" aria-pressed="false">Ik doe mee</button>
+    </article>
+    <div class="hint"><strong>Volgende stap</strong><p>Bij vier spelers wordt de groep compleet. Dit voorbeeld registreert niets.</p></div>
+  </section>
+  <section id="planning" class="view" aria-label="Planning" hidden>
+    <h2 class="section-title">Komende speelavonden</h2>
+    <div class="list-card"><span class="list-date">13 JAN</span><div><strong>Joure</strong><p>Woensdag · 19.00</p></div><span class="meta">3 / 4</span></div>
+    <div class="list-card"><span class="list-date">20 JAN</span><div><strong>Sneek</strong><p>Woensdag · 19.00</p></div><span class="meta">2 / 4</span></div>
+    <div class="list-card"><span class="list-date">27 JAN</span><div><strong>Lemmer</strong><p>Woensdag · 19.00</p></div><span class="meta">1 / 4</span></div>
+  </section>
+  <section id="kosten" class="view" aria-label="Kosten" hidden>
+    <h2 class="section-title">Jouw kosten</h2>
+    <div class="balance"><p>Voorbeeldbedrag per speler</p><strong>€ 12,50</strong><span>Geen echte betaling</span></div>
+    <div class="hint"><strong>Rustig en duidelijk</strong><p>Geen betaalverzoek, externe link of reservering in deze demo.</p></div>
+  </section>
+  <div class="setting"><label><input id="animations" type="checkbox" checked> Animaties inschakelen</label><span id="mode" role="status">Motion</span></div>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="handle" aria-hidden="true"></div>
+  <div class="sheet-header"><div><p class="eyebrow">SPEELAVOND</p><h2 id="sheet-title">Padel in Joure</h2></div><button id="close" type="button" aria-label="Sluiten" class="close">×</button></div>
+  <dl><div><dt>Datum</dt><dd>Woensdag 13 januari</dd></div><div><dt>Tijd</dt><dd>19.00–20.30</dd></div><div><dt>Status</dt><dd id="sheet-status">Nog 1 plek</dd></div></dl>
+  <button id="sheet-done" class="primary" type="button" autofocus>Terug naar overzicht</button>
+</dialog>
+</body>
+</html>

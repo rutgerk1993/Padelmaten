@@ -1,0 +1,47 @@
+:root {
+  color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172f49; background: #eaf0f6; font-synthesis: none;
+  --blue: #164b87; --muted: #526a82; --line: #d7e3ef;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; }
+button, input { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 3px solid #1976c9; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.shell { width: min(100%, 520px); margin: 0 auto; padding: 22px 18px 36px; min-height: 100dvh; background: #f7fafc; }
+.masthead, .brand, .status-line, .sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mark, .avatar { display: grid; place-items: center; flex: none; width: 43px; height: 43px; border-radius: 14px; font-size: 15px; font-weight: 800; }
+.mark { color: white; background: #164b87; letter-spacing: -.06em; }
+.avatar { border-radius: 50%; color: #184676; background: #e3edf8; }
+h1, h2, p { margin: 0; } h1 { font-size: 20px; letter-spacing: -.045em; } .masthead p { margin-top: 2px; font-size: 11px; color: var(--muted); }
+.intro { margin: 35px 0 23px; } .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--muted); }
+.intro h2 { font-size: clamp(29px, 7vw, 36px); letter-spacing: -.06em; margin: 6px 0; line-height: 1.15; } .intro > p:last-child { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.tabs { padding: 5px; background: #e7eef6; border-radius: 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 20px; }
+.tabs button { border: 0; border-radius: 11px; background: transparent; color: #45617c; font-weight: 650; min-height: 44px; }
+.tabs button[aria-pressed="true"] { background: white; color: var(--blue); box-shadow: 0 1px 5px #204a6f18; }
+.match { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 20px; border-radius: 21px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 24px #204b7510; overflow: hidden; }
+.date { display: flex; flex-direction: column; justify-content: center; align-items: center; background: #e4effa; color: #164b87; border-radius: 14px; min-width: 62px; padding: 10px; min-height: 84px; align-self: start; gap: 1px; }
+.date span { font-size: 10px; font-weight: 750; } .date strong { font-size: 30px; line-height: 1; letter-spacing: -.06em; }
+.match-details h2 { font-size: 21px; margin: 5px 0; letter-spacing: -.04em; } .match-details > p:not(.eyebrow) { font-size: 12px; color: var(--muted); }
+.text-btn { display: inline-flex; align-items: center; gap: 9px; color: var(--blue); padding: 0; border: 0; background: transparent; min-height: 44px; font-size: 13px; font-weight: 700; }
+.status { grid-column: 1/-1; background: #f0f5fb; border-radius: 14px; padding: 14px; }
+.status-line { font-size: 13px; flex-wrap: wrap; } .status-line > span { color: #315a82; font-size: 12px; }
+.progress { height: 7px; background: #d4e4f2; border-radius: 99px; overflow: hidden; margin: 12px 0; }
+#fill { width: 100%; height: 100%; border-radius: inherit; background: #397cba; transform: scaleX(.75); transform-origin: left center; }
+.players { display: flex; gap: 7px; }
+.players span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #cfdfef; color: #214f79; font-size: 11px; font-weight: 800; }
+.players .empty { border: 1px dashed #7495b5; background: transparent; font-size: 20px; }
+.primary { grid-column: 1/-1; border: 0; border-radius: 12px; color: white; background: #164b87; padding: 13px 15px; font-weight: 750; min-height: 48px; }
+.primary:hover { background: #103c6e; } .primary[aria-pressed="true"] { background: #e0ecf7; color: #164b87; }
+.hint { border: 1px solid var(--line); padding: 15px 17px; margin-top: 15px; border-radius: 15px; font-size: 13px; line-height: 1.5; } .hint p { margin-top: 4px; color: var(--muted); }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 25px; padding: 8px 0; color: var(--muted); font-size: 12px; } .setting label { min-height: 44px; display: flex; align-items: center; gap: 9px; cursor: pointer; } .setting input { accent-color: var(--blue); width: 18px; height: 18px; }
+.section-title { margin: 8px 0 15px; font-size: 20px; letter-spacing: -.03em; }
+.list-card { display: flex; align-items: center; gap: 14px; background: white; border: 1px solid var(--line); border-radius: 15px; padding: 17px; margin-bottom: 10px; }
+.list-date { color: var(--blue); font-size: 12px; font-weight: 800; } .list-card p { margin-top: 3px; color: var(--muted); font-size: 12px; } .meta { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+.balance { padding: 26px; border-radius: 18px; background: #e2edf9; color: #174b81; display: grid; gap: 9px; } .balance p, .balance span { font-size: 13px; } .balance strong { font-size: 37px; letter-spacing: -.055em; }
+dialog { width: min(100% - 24px, 490px); max-width: none; border: 0; margin: auto auto max(12px, env(safe-area-inset-bottom)); border-radius: 22px; background: white; color: inherit; padding: 21px; box-shadow: 0 20px 70px #112c4e35; }
+dialog::backdrop { background: #102b46a8; } .handle { width: 36px; height: 4px; background: #c8d8e6; border-radius: 99px; margin: 0 auto 18px; } .sheet-header { margin-bottom: 14px; } .sheet-header h2 { margin-top: 5px; font-size: 23px; letter-spacing: -.04em; }
+.close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #e7eff6; color: #214f79; font-size: 23px; } dl { margin: 0 0 17px; } dl div { display: flex; gap: 10px; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 13px; } dt { color: var(--muted); } dd { margin: 0; font-weight: 650; text-align: right; } dialog .primary { width: 100%; }
+@media (min-width: 620px) { .shell { margin: 25px auto; border-radius: 28px; min-height: min(850px, 100dvh - 50px); box-shadow: 0 14px 60px #253e5918; padding: 28px 25px; } }
+@media (max-width: 340px) { .shell { padding-inline: 12px; } .match { padding: 14px; gap: 12px; } .masthead p { font-size: 10px; } }

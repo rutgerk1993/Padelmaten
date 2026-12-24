@@ -55,5 +55,19 @@ GitHub Actions draait bij push op `tooling/quality-checks`, met read-only
 repo-toegang en zonder secrets. Bekijk de jobresultaten en download het
 rapport-artifact. Er is geen merge of deployment ingesteld.
 
-Motion hoort bij goedgekeurde interfacewijzigingen; Sentry vereist een
-privacy- en configuratiekeuze. Beide zijn dus nog niet aan de live app gekoppeld.
+## Motion-proef (geen productie-integratie)
+
+Na `npm ci --ignore-scripts` start je `npm run serve` en open je
+http://127.0.0.1:4173/motion-demo/ in je browser. Stop de server daarna met Ctrl+C.
+
+Motion is versie-vast geïnstalleerd als ontwikkelafhankelijkheid. De demo
+gebruikt de lokaal geïnstalleerde distributie, niet een CDN. Fictieve kaarten
+demonstreren subtiele tabovergangen, een spring-animatie bij aan-/afmelden
+en het openen van een speeldagdetail. Geen Firebase, backend of gegevensopslag.
+Het systeemvoorkeur `prefers-reduced-motion` en de schakelaar in de demo
+schakelen beweging uit; de functionaliteit blijft gelijk.
+Playwright controleert de demo in beide browsers, inclusief de reduced-motion
+modus. De demo is géén wijziging van de echte interface of het boekingsproces.
+De huidige distributiebundel is alleen voor de proef; voor productie moet
+een slanke bundel en integratie in de bestaande interface worden beoordeeld.
+Sentry vereist nog een privacy- en configuratiekeuze.

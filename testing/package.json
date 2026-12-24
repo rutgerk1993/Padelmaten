@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "playwright test",
     "test:ui": "playwright test --ui",
@@ -13,8 +15,9 @@
     "emulator:test": "firebase emulators:exec --project demo-padelmaten --config firebase.json --only auth,firestore \"node emulator-smoke.mjs\""
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1",
     "@lhci/cli": "0.18.0",
-    "firebase-tools": "16.0.1"
+    "@playwright/test": "1.66.1",
+    "firebase-tools": "16.0.1",
+    "motion": "15.0.3"
   }
 }
