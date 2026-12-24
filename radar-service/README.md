@@ -1,7 +1,7 @@
 # PadelMaten — Banenradar 24 kandidaat B (24 december 2026)
 
 Basis: rutgerk1993/Padelmaten main d74e3e37b3549b1c882062b0d9334da39eda6b87.
-De GitHub-testbranch is alleen bedoeld voor fixturetests; geen deploy of wijziging
+De GitHub-testbranch is uitsluitend bedoeld voor fixturetests en expliciet goedgekeurde beperkte leesproeven; geen deploy of wijziging
 van main, Firebase, billing, accounts, echte reserveringen, meldingen of betalingen.
 
 ## Wat is nu daadwerkelijk gebouwd?
@@ -78,7 +78,9 @@ Totale parallelle duur 12,9 s. Drie van vijf bronnen gaven een geldige
 technische uitkomst; er waren geen positieve beschikbaarheidsresultaten.
 Dit bewijst niet dat de vijf automatische koppelingen betrouwbaar zijn voor
 alle data/duurcombinaties, noch dat de onvolledige bronnen volledig bezet zijn.
-De gerichte diagnose (https://github.com/rutgerk1993/Padelmaten/actions/runs/51574379448) bevestigt HTTP 200 voor beide bronnen, maar de speelduurfilter werd niet geladen. In de reeds geopende openbare kalenders zijn de duurfilters wel aangetroffen. De Bookaball-link gebruikt nu de daadwerkelijk geselecteerde club (club=103); PlayPDL krijgt de geselecteerde duur mee en uitsluitend GET/HEAD/OPTIONS voor het eigen i18n-subdomein. Onbekende POST-verzoeken blijven geblokkeerd. De laatste gerichte proef moet aantonen of deze correcties volstaan.
+De gerichte diagnose (https://github.com/rutgerk1993/Padelmaten/actions/runs/51574379448) bevestigt HTTP 200 voor beide bronnen, maar de speelduurfilter werd niet geladen. In de reeds geopende openbare kalenders zijn de duurfilters wel aangetroffen. De Bookaball-link gebruikt nu de daadwerkelijk geselecteerde club (club=103); PlayPDL krijgt de geselecteerde duur mee en uitsluitend GET/HEAD/OPTIONS voor het eigen i18n-subdomein. Onbekende POST-verzoeken blijven geblokkeerd. De laatste gerichte proef (https://github.com/rutgerk1993/Padelmaten/actions/runs/51586894475) toonde opnieuw twee bronfouten op dezelfde filterstap, na 11,3 s (PlayPDL) en 11,5 s (Padelhal Joure). PlayPDL probeert een niet-geclassificeerde POST naar api.padelos.co; Bookaball probeert onder meer POST /api/bookings/create. De verzoeken zijn geblokkeerd en de kalender leverde geen verifieerbare tijdvakken. Niet aannemen dat POST alleen-lezen is of beveiliging ruimer maken. Het is geen bewijs dat een club vol is of dat een boeking zou zijn gemaakt. De twee aanvullende goedgekeurde leesproeven zijn nu voltooid. Geen verdere automatische externe proef zonder nieuw akkoord.
+
+**Werkbare officiële route:** Bookaball heeft een eigen Bookings API voor actuele beschikbaarheid bij partners (https://bookaball.com/nl/product/integrations/bookings-api); vraag een beschikbaarheids-only koppeling die geen boeking, persoonsgegevens of betaalgegevens ontsluit. PadelOS heeft een eigen Meet & Play-integratie (https://www.padelos.co/partners); vraag de club naar publicatie van beschikbaarheid of een gelijkwaardig goedgekeurd endpoint. Playtomic Connect biedt een officieel integratietraject (https://playtomic.com/connect); vraag expliciet toegang tot vrije-tijdvakken, niet tot de brede clubbeheer-API. Kosten en permissies zijn nog niet bevestigd.
 Geen vrijgave of claim van een werkende productie-Banenradar.
 De productie-meldingenworkflow blijft op main ongewijzigd.
 

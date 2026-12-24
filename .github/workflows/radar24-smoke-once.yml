@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   public-smoke-once:
-    if: github.ref == 'refs/heads/test/banenradar-24' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/test/banenradar-24' && github.run_attempt == 1 && github.run_number == 1
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
