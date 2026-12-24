@@ -1,0 +1,20 @@
+{
+  "name": "padelmaten-quality-checks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "serve": "node server.mjs",
+    "lighthouse": "lhci autorun --config=./lighthouserc.cjs",
+    "emulator:start": "firebase emulators:start --project demo-padelmaten --config firebase.json --only auth,firestore",
+    "emulator:test": "firebase emulators:exec --project demo-padelmaten --config firebase.json --only auth,firestore \"node emulator-smoke.mjs\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@lhci/cli": "0.18.0",
+    "firebase-tools": "16.0.1"
+  }
+}

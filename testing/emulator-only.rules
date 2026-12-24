@@ -1,0 +1,10 @@
+// LOCAL TEST FIXTURE ONLY. Not production security rules. Never deploy this file.
+// No data model is authorized: all documents and subcollections are denied.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

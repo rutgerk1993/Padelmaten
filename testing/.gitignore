@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+reports/
+.lighthouseci/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
