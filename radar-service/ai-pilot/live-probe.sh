@@ -19,10 +19,6 @@ if gcloud run jobs describe "$JOB" --project="$PROJECT" --region="$REGION" >/dev
  logs
  exit 0
 fi
-if gcloud iam service-accounts describe "$RUNNER" --project="$PROJECT" >/dev/null 2>&1; then
- echo "AI-testidentiteit bestaat al. Gestopt zonder rechten te wijzigen; controleer vorige proef."
- exit 2
-fi
 REV="$(gcloud run services describe "$SERVICE" --project="$PROJECT" --region="$REGION" --format='value(status.latestReadyRevisionName)')"
 [[ -n "$REV" ]] || { echo "Bestaande afgeschermde testdienst ontbreekt."; exit 2; }
 IMAGE="$(gcloud run revisions describe "$REV" --project="$PROJECT" --region="$REGION" --format='value(status.imageDigest)')"
@@ -38,7 +34,30 @@ echo "Geen boeking, geen login, geen Firebase, geen nieuwe containerbuild; één
 echo "Cloud Run en modelgebruik kunnen kosten veroorzaken. De job wordt niet gepland."
 read -r -p "Typ AI-LEZEN om deze specifieke proef en tijdelijke rol toe te staan: " confirm
 [[ "$confirm" == AI-LEZEN ]] || exit 2
-gcloud iam service-accounts create radar-ai-runner --project="$PROJECT" --display-name="Eenmalige Banenradar AI-proef"
+# Resume a previous incomplete setup, but only with the exact dedicated
+# account and no pre-existing project IAM bindings. Never reuse another identity.
+display="Eenmalige Banenradar AI-proef"
+if account="$(gcloud iam service-accounts describe "$RUNNER" --project="$PROJECT" --format=json 2>&1)"; then
+ echo "Bestaande AI-testidentiteit gevonden; de proef wordt hervat."
+else
+ if [[ "$account" != *"NOT_FOUND"* && "$account" != *"does not exist"* && "$account" != *"not found"* ]]; then
+  printf '%s\n' "$account" >&2; exit 2
+ fi
+ gcloud iam service-accounts create radar-ai-runner --project="$PROJECT" --display-name="$display"
+ account=""
+ for i in 1 2 3 4 5 6; do
+  if account="$(gcloud iam service-accounts describe "$RUNNER" --project="$PROJECT" --format=json 2>/dev/null)"; then break; fi
+  echo "Wacht op Google IAM ($i/6) ..."; sleep 10
+ done
+fi
+if ! printf '%s' "$account" | python3 -c 'import json,sys; a=json.load(sys.stdin); assert a.get("email")==sys.argv[1] and a.get("displayName")==sys.argv[2] and not a.get("disabled",False)' "$RUNNER" "$display"; then
+ echo "De aparte AI-identiteit kon niet veilig worden bevestigd."; exit 2
+fi
+# Do not later remove a binding that already existed before this test.
+policy="$(gcloud projects get-iam-policy "$PROJECT" --format=json)"
+if ! printf '%s' "$policy" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert not any(sys.argv[1] in b.get("members",[]) for b in p.get("bindings",[]))' "serviceAccount:$RUNNER"; then
+ echo "Deze identiteit heeft al projectrollen. Gestopt zonder bestaande rechten te wijzigen."; exit 2
+fi
 role_added=0
 cleanup(){
  if [[ "$role_added" == 1 ]]; then
@@ -46,8 +65,19 @@ cleanup(){
  fi
 }
 trap cleanup EXIT
-gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$RUNNER" --role=roles/aiplatform.user --condition=None --quiet >/dev/null
-role_added=1
+# Newly created service accounts can take time to appear in the policy
+# backend. Retry only this particular setup error, never a live source or AI call.
+for i in 1 2 3 4 5 6; do
+ if out="$(gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$RUNNER" --role=roles/aiplatform.user --condition=None --quiet 2>&1)"; then
+  role_added=1; break
+ fi
+ if [[ "$out" != *"does not exist"* || "$i" == 6 ]]; then printf '%s\n' "$out" >&2; exit 2; fi
+ echo "Google IAM synchroniseert nog ($i/6) ..."; sleep 12
+done
+# Role propagation is also eventually consistent. This is setup only, not
+# end-user search latency. Once the job starts, do not repeat it.
+echo "Tijdelijke modelrol toegevoegd; wachten op synchronisatie (60 seconden)."
+sleep 60
 payload="$(base64 -w0 live-meet-ai.cjs)"
 runner="eval(Buffer.from('$payload','base64').toString('utf8'))"
 gcloud run jobs create "$JOB" --project="$PROJECT" --region="$REGION" --image="$IMAGE" \
