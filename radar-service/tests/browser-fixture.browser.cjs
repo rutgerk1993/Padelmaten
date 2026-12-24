@@ -47,7 +47,7 @@ const pt=BODY(`
 </div>`);
 test('actual headless Chromium: Bookaball, Meet & Play, PadelOS and protected Playtomic candidate fixture selectors',{timeout:30000},async t=>{
  const routes={'/book':book,'/pdl':pdl,'/meet':meet,'/pt':pt}; const requests=[];
- const server=http.createServer((req,res)=>{requests.push(req.url);res.writeHead(200,{'Content-Type':routes[req.url]?'text/html':'application/json'});res.end(routes[req.url]||'{}')});
+ const server=http.createServer((req,res)=>{requests.push(req.url);res.writeHead(200,{'Content-Type':routes[req.url]?'text/html; charset=utf-8':'application/json; charset=utf-8'});res.end(routes[req.url]||'{}')});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());
  const root='http://127.0.0.1:'+server.address().port;
  const executablePath=process.env.CHROME_PATH;
@@ -56,21 +56,30 @@ test('actual headless Chromium: Bookaball, Meet & Play, PadelOS and protected Pl
  const context=await browser.newContext({timezoneId:'Europe/Amsterdam',locale:'nl-NL'});
  await context.route('**/*',route=>route.request().url().startsWith(root+'/')?route.continue():route.abort());
  const p=await context.newPage();p.setDefaultTimeout(5000);
- await p.goto(root+'/book');
- const b=await readers.bookaball(p,spec);
- assert.deepEqual(b,{status:'verified',slots:[{start:'19:00',price:50,count:2,countExact:false,surface:'Binnen'}]});
- await p.goto(root+'/pdl');
- const d=await readers.pdl(p,{...spec,courts:1,duration:120});
- assert.equal(d.status,'verified');assert.deepEqual(d.slots.map(x=>x.start),['19:00','20:00']);
- assert.equal((await readers.pdl(p,spec)).status,'unsupported');
- await p.goto(root+'/meet');
- const partial=[];
- const m=await readers.meet(p,spec,new AbortController().signal,x=>partial.push(x));
- assert.equal(m.status,'verified');
- assert.deepEqual(m.slots,[{start:'19:00',count:2,countExact:true,price:48,surface:'Buiten'}]);
- assert.equal(partial.length,2);
- await p.goto(root+'/pt');
- const ptResult=await readers.playtomic(p,spec);
- assert.deepEqual(ptResult,{status:'verified',slots:[{start:'19:00',count:2,countExact:true,price:null,surface:'Binnen'}]});
- assert.ok(requests.includes('/bookings/times'));assert.ok(requests.includes('/livewire/update'));
+ await t.test('Bookaball native two-court filter with total price',async()=>{
+  await p.goto(root+'/book');
+  const b=await readers.bookaball(p,spec);
+  assert.deepEqual(b,{status:'verified',slots:[{start:'19:00',price:50,count:2,countExact:false,surface:'Binnen'}]});
+  assert.ok(requests.includes('/bookings/times'));
+ });
+ await t.test('PadelOS selected 120-minute duration, no invented second court',async()=>{
+  await p.goto(root+'/pdl');
+  const d=await readers.pdl(p,{...spec,courts:1,duration:120});
+  assert.equal(d.status,'verified');assert.deepEqual(d.slots.map(x=>x.start),['19:00','20:00']);
+  assert.equal((await readers.pdl(p,spec)).status,'unsupported');
+ });
+ await t.test('Meet & Play exact distinct court cards and partial updates',async()=>{
+  await p.goto(root+'/meet');
+  const partial=[];
+  const m=await readers.meet(p,spec,new AbortController().signal,x=>partial.push(x));
+  assert.equal(m.status,'verified');
+  assert.deepEqual(m.slots,[{start:'19:00',count:2,countExact:true,price:48,surface:'Buiten'}]);
+  assert.equal(partial.length,2);
+  assert.ok(requests.includes('/livewire/update'));
+ });
+ await t.test('Playtomic gated candidate DOM reader and single exclusion',async()=>{
+  await p.goto(root+'/pt');
+  const ptResult=await readers.playtomic(p,spec);
+  assert.deepEqual(ptResult,{status:'verified',slots:[{start:'19:00',count:2,countExact:true,price:null,surface:'Binnen'}]});
+ });
 });
