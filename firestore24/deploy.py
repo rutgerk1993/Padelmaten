@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(prefix='padelmaten24-') as td:
     # No production token to tests; only local loopback emulator and demo project.
     import shutil
     shutil.copy(ROOT/'rules.test.mjs',dest/'rules.test.mjs')
-    subprocess.run(['npm','install','--prefix',str(dest),'--no-audit','--no-fund','firebase-tools@16.0.1','firebase','@firebase/rules-unit-testing'],check=True)
+    subprocess.run(['npm','install','--prefix',str(dest),'--no-audit','--no-fund','firebase-tools@14.27.0','firebase','@firebase/rules-unit-testing'],check=True)
     subprocess.run([str(dest/'node_modules/.bin/firebase'),'emulators:exec','--only','firestore','--project','demo-padelmaten24','--config',str(dest/'firebase.json'),'node rules.test.mjs'],cwd=dest,check=True)
 # Google validates actual source before any active release is changed.
 compiled=api('projects/'+PROJECT+'/rulesets','POST',{'source':{'files':[{'name':f['name'],'content':new}]}})

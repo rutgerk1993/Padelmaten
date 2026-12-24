@@ -45,6 +45,6 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: python firestore24/patch.py firestore24/fixture-base.rules firestore24/fixture-patched.rules
-      - run: npm install --prefix firestore24 --no-audit --no-fund firebase-tools@16.0.1 firebase @firebase/rules-unit-testing
+      - run: npm install --prefix firestore24 --no-audit --no-fund firebase-tools@14.27.0 firebase @firebase/rules-unit-testing
       - run: TEST_RULES=fixture-patched.rules ./node_modules/.bin/firebase emulators:exec --project demo-padelmaten24 --only firestore --config firebase.json 'node rules.test.mjs'
         working-directory: firestore24

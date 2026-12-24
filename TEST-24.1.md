@@ -20,7 +20,7 @@ Deze branch is gebaseerd op de werkelijk gepubliceerde 24.0, met kleuren en logo
 ## Nieuwe velden (additief; geen migratie van oude betaaldata)
 - players: playPrefs25 (max, rest, hand, side); confirmationLedger25 (actuele match-ID en datum) voor conflicten.
 - matches: confirmed25 (uid -> baan -> afgesproken tijd/duur), proposal25 (baan -> time/duration), guests25 (uid -> name/at), bookedRoster25 (sleutels en aanmeldtijd).
-- publicMatches: guests25, publicConfirmed25, bookedRoster25. Geen persoonlijke speelvoorkeuren of betaaldata publiek.
+- publicMatches: guests25, confirmed25, proposal25, bookedRoster25. Geen persoonlijke speelvoorkeuren of betaaldata publiek.
 - De regels moeten eigenaarschap per veld en baan valideren, spookgasten/UID-impersonatie, overschrijven bevestigingen van anderen, delete/rollback van betaaldata, twee-court transacties en onbevoegde mirrors weigeren. Een compatibiliteits-/securitytest met de bestaande echte regels is vereist vóór publicatie.
 - Scorebord met gast staat voorlopig niet open: gast heeft geen eigen account/scoreprofiel. Tikkie met afwijkend bedrag (gast/afrondingscent) moet handmatig worden overgemaakt aan boeker; één standaard-Tikkie is niet automatisch dubbel.
 - Automatische radar werkt alleen voor de eerder ondersteunde drie Meet & Play-bronnen; overige zeven verwijzen naar hun officiële clubpagina. AI controleert alleen gevonden tijden. Geen boeking of betaling bij de club.
