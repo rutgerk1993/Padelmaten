@@ -1,0 +1,51 @@
+name: Banenradar 24 - Cloud Run container
+on:
+  push:
+    branches:
+      - test/banenradar-24
+    paths:
+      - radar-service/Dockerfile
+      - radar-service/package*.json
+      - radar-service/*.cjs
+      - radar-service/tests/*.browser.cjs
+      - .github/workflows/radar24-container.yml
+permissions:
+  contents: read
+concurrency:
+  group: radar24-container
+  cancel-in-progress: true
+jobs:
+  runtime-image:
+    if: github.ref == 'refs/heads/test/banenradar-24'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build exact Cloud Run runtime image
+        run: docker build --tag radar24-ci radar-service
+      - name: Test production HTTP startup, deny unauthenticated access
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --rm --init --network none \
+            --name radar24-ci \
+            -e RADAR_PROJECT_ID=radar-ci-placeholder \
+            -e RADAR_ALLOWED_ORIGIN=https://example.invalid \
+            radar24-ci
+          trap 'docker logs radar24-ci || true; docker stop radar24-ci || true' EXIT
+          docker exec radar24-ci node -e 'const assert=require("node:assert/strict");assert.ok(Number(process.versions.node.split(".")[0])>=22);assert.notEqual(process.getuid(),0)'
+          for i in {1..20}; do
+            if docker exec radar24-ci node -e 'fetch("http://127.0.0.1:8080/health",{signal:AbortSignal.timeout(2000)}).then(async r=>{if(!r.ok||!(await r.json()).ok)process.exit(1)}).catch(()=>process.exit(1))'; then
+              break
+            fi
+            if [ "$i" = 20 ]; then exit 1; fi
+            sleep 1
+          done
+          docker exec radar24-ci node -e 'const assert=require("node:assert/strict");fetch("http://127.0.0.1:8080/radar",{method:"POST",headers:{origin:"https://example.invalid","content-type":"application/json"},body:"{}"}).then(r=>assert.equal(r.status,401))'
+      - name: Runtime image Chromium and provider tests, no network
+        run: |
+          docker run --rm --init --network none --shm-size=512m \
+            --mount "type=bind,source=${GITHUB_WORKSPACE}/radar-service/tests/browser-fixture.browser.cjs,target=/app/browser-fixture.ci.cjs,readonly" \
+            radar24-ci node -e 'const fs=require("node:fs");const path="/tmp/radar24-fixtures";const app="/app";fs.mkdirSync(path,{recursive:true});fs.symlinkSync(app+"/node_modules",path+"/node_modules");fs.symlinkSync(app+"/providers.cjs",path+"/providers.cjs");fs.mkdirSync(path+"/tests");fs.copyFileSync(app+"/browser-fixture.ci.cjs",path+"/tests/browser-fixture.browser.cjs");const p=require("node:child_process").spawnSync(process.execPath,["--test",path+"/tests/browser-fixture.browser.cjs"],{stdio:"inherit"});process.exit(p.status??1)'
