@@ -1,0 +1,213 @@
+--- a/index.html
++++ b/index.html
+@@ -2154,17 +2154,41 @@
+ function key34(i){return [day11,i,duration11,period34,courts34].join("_")}
+ 
+ function past34(t){return day11<today()||day11===today()&&t<=new Date().toTimeString().slice(0,5)}
++// Directe Banenradar 24: de URL blijft leeg totdat de geteste Cloud Run-dienst
++// afzonderlijk is goedgekeurd. De bestaande wachtrij blijft intussen werken.
++const RADAR_URL24='';
++function directRadarUrl24(){
++ try{
++  const u=new URL(RADAR_URL24);
++  if(u.protocol==='https:'&&u.hostname.endsWith('.run.app')&&!u.port&&!u.username&&!u.password&&u.pathname==='/radar'&&!u.search&&!u.hash)return u.href
++ }catch{}
++ return ''
++}
++function radarKey24(date=day11,duration=duration11,courts=courts34,range=range22(),surface=surface121){
++ return directRadarUrl24()?['r24',date,duration,courts,range[0],range[1],surface].join('_'):date+'_'+duration
++}
++function freshRadar24(r){
++ if(!r)return false
++ if(!directRadarUrl24())return fresh11({checked:Date.parse(r.checkedAt)})
++ if(r.phase==='searching')return Number(r.busyUntil)>Date.now();
++ const checked=Date.parse(r.checkedAt),age=Date.now()-checked;
++ return Number.isFinite(age)&&age>=0&&age<120000
++}
+ function result34(i,m){
+  const c=sources11[i];
+- const cache=personal()&&courts34===1&&rad23[day11+'_'+duration11],live=cache&&fresh11({checked:Date.parse(cache.checkedAt)})?cache:m&&checkedSlots(m),source=Array.isArray(live?.slots)&&live?.state==="verified"&&live.courts===courts34&&live.duration===duration11&&fresh11({checked:Date.parse(live.checkedAt)})?live:null;
++ const direct=!!directRadarUrl24(),range=direct?range22():[],cache=personal()&&(direct||courts34===1)&&rad23[direct?radarKey24():day11+'_'+duration11];
++ const candidate=cache&&freshRadar24(cache)?cache:!direct&&m&&checkedSlots(m),live=freshRadar24(candidate)?candidate:null;
++ const matches=live?.date===day11&&live?.duration===duration11&&live?.courts===courts34&&(!direct||live.from===range[0]&&live.to===range[1]&&live.surface===surface121);
++ const source=Array.isArray(live?.slots)&&live?.state==='verified'&&matches?live:null;
+  const found=(source?.slots||[]).filter(s=>identify21(s.club)===i&&within22(s.start)&&!past34(s.start));
+  const slots=[...new Set(found.map(x=>x.start))].sort()
+- const label=found.length?(found[0].indicative?'Starttijd bij club · controleer dubbelspel':'Broncontrole'):source?.sources?.some(n=>identify21(n)===i)?'Geen tijd in dit filter':live?.state==='error'?'Bron niet bereikbaar':live?.state==='verified'&&!source?'Geen actuele controle voor deze keuze':'Zelf controleren'
++ const row=matches&&Array.isArray(live?.sourceStates)?live.sourceStates.find(x=>identify21(x.club)===i):null;
++ const label=i===4?'Kijken bij club':found.length?(row?.status==='partial'?'Deels gecontroleerd · vrije tijden bevestigd':found[0].indicative?'Indicatieve starttijd · controleer bij club':'Broncontrole'):row?.status==='pending'?'Wordt gecontroleerd…':row?.status==='partial'?'Deels gecontroleerd · nog geen passend tijdstip bevestigd':row?.status==='permission'?'Kijken bij club · koppeling wacht op toestemming':row?.status==='outside_window'?'Datum nog niet boekbaar of niet zichtbaar':row?.status==='error'?'Niet geverifieerd · controleer bij club':row?.status==='manual'?'Kijken bij club':row?.status==='unsupported'?'Deze combinatie niet automatisch ondersteund':row?.status==='no_slots'?'Geen vrije tijd in dit filter':source?.sources?.some(n=>identify21(n)===i)?'Geen tijd in dit filter':live?.state==='error'?'Bron niet bereikbaar':live?.state==='verified'&&!source?'Geen actuele controle voor deze keuze':'Zelf controleren'
+  const ts=found.length?Date.parse(source.checkedAt):0
+  const diff=t=>Math.abs(+t.slice(0,2)*60+(+t.slice(3))-[600,870,1140][period34]);
+  const price=t=>found.find(x=>x.start===t)?.price??null;
+  const best=slots.slice().sort((a,b)=>(sort34==="Prijs"?(price(a)??Infinity)-(price(b)??Infinity):0)||diff(a)-diff(b))[0];
+- return {i,slots,label,ts,best,none:false,prices:Object.fromEntries(slots.map(t=>[t,price(t)])),price:price(best),rank:best?diff(best):999}
++ return {i,slots,label,ts,best,indicative:!!found[0]?.indicative,none:false,prices:Object.fromEntries(slots.map(t=>[t,price(t)])),counts:Object.fromEntries(slots.map(t=>[t,found.find(x=>x.start===t)?.count||null])),countExact:Object.fromEntries(slots.map(t=>[t,found.find(x=>x.start===t)?.countExact===true])),price:price(best),rank:best?diff(best):999}
+ }
+ function report34(i){
+  if(!requireName())return;
+@@ -2226,14 +2250,14 @@
+  const summary=slots.length?label+' · '+time:ts?(reported&&r.none?'Geen tijden gemeld voor dit dagdeel':'Geen match binnen je filters')+' · '+time:label;
+  return `<article style="--delay:${index*38}ms"><div class="club">${badge21(i)}<div><h3>${E(c.name)}</h3><span>${type121[i]} · ${channels21[i]}</span></div>${!clubMode21&&slots.length?'<span class="tag">'+slots.length+' tijden</span>':''}</div>
+  ${clubMode21?'<p>'+E(['Bekijk de kalender en kies dubbelspel.','Selecteer padel en controleer de verhuur voor gasten.','Kies een dubbelbaan en controleer de speelduur.','Controleer de baan en het tarief bij Plaza.','Je kunt 60, 90 of 120 minuten selecteren.','De datum wordt meegegeven. Controleer die bij de club.','Controleer de speeltijd in Playtomic.','Controleer ook of de baan binnen of buiten ligt.','Kies de gewenste dag in Meet & Play.','Kies padel voor losse baanhuur. Controleer of de gewenste baan beschikbaar is.'][i])+'</p>':'<p>'+E(summary)+(reported?' · '+E(label):'')+'</p>'}
+- ${!clubMode21&&slots.length?'<div class="slots">'+slots.map(t=>B(t,"slot34",i+"|"+t,t===best?"best":"")).join('')+'</div>':''}
++ ${!clubMode21&&slots.length?'<div class="slots">'+slots.map(t=>B(t+(r.counts?.[t]?' · '+(r.countExact?.[t]?'':'≥')+r.counts[t]+'×':''),"slot34",i+"|"+t,t===best?"best":"")).join('')+'</div>':''}
+  <div class="links21"><a target="_blank" rel="noopener noreferrer" href="${E(locations34(i))}">Bekijk bij club ↗</a>${clubMode21&&c.url!==locations34(i)?'<a target="_blank" rel="noopener noreferrer" href="'+E(c.url)+'">Clubsite</a>':''}</div>
+  ${clubMode21?'<img loading="lazy" referrerpolicy="no-referrer" alt="" class="court21" src="'+E(photos18[i])+'"><p>Foto · '+E(credits18[i])+'</p>':''}</article>`
+ }
+ function radar(){
+  if(!days().includes(day11)&&!matchAt(day11))day11=today();
+  const m=matchAt(day11),w=watchKey34(),watching=alerts21().some(x=>x.k===w);
+- const items=sources11.map((_,i)=>result34(i,m)).filter(r=>clubMode21||(city34==="Alle"||towns34[r.i]===city34)&&(surface121==="Alle"||type121[r.i]===surface121)).sort((a,b)=>clubMode21?a.i-b.i:Number(!!b.best)-Number(!!a.best)||(sort34==="Prijs"?(a.price??Infinity)-(b.price??Infinity):0)||a.rank-b.rank||Number(favorite121(b.i))-Number(favorite121(a.i))||a.i-b.i);
++ const items=sources11.map((_,i)=>result34(i,m)).filter(r=>clubMode21||(city34==="Alle"||towns34[r.i]===city34)&&(surface121==="Alle"||type121[r.i]===surface121||type121[r.i]==='Binnen en buiten')).sort((a,b)=>clubMode21?a.i-b.i:Number(!!b.best)-Number(!!a.best)||Number(a.indicative)-Number(b.indicative)||(sort34==="Prijs"?(a.price??Infinity)-(b.price??Infinity):0)||a.rank-b.rank||Number(favorite121(b.i))-Number(favorite121(a.i))||a.i-b.i);
+  const top=items[0],available=items.filter(x=>x.best),d=dateObj(day11),monday=shift(day11,-(d.getDay()+6)%7),last=days().at(-1);
+  const btn=(html,a,id,on,dis=false)=>`<button data-action="${a}" data-id="${E(id)}" aria-pressed="${on}" ${dis?'disabled':''}>${html}</button>`;
+  const sel=(label,id,opts,v)=>'<label>'+label+'<select id="'+id+'">'+opts.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join("")+'</select></label>';
+@@ -2250,7 +2274,7 @@
+  ${B(scan21?'Controleren…':'↻  Controleer tijden','scan34','','primary')}${personal()&&!window22&&checks[m?.id]?.state==='verified'?B(watching?'✓ Bewaking stoppen':'Bewaak dagdeel','watch34',w,'watch21'):''}${personal()?alertList21():''}</aside>`;
+  const result=`<div id="out21" aria-live="polite"><div class="line"><h2>${available.length?available.length+' '+(available.length===1?'club':'clubs')+' met tijden':'Clubs bekijken'}</h2>${sel('Op','sort21',['Tijd','Prijs'],sort34)}</div>
+  <p id="note"> ${E(dt(day11))} · ${duration11} min · ${courts34*4} spelers<br>${online?''+E(radarNote23()):'Voorbeeldtijden · alleen om te testen.'}${sort34==='Prijs'?' Bekende prijzen eerst.':''}</p>
+- ${scan21?'<article><h3>'+E(scan21)+'</h3><div class="progress"></div><p>Aanvraag wordt opgeslagen…</p></article>':(status21?'<p class="scanStatus">'+E(status21)+'</p>':'')+(top?.best?'<button class="pick21" data-action="slot34" data-id="'+top.i+'|'+top.best+'"><span>'+(sort34==="Prijs"&&top.price!=null?"Laagste prijs":"Beste tijd")+' · '+E(sources11[top.i].name)+'</span><b>'+top.best+' ↗</b>'+(top.price!=null?'<span>'+money(top.price)+' per baan</span>':'')+'</button>':status21?'':'<p class="scanStatus">Nog geen vrije tijd bevestigd. Bekijk de clubkalenders hieronder.</p>')+(rules34?'<p>'+E(rules34)+'</p>':'')+items.map(club34).join('')}`;
++ ${scan21?'<article><h3>'+E(scan21)+'</h3><div class="progress"></div><p>'+E(directRadarUrl24()?'Resultaten verschijnen per club.':'Aanvraag wordt opgeslagen…')+'</p></article>':(status21?'<p class="scanStatus">'+E(status21)+'</p>':'')+(top?.best?'<button class="pick21" data-action="slot34" data-id="'+top.i+'|'+top.best+'"><span>'+(top.indicative?'Indicatieve tijd':sort34==="Prijs"&&top.price!=null?"Laagste bekende prijs":"Beste bevestigde tijd")+' · '+E(sources11[top.i].name)+'</span><b>'+top.best+' ↗</b>'+(top.price!=null?'<span>'+money(top.price)+(courts34===2?' voor 2 banen':' per baan')+'</span>':'')+'</button>':status21?'':'<p class="scanStatus">Nog geen vrije tijd bevestigd. Bekijk de clubkalenders hieronder.</p>')+(rules34?'<p>'+E(rules34)+'</p>':'')+items.map(club34).join('')}`;
+  return intro+'<div class="radMain21">'+panel+result+(m&&actionNeeded(m)?'<details class="panel"><summary>Boekingsalarm in agenda</summary><label class="field">Dagen vooraf<input type="number" id="lead-'+E(m.id)+'" value="14" min="1" max="60"></label><label class="field">Tijd<input type="time" id="release-'+E(m.id)+'" value="18:00"></label>'+B("Agenda-alarm","release",m.id,"outline")+'</details>':'')+'</div></div></div>'
+ }
+ document.addEventListener('change',e=>{
+@@ -2295,7 +2319,7 @@
+  const [v,t]=id.split("|"),i=+v,m=matchAt(day11);
+  const info=result34(i,m),price=info.prices[t];if(!info.slots.includes(t)){notice("Controle verlopen. Bekijk de club.");render();return}
+  const n=m?.booker?2:1,can=m&&personal()&&(!m.booker||secondReady(m))&&m.duration===duration11&&canBook(m,n)&&(n===1||secondReady(m));
+- modal(head(t+" · "+sources11[i].name)+(price!=null?'<div class="price21">'+money(price)+' per baan</div>':"")+'<p>'+E(dt(day11))+" · "+duration11+" min · "+courts34+" × dubbelspel</p><p>Reserveer eerst bij de club. Controleer daar de actuele prijs en vrije tijden.</p><div class=links11><a href='"+E(locations34(i))+"' target='_blank' rel='noopener noreferrer'>Controleer bij club ↗</a></div>"+(can?B("Al geboekt? Vul baan "+n+" in","fill34",m.id+"|"+n+"|"+i+"|"+t,"wide"):"<p>Registreer de boeking bij de bijbehorende speelavond.</p>"))
++ modal(head(t+" · "+sources11[i].name)+(price!=null?'<div class="price21">'+money(price)+(courts34===2?' voor 2 banen':' per baan')+'</div>':"")+'<p>'+E(dt(day11))+" · "+duration11+" min · "+courts34+" × dubbelspel</p><p>Reserveer eerst bij de club. Controleer daar de actuele prijs en vrije tijden.</p><div class=links11><a href='"+E(locations34(i))+"' target='_blank' rel='noopener noreferrer'>Controleer bij club ↗</a></div>"+(can?B("Al geboekt? Vul baan "+n+" in","fill34",m.id+"|"+n+"|"+i+"|"+t,"wide"):"<p>Registreer de boeking bij de bijbehorende speelavond.</p>"))
+ }
+ function subscribe34(){
+  const fail=()=>{rules34="Nieuwe groepsfuncties niet bereikbaar. Controleer de aanvullende Firestore-regels.";render()};
+@@ -3789,8 +3813,8 @@
+  if(listenerUid23!==owner){
+  for(const off of viewers23.values())off()
+  viewers23.clear();for(const k of Object.keys(seen23))delete seen23[k]
+- stopRadar23?.();radarKey23='';listenerUid23=owner;requested23={}
+- if(owner)groupRef.collection('radarRequests23').doc(owner).get().then(doc=>{const d=doc.data();if(owner===listenerUid23&&d&&Date.now()-stamp(d.at)<7200000&&!Object.keys(requested23).length){requested23={[d.date+'_'+d.duration]:stamp(d.at)};if(tab==='radar')render()}}).catch(()=>{})
++ stopRadar23?.();radarKey23='';listenerUid23=owner;requested23={};scan21='';status21=''
++ if(owner&&!directRadarUrl24())groupRef.collection('radarRequests23').doc(owner).get().then(doc=>{const d=doc.data();if(owner===listenerUid23&&d&&Date.now()-stamp(d.at)<7200000&&!Object.keys(requested23).length){requested23={[d.date+'_'+d.duration]:stamp(d.at)};if(tab==='radar')render()}}).catch(()=>{})
+  for(const k of Object.keys(rad23))delete rad23[k]
+  }
+  const keys=owner&&tab==='home'?boards23().filter(b=>!eligible16(b)).map(b=>id13(b.id,b.n)):[]
+@@ -3799,12 +3823,12 @@
+  const set=v=>{if(owner===listenerUid23&&viewers23.has(k)){seen23[k]=v;render()}}
+  viewers23.set(k,groupRef.collection('games16').doc(k).onSnapshot(d=>set(d.data()||null),()=>set(false)))
+  }
+- const key=owner&&tab==='radar'&&courts34===1?day11+'_'+duration11:''
++ const key=owner&&tab==='radar'&&(directRadarUrl24()||courts34===1)?radarKey24():''
+  if(key!==radarKey23){
+  stopRadar23?.();radarKey23=key
+  if(key)stopRadar23=groupRef.collection('radarResults23').doc(key).onSnapshot(d=>{
+  if(key!==radarKey23||owner!==listenerUid23)return
+- rad23[key]=d.data()||null;if(rad23[key]?.checkedAt)status21='';render()
++ rad23[key]=d.data()||null;if(rad23[key]?.checkedAt&&(!directRadarUrl24()||rad23[key].phase==='complete'))status21='';render()
+  },()=>{if(key===radarKey23){status21='Controle niet bereikbaar. Controleer de groepsrechten.';render()}})
+  }
+ }
+@@ -3833,12 +3857,40 @@
+  (ended?results21(s,rounds):mine?scheme34(s):'')+
+  rounds.slice().reverse().map((r,i)=>'<div class="bar23"><span>R'+(rounds.length-i)+' · '+teamNames16(r.p.slice(0,2))+'</span><b>'+r.a+' – '+r.b+'</b><span>'+teamNames16(r.p.slice(2))+'</span></div>').join(''))
+ }
++async function directScan24(endpoint,date,duration,key,courts,range,surface){
++ const owner=authUser,groupId=groupRef.id,requested=Date.now();
++ const same=()=>authUser?.uid===owner?.uid&&groupRef?.id===groupId;
++ const current=()=>same()&&tab==='radar'&&day11===date&&duration11===duration&&courts34===courts&&radarKey24()===key;
++ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),85000);
++ requested23={[key]:requested};
++ scan21='Clubs controleren…';status21='';render();
++ try{
++  const token=await owner.getIdToken();
++  if(!same())throw Error('Groep gewijzigd');
++  const response=await fetch(endpoint,{method:'POST',mode:'cors',redirect:'error',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({group:groupId,date,duration,courts,from:range[0],to:range[1],surface}),signal:controller.signal});
++  const data=await response.json().catch(()=>({}));
++  if(!same())return;
++  if(!response.ok)throw Error(typeof data.error==='string'?data.error.slice(0,200):'Zoekdienst tijdelijk niet bereikbaar.');
++  const result=data.result;
++  if(result?.date===date&&result.duration===duration&&result.courts===courts&&result.from===range[0]&&result.to===range[1]&&result.surface===surface&&Array.isArray(result.slots)&&Array.isArray(result.sources)){
++   // The Firestore listener normally already has all partial results.
++   // Do not replace a newer result if a different client completed a refresh.
++   if(!rad23[key]||Date.parse(result.checkedAt)>=Date.parse(rad23[key].checkedAt))rad23[key]=result
++  }
++  if(current()&&data.status==='busy')status21='Een groepslid zoekt al. De resultaten verschijnen per club.';
++ }catch(e){if(current())status21=e.name==='AbortError'?'De zoekdienst duurt te lang. De clubresultaten kunnen nog binnenkomen.':(e.message||'Zoekdienst tijdelijk niet bereikbaar. Controleer bij de club.')}
++ finally{
++  clearTimeout(timer);
++  if(same()){scan21='';if(tab==='radar'){render();if(current())$('out21')?.scrollIntoView({block:'start'})}}
++ }
++}
+ async function scan22(){
+  if(scan21)return
+- const date=day11,duration=duration11,key=date+'_'+duration
++ const date=day11,duration=duration11,key=radarKey24(),endpoint=directRadarUrl24()
+  if(!online||!personal()||!active()){status21='Meld je aan als groepslid om te zoeken.';render();return}
+- if(courts34!==1||![60,90,120].includes(duration)){status21='Controleer deze combinatie rechtstreeks bij de club.';render();return}
++ if((!endpoint&&courts34!==1)||![60,90,120].includes(duration)){status21='Controleer deze combinatie rechtstreeks bij de club.';render();return}
+  if(!navigator.onLine){status21='Geen verbinding. Probeer het opnieuw.';render();return}
++ if(endpoint)return directScan24(endpoint,date,duration,key,courts34,range22().slice(),surface121)
+  scan21='Zoekopdracht versturen…';status21='';render()
+  try{
+  const ref=groupRef.collection('radarRequests23').doc(uid)
+@@ -3852,8 +3904,16 @@
+  finally{scan21='';if(tab==='radar'){render();$('out21')?.scrollIntoView({block:'start'})}}
+ }
+ function radarNote23(){
+- if(courts34!==1||duration11===30)return 'Voor deze keuze kun je de tijden bij de clubs bekijken.'
+- const k=day11+'_'+duration11,r=rad23[k],t=Date.parse(r?.checkedAt),asked=requested23[k]
++ if((!directRadarUrl24()&&courts34!==1)||duration11===30)return 'Voor deze keuze kun je de tijden bij de clubs bekijken.'
++ const k=radarKey24(),r=rad23[k],t=Date.parse(r?.checkedAt),asked=requested23[k]
++ if(directRadarUrl24()){
++  if(r?.phase==='searching'&&Number(r.busyUntil)>Date.now())return 'Clubs controleren · '+Number(r.completed||0)+' van '+Number(r.total||0)+' automatische bronnen klaar. Resultaten verschijnen direct per club.'
++  if(r?.phase==='searching'&&Number(r.busyUntil)<=Date.now())return 'Controle is niet afgerond. Probeer opnieuw of controleer bij de club.'
++  if(r?.phase==='complete'&&r.state==='error'&&freshRadar24(r))return 'Geen bron kon worden geverifieerd. Controleer de clubkalenders; dit betekent niet dat de banen vol zijn.'
++  if(asked&&!(t>=asked-120000)&&Date.now()-asked<85000)return 'Zoekdienst wordt gestart…'
++  if(!freshRadar24(r))return Number.isFinite(t)?'De vorige controle is verouderd. Zoek opnieuw naar actuele tijden.':'Controleer direct bij de automatische bronnen. Overige clubs kun je handmatig bekijken.'
++  return 'Gecontroleerd om '+new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Amsterdam'})+' · '+Number(r.verifiedCount||0)+' van 9 bronnen volledig gecontroleerd. Bevestig de actuele beschikbaarheid bij de club.'
++ }
+  if(asked&&!(t>=asked-120000))return Date.now()-asked>1800000?'Nog geen antwoord. Controleer de clubkalenders of probeer opnieuw.':'Aangevraagd · je laatste zoekopdracht wordt bij de volgende controle verwerkt. Dit kan 15 minuten of langer duren. Nieuwe tijden verschijnen hier vanzelf.'
+  if(!fresh11({checked:t}))return 'Zoek bij maximaal vijf clubs. GitHub controleert de wachtrij ongeveer elk kwartier. Bij de overige clubs kun je direct doorklikken.'
+  return 'Controle om '+new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Amsterdam'})+' · '+(r.sources?.length||0)+' bronnen uitgelezen. Bevestig dubbelbaan, duur en prijs bij de club.'
+--- a/automation/radar.cjs
++++ b/automation/radar.cjs
+@@ -1,4 +1,5 @@
+ const {chromium}=require('playwright-core')
++const {randomUUID}=require('node:crypto')
+ async function scan(date,duration,options={}){
+ if(![60,90,120].includes(duration))throw Error('duur')
+ const day=new Date(date+'T12:00:00Z')
+@@ -89,18 +90,26 @@
+  const results={}
+  for(const [key,t] of [...tasks].sort((a,b)=>b[1]-a[1])){
+  const ref=root.collection('radarResults23').doc(key),old=(await ref.get()).data(),when=Date.parse(old?.checkedAt)||0
+- if(t?when>=t-120000:Date.now()-when<25*60000){if(Date.now()-when<1800000)results[key]=old;continue}
++ if(old?.phase==='searching'&&old.busyUntil>Date.now())continue
++ if(old?.phase!=='searching'&&(t?when>=t-120000:Date.now()-when<25*60000)){if(Date.now()-when<1800000)results[key]=old;continue}
+  if(limit<=0)continue
++ const leaseId=randomUUID()
+  const got=await ref.firestore.runTransaction(async tx=>{
+  const d=(await tx.get(ref)).data()
+  if(d?.busyUntil>Date.now()||Date.parse(d?.checkedAt)>when)return false
+- tx.set(ref,{busyUntil:Date.now()+90000},{merge:true});return true})
++ tx.set(ref,{busyUntil:Date.now()+120000,requestId:leaseId,phase:'searching'},{merge:true});return true})
+  if(!got)continue
+  limit--
+  const [date,n]=key.split('_')
+  let r
+  try{r=await scan(date,+n)}catch{r={date,duration:+n,courts:1,checkedAt:new Date().toISOString(),state:'error',sources:[],slots:[]}}
+- await ref.set(r);results[key]=r
++ const published=await ref.firestore.runTransaction(async tx=>{
++  const current=(await tx.get(ref)).data()
++  if(current?.requestId!==leaseId)return false
++  tx.set(ref,{...r,requestId:leaseId,phase:'complete',busyUntil:0});return true
++ })
++ if(!published)continue
++ results[key]=r
+  console.log('Banenradar',key,r.sources.length,'bronnen',r.slots.length,'starttijden')
+  }
+  return results
+@@ -118,4 +127,3 @@
+  root.collection('radarRequests23').onSnapshot(work,()=>process.exit(1))
+  setInterval(work,180000)
+ }
+-

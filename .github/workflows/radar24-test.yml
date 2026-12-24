@@ -1,0 +1,42 @@
+name: Banenradar 24 - geïsoleerde browsertest
+on:
+  push:
+    branches:
+      - test/banenradar-24
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: radar24-test
+  cancel-in-progress: true
+jobs:
+  radar-fixtures:
+    if: github.ref == 'refs/heads/test/banenradar-24'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Apply candidate locally in isolated CI workspace
+        run: |
+          git apply --check radar-service/24-banenradar.patch
+          git apply radar-service/24-banenradar.patch
+          node -e "const fs=require('fs');const s=fs.readFileSync('index.html','utf8');fs.writeFileSync('/tmp/radar24-script.js',s.slice(s.indexOf('<script>')+8,s.lastIndexOf('</script>')))"
+          node --check /tmp/radar24-script.js
+          node --check automation/radar.cjs
+      - name: Install pinned dependencies
+        working-directory: radar-service
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Data and HTTP tests (synthetic only)
+        working-directory: radar-service
+        run: npm test
+      - name: Install actual Chromium
+        working-directory: radar-service
+        run: npx playwright-core install --with-deps chromium
+      - name: Browser fixture tests (loopback only)
+        working-directory: radar-service
+        run: npm run test:browser
