@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'unsafe-inline'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://padelmaten-radar24-bm2so3yxjq-ez.a.run.app; frame-src https://padelmaten.firebaseapp.com; base-uri 'none'; form-action 'none'; img-src 'self' data:; font-src 'self'">
+<title>PadelMaten 24 · Koppeling testen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5fc;color:#12233e;font:16px/1.55 system-ui,-apple-system,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}main{width:min(100%,480px);padding:30px 24px;border:1px solid #d5e0ef;border-radius:22px;background:#fff;box-shadow:0 12px 40px #17396010}h1{font-size:clamp(25px,6vw,32px);line-height:1.13;letter-spacing:-.7px;margin:12px 0}.brand{font-weight:850;font-size:23px;letter-spacing:-1px;color:#0c3268}.brand span{color:#2479c9}p{margin:12px 0;color:#465977}label{font-weight:650;display:block;margin:23px 0 7px}input,button{width:100%;font:inherit;border-radius:12px;padding:13px 15px}input{border:1px solid #9db1cd;color:#152743;background:#fff}button{border:0;background:#1760b1;color:white;font-weight:700;min-height:49px;margin-top:12px;cursor:pointer}button:disabled{opacity:.55;cursor:default}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #6ab8f0;outline-offset:3px}#status{padding:14px;border:1px solid #d5e0ef;background:#f4f8fd;border-radius:12px;margin:18px 0;overflow-wrap:anywhere}#status[data-kind=ok]{background:#e5f4ec;color:#115e37;border-color:#a6d9bb}#status[data-kind=bad]{background:#fff0ed;color:#9b2b1d;border-color:#eac1ba}small{display:block;color:#546781}a{color:#14599f;text-underline-offset:3px} [hidden]{display:none!important}
+</style>
+<script src="./firebase-config.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body><main>
+<div class="brand">PadelMaten<span>.</span></div>
+<h1>Test de nieuwe Banenradar</h1>
+<p>Controleer eenmalig of jouw bestaande account toegang heeft tot de nieuwe zoekdienst. Er worden geen banen gezocht, geboekt of gewijzigde groepsgegevens opgeslagen.</p>
+<form id="check" autocomplete="off">
+<label for="group">Jullie vertrouwde groepslink</label>
+<input id="group" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Plak de volledige PadelMaten-link" maxlength="2048">
+<button id="go" type="submit" disabled>Controleer verbinding</button>
+</form>
+<div id="status" role="status" aria-live="polite">Bestaande login ophalen…</div>
+<small>Gebruik dezelfde browser waarin je normaal PadelMaten gebruikt. Deel je groepslink of pincode niet in de chat.</small>
+<p><a href="./" id="appLink" hidden>Open PadelMaten in deze browser</a></p>
+</main>
+<script>
+'use strict';
+const endpoint='https://padelmaten-radar24-bm2so3yxjq-ez.a.run.app/radar/access';
+const $=id=>document.getElementById(id);
+let auth=null,user=null,busy=false;
+function status(message,kind='info'){$('status').textContent=message;$('status').dataset.kind=kind}
+function parseGroup(raw){
+ const value=raw.trim();if(/^[a-f0-9]{32,64}$/.test(value))return value;
+ const u=new URL(value);if(u.origin!==location.origin||!['/Padelmaten/','/Padelmaten','/Padelmaten/index.html'].includes(u.pathname)||u.username||u.password||u.searchParams.getAll('groep').length!==1)throw Error('Ongeldige link');
+ const id=u.searchParams.get('groep');if(!/^[a-f0-9]{32,64}$/.test(id))throw Error('Ongeldige groepscode');return id
+}
+function showLink(){
+ try{const id=parseGroup($('group').value),u=new URL('./',location.href);u.searchParams.set('groep',id);$('appLink').href=u.href;$('appLink').hidden=false}
+ catch{$('appLink').hidden=true;$('appLink').removeAttribute('href')}
+}
+$('group').addEventListener('input',showLink);
+window.addEventListener('DOMContentLoaded',()=>{
+ try{
+  if(!window.PADEL_CONFIG||!window.firebase)throw Error();
+  firebase.initializeApp(window.PADEL_CONFIG);auth=firebase.auth();
+  auth.onAuthStateChanged(u=>{user=u&&!u.isAnonymous?u:null;$('go').disabled=!user||busy;if(!busy)status(user?'Je PadelMaten-account is gevonden. Plak je groepslink en controleer de verbinding.':'Geen ingelogd persoonlijk account in deze browser. Plak je groepslink, open PadelMaten, meld je aan en keer terug.',user?'info':'bad')},()=>status('De login kon niet worden opgehaald. Probeer de pagina opnieuw te openen.','bad'));
+ }catch{status('De loginservice kon niet worden geladen. Vernieuw de pagina.','bad')}
+});
+$('check').addEventListener('submit',async e=>{
+ e.preventDefault();if(!user||busy)return;
+ let group;try{group=parseGroup($('group').value)}catch{status('Gebruik de volledige groepslink uit jullie vriendengroep.','bad');return}
+ busy=true;$('go').disabled=true;status('Beveiligde koppeling controleren…');
+ const current=user;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
+ try{
+  const token=await current.getIdToken();
+  if(user!==current)throw Error('Account gewijzigd');
+  const r=await fetch(endpoint,{method:'POST',mode:'cors',redirect:'error',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({group}),signal:controller.signal});
+  if(user!==current)throw Error('Account gewijzigd');
+  if(r.status===401){status('RADAR24_LOGIN_FAILED · login verlopen. Meld je opnieuw aan.','bad');return}
+  if(r.status===403){status('RADAR24_ACCESS_DENIED · groepslidmaatschap niet bevestigd. Controleer je groepslink.','bad');return}
+  if(!r.ok){status('RADAR24_ACCESS_FAILED · HTTP '+r.status+'. De koppeling is nog niet klaar.','bad');return}
+  const d=await r.json();if(d.access!==true||d.ready!==true)throw Error('Onverwacht antwoord');
+  $('group').value='';showLink();status('RADAR24_ACCESS_OK · Koppeling geslaagd! Je bestaande account heeft toegang. Geen zoekopdracht uitgevoerd.','ok');
+ }catch{status('RADAR24_ACCESS_FAILED · De verbinding kon niet worden bevestigd.','bad')}
+ finally{clearTimeout(timeout);busy=false;$('go').disabled=!user}
+});
+</script></body></html>
