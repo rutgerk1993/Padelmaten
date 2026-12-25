@@ -45,30 +45,37 @@ function matchVersion24(key,item){
  const {n,b,type}=court;
  return hash(JSON.stringify(norm({type,n,date:item.date,duration:item.duration,booker:b.booker,time:b.time,club:b.club,...(type==="book"?{price:b.price,capacity:item.capacity}:{})})));
 }
-function matchEventCurrent24(q,item,people,today){
+function matchEventCurrent24(q,item,people,today,allMatches={},clock=null){
  if(!item||item.date!==q.matchDate||item.date<today||item.cancelled&&!q.key.startsWith("cancel|"))return false;
  if(q.key.startsWith("confirm25|")||q.key.startsWith("full25|")||q.key.startsWith("extra25|")){
   const n=q.key.startsWith("extra25|")?2:q.key.startsWith("confirm25|")?Number(q.key.split("|")[1]):1;
-  const r=rosters({...item,id:q.match},people,today),p=plan25.confirmationPlan(item,r,n);
+  const r=rosters({...item,id:q.match},people,today,{...allMatches,[q.match]:item}),p=plan25.confirmationPlan(item,r,n);
   return !!p&&q.key.split("|").includes(hash(p.key))&&(q.key.startsWith("confirm25|")?!p.ready:p.ready);
  }
  if(q.key.startsWith("full|"))return false;
+ const court=bookedEventCourt24(q.key,item);
+ if(clock!==null&&court&&["matchday","matchbefore"].includes(court.type)){
+  if(item.date!==today||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(court.b.time||""))return false;
+  const [h,m]=court.b.time.split(":").map(Number),start=h*60+m;
+  if(court.type==="matchday"&&(clock<9*60||clock>=start-120))return false;
+  if(court.type==="matchbefore"&&(clock<start-120||clock>=start))return false;
+ }
  if(q.key.startsWith("cancel|")&&!item.cancelled)return false;
  if(q.key.startsWith("unbook|")&&item.booker)return false;
  const current=q.matchVersionScope==="court-v1"?matchVersion24(q.key,item):hash(JSON.stringify(norm(item)));
  return current!==null&&q.matchVersion===current;
 }
-function eventRecipientCurrent24(q,item,u,people,today){
+function eventRecipientCurrent24(q,item,u,people,today,allMatches={}){
  if(!item)return true;
  if(q.key.startsWith("confirm25|")||q.key.startsWith("full25|")||q.key.startsWith("extra25|")){
   const n=q.key.startsWith("extra25|")?2:q.key.startsWith("confirm25|")?Number(q.key.split("|")[1]):1;
-  const p=plan25.confirmationPlan(item,rosters({...item,id:q.match},people,today),n);
+  const p=plan25.confirmationPlan(item,rosters({...item,id:q.match},people,today,{...allMatches,[q.match]:item}),n);
   return !!p&&(q.key.startsWith("confirm25|")?p.pending:p.recipients).includes(u);
  }
  if(q.key.startsWith("full|"))return false;
  if(scopedBookingEvent24(q.key)){
   const court=bookedEventCourt24(q.key,item);
-  return !!court&&units(item,rosters(item,people,today)).some(b=>b.n===court.n&&b.players.some(p=>p.key===u));
+  return !!court&&units(item,rosters({...item,id:q.match},people,today,{...allMatches,[q.match]:item})).some(b=>b.n===court.n&&b.players.some(p=>p.key===u));
  }
  return true;
 }
@@ -142,15 +149,15 @@ async function main(){
    if(q.expiresAt<=now.getTime()){await doc.ref.delete();continue}
    if(quiet&&q.kind!=="test")continue;
    const item=q.match?(await root.collection("matches").doc(q.match).get()).data():null;
-   if(q.match&&q.kind!=="payments"&&!matchEventCurrent24(q,item,people,today)){await doc.ref.delete();continue}
+   if(q.match&&q.kind!=="payments"&&!matchEventCurrent24(q,item,people,today,allMatches,hour*60+minute)){await doc.ref.delete();continue}
    if(q.kind==="payments"){
     if(q.key.startsWith("due2|")||q.key.startsWith("due7|")){
      const [,id,n,u]=q.key.split("|"),m=(await root.collection("matches").doc(id).get()).data();
      const b=m&&units(m,rosters(m,people,today)).find(x=>x.n===+n);
-     if(!b||!b.booker||b.paid?.includes(u)||!b.players.some(p=>p.key===u)||pending(id,b,u,m)){await doc.ref.delete();continue}
+     if(!b||!b.booker||b.paid?.includes(u)||!plan25.debtors(b).some(p=>p.key===u&&p.key!==b.booker&&!p.old&&plan25.cents(b,u)>0)||pending(id,b,u,m)){await doc.ref.delete();continue}
     }else if(q.match&&(!item||q.matchVersion!==hash(JSON.stringify(norm(item))))){await doc.ref.delete();continue}
    }
-   const users=q.users.filter(u=>active.includes(u)&&(q.kind==="test"||people[u].notifications?.[q.kind]!==false)&&(!item||q.kind==="payments"||!prefs.get(u)?.mine||item.signups?.[u]||item.maybeSignups?.[u]||item.booker===u||item.second?.booker===u)&&eventRecipientCurrent24(q,item,u,people,today));
+   const users=q.users.filter(u=>active.includes(u)&&(q.kind==="test"||people[u].notifications?.[q.kind]!==false)&&(!item||q.kind==="payments"||!prefs.get(u)?.mine||item.signups?.[u]||item.maybeSignups?.[u]||item.booker===u||item.second?.booker===u)&&eventRecipientCurrent24(q,item,u,people,today,allMatches));
    if(!users.length){await doc.ref.delete();continue}
    const delivered=new Set(q.deliveredDevices||[]);
    const complete=new Set();
@@ -177,7 +184,7 @@ async function main(){
   const r=rosters(m,people,today,allMatches),n=r.players.length,all=r.all.length,full=plan25.ready(m,r,1),booked=!!m.booker,extra=m.capacity===4&&booked&&!m.second?.booker&&plan25.ready(m,r,2),remaining=(m.second?.booker?8:m.capacity)-n;
   const ref=root.collection("notificationState").doc(doc.id),prev=(await ref.get()).data()||{},edition=[m.date,m.duration,m.capacity].join("|"),sp=shortDate(m.date),when=sp+(m.booker?" om "+m.time:" · tijd volgt (18–20 uur)"),rs=r.players.map(p=>p.key),allU=r.all.map(p=>p.key),may=r.maybe.map(p=>p.key),attendees=active.filter(u=>rs.includes(u)),confirmed=active.filter(u=>allU.includes(u)),interested=active.filter(u=>!allU.includes(u)&&people[u].availability?.[m.date]!=="no"),round=(prev.round||0)+(!eq(prev.roster,rs)||!eq(prev.allU,allU)||prev.edition!==edition?1:0);
   let live=null,checked=false;
-  if((full&&!booked)||extra){
+  if(env.PADEL_DIRECT_RADAR!=="yes"&&((full&&!booked)||extra)){
    const target=availabilityTarget(m,r),radar=root.collection("courtChecks").doc(doc.id),prior=(await radar.get()).data();
    if(!prior||prior.date!==m.date||prior.duration!==m.duration||prior.courts!==target.courts||prior.phase!==target.phase||prior.state==="manual"&&!!env.PADEL_AVAILABILITY_URL||now-Date.parse(prior.checkedAt)>30*60000){live=await checkAvailability(m,today,env,fetch,target);await radar.set(live);checked=true}else live=prior;
   }

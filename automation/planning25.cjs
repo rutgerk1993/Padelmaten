@@ -30,6 +30,7 @@ function rosters(m,people,today,allMatches={}){
  }
  const capacity=m.capacity||4;
  let first=all.slice(0,capacity),second=[],players=first,reserves=all.slice(capacity);
+ if(!m.booker&&first.length===capacity&&m.guests25?.[first.at(-1)?.key]&&all[capacity]?.host===first.at(-1).key){first=first.slice(0,-1);players=first;reserves=all.slice(first.length)}
  if(m.booker&&Array.isArray(m.bookedRoster25)&&!m.second?.booker){
   const seeds=new Set(m.bookedRoster25.map(p=>p.key));first=all.filter(p=>seeds.has(p.key)).slice(0,4);players=first;reserves=all.filter(p=>!players.includes(p))
  }
@@ -44,9 +45,9 @@ function rosters(m,people,today,allMatches={}){
  }
  return {all,players,first,second,reserves,maybe}
 }
-function candidates(m,r,n=1){return n===2?(m.booker?r.reserves.slice(0,4):r.all.slice(4,8)):r.all.slice(0,m.capacity||4)}
-function ready(m,r,n=1){const a=candidates(m,r,n),seats=n===2?4:(m.capacity||4);return a.length===seats&&a.every(p=>!p.old&&validConfirm(m,payer(p),n)&&(!p.guest||a.some(x=>x.key===p.host)))}
-function confirmationPlan(m,r,n=1){const a=candidates(m,r,n),seats=n===2?4:(m.capacity||4);if(a.length!==seats||a.some(p=>p.old||p.guest&&!a.some(x=>x.key===p.host))||(n===1?m.booker:m.second?.booker))return null;
+function candidates(m,r,n=1){return n===2?(m.booker?r.reserves.slice(0,4):r.all.slice(4,8)):r.first}
+function ready(m,r,n=1){const a=candidates(m,r,n),seats=n===2?4:(m.capacity||4);return a.length===seats&&a.every(p=>!p.old&&validConfirm(m,payer(p),n)&&(p.guest?a.some(x=>x.key===p.host):!m.guests25?.[p.key]||a.some(x=>x.host===p.key)))}
+function confirmationPlan(m,r,n=1){const a=candidates(m,r,n),seats=n===2?4:(m.capacity||4);if(a.length!==seats||a.some(p=>p.old||(p.guest?!a.some(x=>x.key===p.host):!!m.guests25?.[p.key]&&!a.some(x=>x.host===p.key)))||(n===1?m.booker:m.second?.booker))return null;
  const recipients=[...new Set(a.map(payer))],pending=recipients.filter(u=>!validConfirm(m,u,n));return {n,recipients,pending,ready:pending.length===0,spec:specKey(m,n),key:specKey(m,n)+"|"+a.map(p=>p.key).join(",")}
 }
 function debtors(b){const out=new Map;for(const p of b.players||[]){const k=payer(p);if(!out.has(k))out.set(k,{...p,key:k,old:p.guest?false:p.old,shares25:0});out.get(k).shares25++}return [...out.values()]}
