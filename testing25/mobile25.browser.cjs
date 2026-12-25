@@ -33,16 +33,16 @@ week13=matches["demo-match-1"].date;choice15="demo-match-1";logo20(3);render();
 `;
 assert.ok(html.includes(marker));
 const preview=html.replace(marker,'\n'+fixture);
-const diagnosis=fs.readFileSync(path.join(root,'radar24-check.html'),'utf8');
-test('mobile 24 release and same-origin access diagnostic, fictional data only',{timeout:90000},async t=>{
+
+test('mobile and desktop 25 release, fictional data only',{timeout:90000},async t=>{
  const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://fixture.invalid'),p=url.pathname;
   if(p==='/Padelmaten/'||p==='/Padelmaten/index.html'){res.setHeader('content-type','text/html; charset=utf-8');return res.end(preview)}
-  if(p==='/Padelmaten/radar24-check.html'){res.setHeader('content-type','text/html; charset=utf-8');return res.end(diagnosis)}
+
   if(p==='/Padelmaten/firebase-config.js'){res.setHeader('content-type','text/javascript');return res.end('window.PADEL_CONFIG={projectId:"fixture"};')}
   if(p==='/Padelmaten/radar-config.js'){res.setHeader('content-type','text/javascript');return res.end(fs.readFileSync(path.join(root,'radar-config.js')))}
-  if(/^\/Padelmaten\/assets\/v24-[a-f0-9]+\.(?:webp|ttf)$/.test(p)){
-   const file=path.join(root,'assets',path.basename(p));if(fs.existsSync(file)){res.setHeader('content-type',p.endsWith('.webp')?'image/webp':'font/ttf');return res.end(fs.readFileSync(file))}
+  if(/^\/Padelmaten\/(?:assets\/)?[\w.-]+\.(?:webp|ttf|png|js|json)$/.test(p)){
+   const file=path.join(root,p.slice('/Padelmaten/'.length));if(fs.existsSync(file)){res.setHeader('content-type',p.endsWith('.webp')?'image/webp':p.endsWith('.png')?'image/png':p.endsWith('.ttf')?'font/ttf':'text/javascript');return res.end(fs.readFileSync(file))}
   }
   res.writeHead(404);res.end('');
  });
@@ -72,15 +72,15 @@ test('mobile 24 release and same-origin access diagnostic, fictional data only',
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'Document has horizontal overflow');
  await page.goto(local+'/Padelmaten/?groep='+group);
- await page.getByText('Jouw planning',{exact:true}).waitFor();await overflow();if(shotDir){fs.mkdirSync(shotDir,{recursive:true});await page.screenshot({path:path.join(shotDir,'01-home.png'),fullPage:true})}
- assert.equal(await page.locator('.mine18 > *').count(),4,'Four personal evening cards');
+ await page.getByText('Jouw week',{exact:true}).waitFor();await overflow();if(shotDir){fs.mkdirSync(shotDir,{recursive:true});await page.screenshot({path:path.join(shotDir,'01-home.png'),fullPage:true})}
+ assert.equal(await page.locator('.mine18 > *').count(),4,'Four personal evening cards');assert.ok(await page.locator('.quietEvening25').evaluateAll(rows=>rows.every(row=>{const box=row.querySelector('.count25').getBoundingClientRect();return box.width>0&&box.right<=row.getBoundingClientRect().right})),'Counts fully visible');assert.equal(await page.getByText('Jouw planning',{exact:true}).count(),0);assert.equal(await page.getByText('Voorgestelde avond',{exact:false}).count(),0);assert.equal(await page.getByText('Nog te regelen',{exact:false}).count(),0);
  await page.locator('#nav [data-id="planning"]').click();await page.locator('#view .calendar10').waitFor();await overflow();
  await page.locator('#nav [data-id="costs"]').click();await page.locator('#view').getByText(/Kosten/i).first().waitFor();await overflow();
  await page.locator('#nav [data-id="home"]').click();
  assert.equal(scans,0);assert.equal(await page.locator('#view .quick28').count(),0);
  await page.locator('#card15 .open28').click();
  assert.equal(await page.getByText('Reserveringsdetails',{exact:true}).count(),0);
- assert.equal(await page.getByText('Schuin van boven',{exact:true}).count(),0);assert.equal(await page.locator('.angle28').count(),0);assert.equal(await page.locator('.hero20 footer button').count(),0);if(shotDir)await page.screenshot({path:path.join(shotDir,'02-speeldag.png'),fullPage:true});const d=await page.locator('.hero20 h2').innerText();assert.ok(d.length>0);
+ assert.equal(await page.getByText('Schuin van boven',{exact:true}).count(),0);assert.equal(await page.locator('.angle28').count(),0);assert.equal(await page.locator('.hero20 footer button').count(),0);if(shotDir)await page.screenshot({path:path.join(shotDir,'02-speeldag.png'),fullPage:true});assert.equal(await page.locator('.courtScene25 img').evaluate(x=>x.complete&&x.naturalWidth>0),true);assert.equal(await page.locator('.actions25 button').count(),3);const d=await page.locator('.hero20 h2').innerText();assert.ok(d.length>0);
  const find=page.getByRole('button',{name:'Vrije banen zoeken',exact:true});
  await find.waitFor();assert.equal(scans,0);await find.click();
  await page.getByRole('heading',{name:'Banenradar'}).waitFor();await overflow();
@@ -92,10 +92,18 @@ test('mobile 24 release and same-origin access diagnostic, fictional data only',
  await page.getByText('Beste bevestigde tijd',{exact:false}).first().waitFor();
  assert.equal(scans,1);await page.getByRole('button',{name:'Terug',exact:true}).click();await find.waitFor();
  assert.equal(await page.locator('.hero20 h2').innerText(),d);
- await page.goto(local+'/Padelmaten/radar24-check.html');
- await page.locator('#group').fill(local+'/Padelmaten/?groep='+group);
- await page.locator('#go').click();
- await page.getByText(/RADAR24_ACCESS_OK/).waitFor();assert.equal(access,1);assert.equal(scans,1);
- assert.equal(await page.locator('#group').inputValue(),'');
+ await page.locator('#nav [data-id="home"]').click();
+ await page.getByRole('button',{name:'Alle speelavonden',exact:true}).click();
+ await page.locator('.filters25').waitFor(); await page.getByRole('button',{name:'Mijn dagen',exact:true}).click();await overflow();
+ await page.locator('#nav [data-id="planning"]').click();await page.locator('.calendar10').waitFor();assert.equal(await page.getByText('Beste speeldag',{exact:false}).count(),0);
+ if(shotDir)await page.screenshot({path:path.join(shotDir,'04-planning.png'),fullPage:true});
+ await page.locator('.headeravatar101').click();await page.locator('.clubCard25').waitFor();await overflow();
+ if(shotDir)await page.screenshot({path:path.join(shotDir,'05-profile.png'),fullPage:true});
+ await page.locator('[data-action=profile][data-id=speel25]').evaluate(x=>x.scrollIntoView({block:'center'}));await page.locator('[data-action=profile][data-id=speel25]').click();await page.locator('#prefsForm25').waitFor();assert.equal(await page.locator('select[name="style"]').count(),1);
+ await page.locator('.headeravatar101').click();await page.locator('[data-action=profile][data-id=account]').evaluate(x=>x.scrollIntoView({block:'center'}));await page.locator('[data-action=profile][data-id=account]').click();assert.equal(await page.locator('#prefsForm25').count(),0);
+ await page.locator('#nav [data-id="home"]').click();
+ await page.locator('.headeravatar101').click();await page.getByText('Meer opties',{exact:true}).evaluate(x=>x.scrollIntoView({block:'center'}));await page.getByText('Meer opties',{exact:true}).click();await page.locator('#theme13').selectOption('dark');await page.locator('#nav [data-id="home"]').click();await overflow();if(shotDir)await page.screenshot({path:path.join(shotDir,'06-home-dark.png'),fullPage:true});
+ await page.locator('#card15 .open28').click();await page.locator('.courtScene25').waitFor();if(shotDir)await page.screenshot({path:path.join(shotDir,'07-detail-dark.png'),fullPage:true});
+ await page.setViewportSize({width:320,height:780});await overflow();await page.setViewportSize({width:1280,height:840});await overflow();if(shotDir)await page.screenshot({path:path.join(shotDir,'08-desktop.png'),fullPage:true});
  assert.deepEqual(errors,[]);
 });

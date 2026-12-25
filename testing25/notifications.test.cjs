@@ -45,3 +45,21 @@ test('mirror retains guest/booking view without private fields or payment status
 });
 
 test('partial device failure does not resend a successful device',async()=>{const devices=[{token:"desktop"},{token:"mobile"}],sent=[],done=new Set;let fail=true;const opts={send:async d=>{sent.push(d.token);if(fail&&d.token==="mobile")throw Error("temporary")},record:async k=>done.add(k),revoke:async()=>{}};assert.equal((await notify.deliverDevices24(devices,done,opts)).complete,false);fail=false;assert.equal((await notify.deliverDevices24(devices,done,opts)).complete,true);assert.deepEqual(sent,["desktop","mobile","mobile"])});
+test('worker revalidates the same full-group plan with the other evenings in context',()=>{
+ const m=make('day','2027-01-03',['a','b','c','d','e']),x=make('other','2027-01-04',['a','f','g','h']);confirm(x,'a');
+ const context={day:m,other:x},p=plan.confirmationPlan(m,get(m,{other:x}));
+ const h=require('node:crypto').createHash('sha256').update(p.key).digest('hex').slice(0,32);
+ const q={key:'confirm25|1|edition|'+h+'|e',match:'day',matchDate:m.date};
+ assert.equal(notify.matchEventCurrent24(q,m,people,today,context),true);
+ assert.equal(notify.eventRecipientCurrent24(q,m,'e',people,today,context),true);
+ assert.equal(notify.eventRecipientCurrent24(q,m,'a',people,today,context),false);
+});
+test('host and guest do not make a falsely complete court',()=>{
+ const m=make('day','2027-01-03');m.guests25={d:{name:'Gast',at:10}};const r=get(m);assert.equal(r.players.length,3);assert.equal(r.reserves.length,2);assert.equal(plan.confirmationPlan(m,r),null);
+});
+test('a late match-day reminder is dropped instead of being sent after the match starts',()=>{
+ const m=make('day',today);m.booker='a';m.time='19:00';m.price=40;
+ const key='matchbefore|1|'+today+'|19:00',q={key,match:'day',matchDate:today,matchVersionScope:'court-v1',matchVersion:notify.matchVersion24(key,m)};
+ assert.equal(notify.matchEventCurrent24(q,m,people,today,{day:m},18*60),true);
+ assert.equal(notify.matchEventCurrent24(q,m,people,today,{day:m},19*60+10),false);
+});

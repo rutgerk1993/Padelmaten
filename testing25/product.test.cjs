@@ -63,3 +63,32 @@ test('fully paid past match today is no longer shown; open amount retains it',as
  a.evaluate('m25.paid=["demo2","demo3"]');
  assert.match(a.evaluate('after34()'),/VANDAAG GESPEELD/);
 });
+test('availability outside preferences stays visible in the waitlist and is not counted as a court place',async t=>{
+ const a=await build(t);
+ a.evaluate(`x25=fake25('x',d25,['demo1','demo2','demo3','demo4']);x25.confirmed25={demo1:{1:specKey25(x25)}};y25=fake25('y',shift(d25,1),['demo1','demo5','demo6','demo7']);`);
+ assert.equal(a.evaluate('roster(y25).players.length'),3);
+ assert.equal(a.evaluate('roster(y25).preferenceWait[0].name'),'Alex');
+ assert.match(a.evaluate('reserveList25(roster(y25))'),/Alex/);
+ assert.equal(a.evaluate('list20().some(m=>m.id==="y")'),true);
+});
+test('host and guest cannot be split by the fourth slot',async t=>{
+ const a=await build(t);
+ a.evaluate(`m25=fake25('a',d25,['demo1','demo2','demo3','demo4']);m25.guests25={demo4:{name:"Gast",at:Date.now()}};`);
+ assert.equal(a.evaluate('roster(m25).players.length'),3);
+ assert.equal(a.evaluate('roster(m25).confirmedWait.length'),2);
+ assert.equal(a.evaluate('firstReady(m25)'),false);
+});
+test('quiet home/selected detail and WhatsApp week share use the new layout',async t=>{
+ const a=await build(t);
+ a.evaluate(`m25=fake25('a',d25,['demo1','demo2','demo3','demo4']);`);
+ const out=a.evaluate('line20({...m25,id:"a"})');
+ assert.match(out,/quietEvening25.*fullEvening25/);assert.match(out,/4 van 4/);
+ assert.doesNotMatch(out,/Tijd volgt|Locatie volgt|Beschikbaar/);
+ assert.doesNotMatch(a.evaluate('banner20(d25,{...m25,id:"a"})'),/Nog te boeken|Locatie volgt/);
+ assert.doesNotMatch(a.evaluate('calendar13()'),/Beste speeldag/);
+ assert.match(a.evaluate('detailActions25({...m25,id:"a"},roster(m25))'),/Afmelden.*Vrije banen zoeken.*WhatsApp delen.*Gast toevoegen.*Afspreken/);
+});
+test('WhatsApp week overview uses date, names and status but never exposes the group link',async t=>{
+ const a=await build(t);
+ const msg=a.evaluate(`m25=fake25('a',d25,['demo1','demo2','demo3','demo4']);let shareTest25="";whatsappPreview=(message)=>shareTest25=message;weekShare();shareTest25`);assert.match(msg,/WEEKOVERZICHT/);assert.match(msg,/Alex, Bo, Chris, Dani/);assert.match(msg,/Compleet/);assert.doesNotMatch(msg,/https?:|groep=/);
+});
