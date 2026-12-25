@@ -24,4 +24,5 @@ jobs:
       - run: node automation/notify.cjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PADEL_DIRECT_RADAR: 'yes'
           PADEL_GROUP: ${{ secrets.PADEL_GROUP }}

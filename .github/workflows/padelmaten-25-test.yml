@@ -1,13 +1,11 @@
-name: PadelMaten 24.1 - isolated test preview
+name: PadelMaten 25 - controles
 on:
-  push:
-    branches: ['test/24.1-alle-verbeteringen']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   checks:
-    if: github.ref == 'refs/heads/test/24.1-alle-verbeteringen'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,11 +24,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mobile-preview-24-1
+          name: mobile-preview-25
           path: screenshots25/
           if-no-files-found: ignore
   firestore-rules:
-    if: github.ref == 'refs/heads/test/24.1-alle-verbeteringen'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
