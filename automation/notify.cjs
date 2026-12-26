@@ -275,7 +275,8 @@ async function main(){
     if(!b.booker||b.booker==="removed-booker")continue;
     const start=time16(m.date,b.time),end=start+m.duration*60000,age=now.getTime()-end,k=doc.id+"_"+b.n;
     if(age<3600000&&b.players.length===4&&!b.players.some(p=>p.old||p.guest)){
-     const gate={start,end,players:b.players.map(p=>p.key),day:m.date,time:b.time,booker:b.booker};
+     /* het scorebord gaat een kwartier eerder open en een kwartier later dicht */
+     const gate={start:start-900000,end:end+900000,players:b.players.map(p=>p.key),day:m.date,time:b.time,booker:b.booker};
      if(!eq(gates16.get(k),gate))await root.collection("courtAccess16").doc(k).set(gate);
      gates16.delete(k)
     }
