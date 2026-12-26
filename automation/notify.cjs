@@ -99,6 +99,18 @@ async function deliverDevices24(devices,delivered,{send,record,revoke}){
  }
  return {sent,failed,noDevice:valid===0,complete:valid>0&&pending===0};
 }
+const names26=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" en "+a[a.length-1];
+const fullDay26=d=>{const t=new Date(d+"T12:00:00Z").toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});return t[0].toUpperCase()+t.slice(1)};
+/* "Ik kan" telt meteen mee, ook als iemand de app niet meer opent. */
+async function autoConfirm26(db,root){
+ const [ps,ms]=await Promise.all([root.collection("players").get(),root.collection("matches").get()]);
+ const people=Object.fromEntries(ps.docs.map(d=>[d.id,d.data()])),all=Object.fromEntries(ms.docs.map(d=>[d.id,d.data()])),today=localParts(new Date()).date;
+ const byMatch=new Map;for(const {id,u} of plan25.autoConfirms(all,people,today))byMatch.set(id,[...(byMatch.get(id)||[]),u]);
+ for(const [id,users] of byMatch){const ref=root.collection("matches").doc(id);
+  await db.runTransaction(async tx=>{const m=(await tx.get(ref)).data();if(!m||m.cancelled)return;const c={...(m.confirmed25||{})};let n=0;
+   for(const u of users)if(m.signups?.[u]&&!(plan25.validConfirm(m,u,1)&&plan25.validConfirm(m,u,2))){c[u]={1:plan25.specKey(m,1),2:plan25.specKey(m,2)};n++}
+   if(n)tx.update(ref,{confirmed25:c})})}
+}
 async function main(){
  const env=process.env;if(!env.FIREBASE_SERVICE_ACCOUNT||!env.PADEL_GROUP){console.log("Meldingen nog niet geconfigureerd: voeg de twee GitHub Secrets toe.");return}
  if(!/^[a-f0-9]{32,64}$/.test(env.PADEL_GROUP))throw Error("Invalid group");
@@ -108,6 +120,7 @@ async function main(){
  const lease=root.collection("automationStatus").doc("lease24"),owner=require("node:crypto").randomUUID();
  const locked=await db.runTransaction(async tx=>{const d=(await tx.get(lease)).data();if(d?.until>Date.now())return false;tx.set(lease,{owner,until:Date.now()+8*60000});return true});if(!locked)return;
  try{
+ await autoConfirm26(db,root);
  const [settingsSnap,playersSnap,matchesSnap,gp,gm,requests]=await Promise.all([root.get(),root.collection("players").get(),root.collection("matches").get(),root.collection("publicPlayers").get(),root.collection("publicMatches").get(),root.collection("notificationRequests").get()]);
  if(!settingsSnap.exists)throw Error("Group not found");
  const settings=settingsSnap.data(),people=Object.fromEntries(playersSnap.docs.map(p=>[p.id,p.data()])),active=Object.keys(people).filter(u=>people[u]?.active===true),now=new Date(),{date:today,hour,minute,weekday}=localParts(now);
@@ -202,14 +215,13 @@ async function main(){
   const last=units(m,r).filter(b=>b.booker).map(b=>b.time).sort().pop()||"20:00";
   const passed=m.date===today&&hour*60+minute>=Number(last.slice(0,2))*60+Number(last.slice(3,5));
   const firstPlan=plan25.confirmationPlan(m,r,1),secondPlan=booked?plan25.confirmationPlan(m,r,2):null,readyKey25=firstPlan?.ready?firstPlan.key:"",extraKey25=extra?secondPlan?.key:"";
-  for(const plan of [firstPlan,secondPlan])if(!passed&&plan&&!plan.ready){for(const u of plan.pending)await sendEvent(ref,"confirm25|"+plan.n+"|"+edition+"|"+hash(plan.key)+"|"+u,[u],"Bevestig je speelavond",sp+" · "+plan.spec.replace("/"," · ")+" min. De baan is nog niet geboekt.","booking")}
-  if(!passed&&!booked&&full&&readyKey25!==prev.readyKey25){let info=live?.state==="verified"?live.slots.length?live.slots.length+" passende baanoptie(s) gevonden.":"Geen passende opties bij de laatste check.":"Bekijk de banenkalender; echte beschikbaarheid is nog niet bevestigd.";await sendEvent(ref,"full25|"+edition+"|"+hash(readyKey25),firstPlan.recipients,"🎾 Vier plekken definitief bevestigd!",when+" · "+info,"booking")}
+  if(!passed&&!booked&&full&&readyKey25!==prev.readyKey25){let info=live?.state==="verified"?live.slots.length?live.slots.length+" passende baanoptie(s) gevonden.":"Geen passende opties bij de laatste check.":"Bekijk de banenkalender; echte beschikbaarheid is nog niet bevestigd.";await sendEvent(ref,"full25|"+edition+"|"+hash(readyKey25),firstPlan.recipients,"🎾 Jullie zijn compleet!",fullDay26(m.date)+" met "+names26(r.first.map(p=>p.name))+". Tijd om een baan te boeken.","booking")}
   if(!passed&&prev.booker&&!booked)await sendEvent(ref,"unbook|"+edition+"|"+(prev.bookRound||0),attendees,"Boeking verwijderd",sp+" · Controleer de clubboeking.","booking");
   if(!passed&&((full&&!booked)||extra)&&m.date<=dateShift(today,2))await sendEvent(ref,"watchbook|"+edition+"|"+(booked?2:1),(booked?secondPlan:firstPlan)?.recipients||[],"Nog geen baan geregistreerd",sp+" · Controleer wie de baan regelt voor jullie complete groep.","reminders");
   const lost=prev.roster?.some(u=>!rs.includes(u)),vacancy=booked&&remaining>0&&!passed&&(lost||prev.vacancySince>0);
   const vacancySince=vacancy?(lost?now.getTime():prev.vacancySince):0;
   if(!passed&&!vacancy&&remaining===1&&(prev.count!==n||prev.edition!==edition))await sendEvent(ref,"near|"+edition+"|"+round,interested.filter(u=>!may.includes(u)),"🎾 Nog één speler nodig",when+" · Meld je aan in PadelMaten.","places");
-  if(!passed&&extra&&extraKey25!==prev.extraKey25)await sendEvent(ref,"extra25|"+edition+"|"+hash(extraKey25),secondPlan.recipients,"🎾 Acht spelers! Extra baan mogelijk",sp+" · Vier bevestigde reserves. Controleer en registreer de tweede baan.","booking");
+  if(!passed&&extra&&extraKey25!==prev.extraKey25)await sendEvent(ref,"extra25|"+edition+"|"+hash(extraKey25),secondPlan.recipients,"🎾 Acht spelers! Extra baan mogelijk",sp+" · Vier reserves. Controleer en registreer de tweede baan.","booking");
   if(!passed&&m.capacity===4&&m.booker&&all===7&&prev.allCount!==7)await sendEvent(ref,"near-second|"+edition+"|"+round,interested,"🎾 Nog één reserve voor baan 2",sp+" · Meld je aan.","places");
   for(const b of units(m,r)){
    if(!b.booker)continue;const sig=[b.booker,b.time,b.club,b.price].join("|"),previous=b.n===1?prev.book1:prev.book2;
@@ -300,7 +312,7 @@ async function main(){
  }
  for(const doc of requests.docs){const u=doc.id,t=stamp(doc.data().requestedAt);if(active.includes(u)&&t&&now.getTime()-t<7*86400000)await sendEvent(root.collection("notificationState").doc("test"),"test|"+u+"|"+t,[u],"🎾 PadelMaten testmelding","De meldingsdienst heeft je aanvraag verwerkt.","test")}
  await drainOutbox24();
- await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors,noDevice,retryPending});
+ await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors,noDevice,retryPending,noPush:active.filter(u=>!devices.get(u)?.length)});
  if(env.PADEL_DIRECT_RADAR!=="yes")try{
  const auto=matchesSnap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>!quiet&&!m.cancelled&&m.date>=today&&m.date<dateShift(today,settings.horizon||28)&&!m.booker&&m.capacity===4&&plan25.ready(m,rosters(m,people,today,allMatches),1)&&rosters(m,people,today,allMatches).all.length<8).sort((a,b)=>a.date.localeCompare(b.date))
  const found=await require('./radar.cjs').run(root,today,active,auto)
