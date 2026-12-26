@@ -86,7 +86,7 @@ test('quiet home/selected detail and WhatsApp week share use the new layout',asy
  assert.doesNotMatch(out,/Tijd volgt|Locatie volgt|Beschikbaar/);
  assert.doesNotMatch(a.evaluate('banner20(d25,{...m25,id:"a"})'),/Nog te boeken|Locatie volgt/);
  assert.doesNotMatch(a.evaluate('calendar13()'),/Beste speeldag/);
- assert.match(a.evaluate('detailActions25({...m25,id:"a"},roster(m25))'),/Afmelden.*Vrije banen zoeken.*WhatsApp delen.*Gast toevoegen.*Afspreken/);
+ assert.match(a.evaluate('detailActions25({...m25,id:"a"},roster(m25))'),/Afmelden.*Baan zoeken.*WhatsApp delen.*Gast toevoegen.*Afspreken/);
 });
 test('WhatsApp week overview uses date, names and status but never exposes the group link',async t=>{
  const a=await build(t);
