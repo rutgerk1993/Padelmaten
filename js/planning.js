@@ -1,8 +1,6 @@
 "use strict";
 /* De kalender */
 
-function group16(){const units=allBookingUnits();return `<details class="panel"><summary>Groepsoverzicht</summary><p class="muted">Betalingen worden per baan geregistreerd. Er wordt geen geld verstuurd.</p>${units.length?units.map(b=>`<div class="listrow"><h3>${E(dt(b.date))} · Baan ${b.n}</h3><small>${E(b.club)} · ${money(b.price)} totaal · ${money(cents16(b)/100)} p.p. · ${E(unitName(b))}</small>${canBook(b.m,b.n)?B(b.tikkie?"Tikkie wijzigen":"Tikkie toevoegen","book",b.id+"|"+b.n,"outline"):""}${debtors25(b).map(p=>{let done=isPaid(b,p);return `<div class="row listrow"><span>${E(p.name)}</span>${p.key===b.booker?"<small>Boeker</small>":off16(b,p.key)?.state==="ask"?"Voorstel":done?"<small>✓ Betaald</small>":b.booker===uid?B("Markeer betaald","paid",b.id+"|"+p.key+"|"+b.n,"outline"):"<small>"+(done?"✓ Betaald":"Open")+"</small>"}</div>`}).join("")}</div>`).join(""):"<p class='muted'>Nog geen kosten geregistreerd.</p>"}</details>`}
-
 function antwoord32(guest){return guest?"":'<div class="paint13">'+["yes","maybe"].map((x,i)=>'<button data-action="paint" data-id="'+x+'" aria-pressed="'+(x===paint)+'" class="'+x+'">'+(i?"Misschien":"Ik kan")+'</button>').join("")+'</div>'}
 
 /* ---------- planning: alleen de weken die nog komen ---------- */

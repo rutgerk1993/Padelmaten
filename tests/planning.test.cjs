@@ -53,7 +53,6 @@ test('admin not owning court cannot edit; receipt irreversible and fully settled
  a.evaluate('m25.paid=["demo1","demo3","demo4"]');
  assert.equal(a.evaluate('locked25(bookingUnit({...m25,id:"a"},1))'),true);
  assert.equal(a.evaluate('canBook(m25)'),false);
- assert.doesNotMatch(a.evaluate('group16()'),/Tikkie wijzigen|Tikkie toevoegen|Markeer betaald/);
  await assert.rejects(a.evaluate('saveBook("a|1",{})'),/Geen boekingsrechten/);
 });
 test('fully paid past match today is no longer shown; open amount retains it',async t=>{
@@ -90,4 +89,13 @@ test('quiet home/selected detail and WhatsApp week share use the new layout',asy
 test('WhatsApp week overview uses date, names and status but never exposes the group link',async t=>{
  const a=await build(t);
  const msg=a.evaluate(`m25=fake25('a',d25,['demo1','demo2','demo3','demo4']);let shareTest25="";whatsappPreview=(message)=>shareTest25=message;weekShare();shareTest25`);assert.match(msg,/WEEKOVERZICHT/);assert.match(msg,/Alex, Bo, Chris, Dani/);assert.match(msg,/Compleet/);assert.doesNotMatch(msg,/https?:|groep=/);
+});
+
+test('WhatsApp na het boeken: tijd, baan, spelers, reserve en kosten, zonder link',async t=>{
+ const a=await build(t);
+ const msg=a.evaluate(`m25=fake25('a',d25,['demo1','demo2','demo3','demo4']);Object.assign(m25,{booker:'demo2',time:'19:00',club:'Padelclub Lemmer',price:36,note:'baan 3',tikkie:'https://tikkie.me/pay/abc'});shareMessage({...m25,id:'a'})`);
+ for(const x of [/19:00 tot 20:30/,/Padelclub Lemmer, baan 3/,/Alex, Bo, Chris en Dani/,/9,00 p\.p\. aan Bo, Tikkie staat in de app/,/nog geen reserve/,/regel een vervanger/])assert.match(msg,x);
+ assert.doesNotMatch(msg,/https?:|groep=/);
+ const kaal=a.evaluate(`Object.assign(m25,{price:0,note:'',tikkie:''});shareMessage({...m25,id:'a'})`);
+ assert.match(kaal,/baannummer volgt/);assert.match(kaal,/kosten volgen/);
 });

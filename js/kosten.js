@@ -163,7 +163,7 @@ function costs(){
  (rows.some(x=>x.o?.state==="ask")?"<p>Open een voorstel om de verrekening te bekijken.</p>":owe.some(x=>pair16(x,rows))?"<p>Jullie hebben nog geld van elkaar tegoed. Open de betaling om te verrekenen.</p>":"")+
  '<div class="bills28" data-kant="'+kant+'">'+(kant==="uit"?block("Te betalen",owe):block("Te ontvangen",receive))+((kant==="uit"?owe:receive).length?"":'<p class="leeg31">'+(kant==="uit"?"Je hoeft niets te betalen.":"Je krijgt van niemand geld.")+'</p>')+'</div></div>':"")+(receive.filter(x=>x.waiting).length>1?B("Gemelde ontvangsten bevestigen","batch16","","wide"):"")+
  (!rows.length?'<p class="settled28">'+'<i class="vink32">'+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'+'</i>'+'Alles is afgehandeld.</p>':"")+
- ''+(history.length?'<details class="panel"><summary>Afgerond · '+history.length+'</summary>'+grouped24(history,true)+'</details>':"")+group16()
+ (history.length?'<details class="panel"><summary>Afgerond · '+history.length+'</summary>'+grouped24(history,true)+'</details>':"")
 }
 
 async function settle16(a,key){

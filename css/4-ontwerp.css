@@ -367,3 +367,6 @@ html body #toast.status{background:var(--wit)!important;color:var(--inkt)!import
 #view #strip15 .marks15 .vol32{position:static!important;transform:none!important}
 #view .cal28 .datebtn b{transform:translateY(-3px)}
 @media(max-width:350px){#view .cal28 .datebtn{width:34px!important;height:46px!important;border-radius:12px!important}#view .cal28 .datebtn.dayselected:after{border-radius:14px}#view .cal28 .datebtn .vol32{width:18px}}
+
+/* ---------- 33: WhatsApp-bericht ---------- */
+#modal .mist33{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 12px 12px 16px;border-radius:var(--r);background:var(--lilaZ)}#modal .mist33 span{flex:1;min-width:0;font:400 15px/1.35 var(--tekst);color:var(--grijs)}#modal .mist33 b{display:block;color:var(--inkt)}#modal .mist33 button{flex:none;width:auto!important;min-height:44px;margin:0!important;padding:0 16px!important}
