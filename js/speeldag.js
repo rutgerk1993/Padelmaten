@@ -23,7 +23,7 @@ function fullMatchCard(m){
  const mineCourt=myCourt12(m),begun=booked&&valid16(mineCourt,sessions16[id13(m.id,mineCourt.n)]);
  const s=spec25(m,1).time,rows=over||!own?"":'<div class="more28">'+(inFour&&!booked?'<button class="row28" data-action="time25" data-id="'+E(m.id+"|1")+'">'+ic28("clock")+'<span><b>'+E(s==="18:00–20:00"?"Tussen 18:00 en 20:00":"Om "+s)+'</b><small>Starttijd aanpassen</small></span>'+ic28("go",18)+'</button>':"")+(g&&!booked?'<div class="row28">'+ic28("plus")+'<span><b>'+E(g.name)+'</b><small>Jouw gast</small></span>'+B("Verwijderen","removeGuest25",m.id,"text28")+'</div>':"")+quick28(m)+'</div>';
  const lock=!over&&(inFour&&!booked&&!left||extra)?lockUI12(m):"";
- const scene=units.map(b=>{const h=court13(b,m);const cut=h.search(/<div class="bookedInfo25">/);return (cut<0?h:h.slice(0,cut)+'</section>').replace(/(<span class="tag13">)([^<]*)/g,(x,a,t)=>a+(t==="Vrije plek"?"Vrij":t.replace(" · Gast","").replace(/^(\S{2,})\s.*$/,"$1")))}).join("");
+ const scene=units.map(b=>{const h=court13(b,m,false,mijnVier37(m)?.n===b.n&&geheim37(m)?B("Bekijk de teams","baan37",m.id,"outline wide baan37"):"");const cut=h.search(/<div class="bookedInfo25">/);return (cut<0?h:h.slice(0,cut)+'</section>').replace(/(<span class="tag13">)([^<]*)/g,(x,a,t)=>a+(t==="Vrije plek"?"Vrij":t.replace(" · Gast","").replace(/^(\S{2,})\s.*$/,"$1")))}).join("");
  return '<article class="card detailCard25 day28 '+(booked?"booked28":"")+'">'+progress25(m,r).replace(/<p class="when26">.*?<\/p>/,"")+
  (booked?units.filter(b=>b.booker).map(b=>ticket28(b,m)).join(""):"")+scene+
  (hint||wacht36(m.date)?'<p class="hint28">'+E(hint)+wacht36(m.date)+'</p>':"")+main+swap+
@@ -66,7 +66,7 @@ async function importOld(){if(!online||!admin())return;if(!confirm("Oude speelav
 async function legacyRemove(key){if(!admin())return;let [id,field,index]=key.split("|"),m=matches[id],i=Number(index);if(!m||!["legacy","legacyWait"].includes(field)||!Number.isInteger(i))return;let name=m[field][i];if(bookingUnits({...m,id}).some(b=>b.booker&&(hasPayment25(b)||locked25(b))))throw Error("De afrekening is vergrendeld.");if(!name||!confirm("Oude inschrijving van "+name+" verwijderen?"))return;let updated=m[field].filter((_,j)=>j!==i);if(online)await matchRef(id).update({[field]:updated,legacyPaid:(m.legacyPaid||[]).filter(n=>n!==name)});else{m[field]=updated;m.legacyPaid=(m.legacyPaid||[]).filter(n=>n!==name)}}
 
 function viewOrder13(b){
- const t=teams13[id13(b.id,b.n)],k=keys13(b);return t?.players?.length===4&&k.length===4&&new Set(t.players).size===4&&k.every(u=>t.players.includes(u))?t.players:k
+ const t=teams13[id13(b.id,b.n)],k=keys13(b);return t?.players?.length===4&&k.length===4&&new Set(t.players).size===4&&k.every(u=>t.players.includes(u))?t.players:loot37(b.id,b.n,k)
 }
 
 /* ---------- speeldag: dezelfde baan als op de omgedraaide kaart, met grote spelers ---------- */
@@ -76,7 +76,7 @@ function courtScene25(cells){return '<div class="courtScene25 top29" role="group
 function vrij31(){return '<span class="avatar empty space131 vrij31" role="img" aria-label="Vrije plek"><img src="'+IMG26.ball+'" alt=""></span>'}
 
 function court13(b,m,guest=false,actions=""){
- const key=id13(m.id,b.n),edit=edit13===key,ids=guest?keys13(b):edit?draft13:viewOrder13(b),t=teams13[key],ok=can13(m,b)&&!valid16(b,sessions16[key])&&b.players.length===4&&!b.players.some(p=>p.old||p.guest),score=!guest&&t?.score&&JSON.stringify(ids)===JSON.stringify(t.players)&&!edit?t.score:"";
+ const key=id13(m.id,b.n),edit=edit13===key,ids=guest?keys13(b):edit?draft13:volgorde37(b),t=teams13[key],ok=can13(m,b)&&!valid16(b,sessions16[key])&&b.players.length===4&&!b.players.some(p=>p.old||p.guest),score=!guest&&t?.score&&JSON.stringify(ids)===JSON.stringify(t.players)&&!edit?t.score:"";
  const cells=Array.from({length:b.seats},(_,i)=>{
  const u=ids[i],p=b.players.find(p=>p.key===u),label=p?.name||"Vrije plek",action=edit?"swap13":p?(guest||p.old?"":p.guest?"guestInfo25":"who13"):guest?"signin":m.signups?.[uid]?"":"join";
  return `<button class="seat13 ${edit&&pick13===i?"picked13":""}" data-seat-who="${E(p?.key||"")}" aria-label="${E(label)}" title="${E(label)}" ${edit?'draggable="true"':""} ${action?'data-action="'+action+'" data-id="'+E(edit?i:p?u:m.id)+'"':"disabled"}>${p?avatarMarkup(guest?{}:people[u]||{},label):vrij31()}<span class="tag13">${E(label)}${p?.guest?" · Gast":""}</span></button>`});

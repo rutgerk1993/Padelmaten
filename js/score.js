@@ -46,7 +46,7 @@ function teamNames16(p){return p.map(k=>E(nameOf(k))).join(" &amp; ")}
 function field16(p){return '<div class="field13 gameField16">'+p.map(k=>'<div class="seat13" data-who="'+E(k)+'">'+avatarMarkup(people[k]||{},nameOf(k))+'<span class="tag13">'+E(nameOf(k))+'</span></div>').join("")+'</div>'}
 
 function ticket16(m,b){
- const key=id13(m.id,b.n),back=flip16===key,p=eligible16(b)&&open16(b)?tally16(read16(b)).p:viewOrder13(b),can=eligible16(b),amount=cents16(b)/100,go=current23(b)?follow29(b):can&&!online?B("Demo, spring naar "+b.time,"simulate16",key,"go16 wide"):"";
+ const key=id13(m.id,b.n),back=flip16===key;if(back&&mijnVier37(m))onthoud37(b);const p=eligible16(b)&&open16(b)?tally16(read16(b)).p:viewOrder13(b),can=eligible16(b),amount=cents16(b)/100,go=current23(b)?follow29(b):can&&!online?B("Demo, spring naar "+b.time,"simulate16",key,"go16 wide"):"";
  const route='<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">Route</a>';
  return '<section class="ticket16 '+(back?"turned16":"")+'">'+(back?
  '<button class="reverse16" data-action="flip16" data-id="'+E(key)+'" aria-label="Kaartje terugdraaien"><span class="row"><strong>Opstelling'+(isSecond(m)?", baan "+b.n:"")+'</strong><span>'+(amount?money(amount)+" per speler":"")+'</span></span></button>'+field16(p)+'<p class="door31">'+(b.booker===uid?"Jij hebt":E(unitName(b))+" heeft")+' geboekt</p>':

@@ -190,7 +190,7 @@ function askFace28(){
 
  let x={n:0,d:""};try{x=JSON.parse(localStorage.getItem("pm-face28")||"null")||x}catch{}
  if(x.n>=3||x.d&&x.d>shift(today(),-4))return;
- const from=Date.now();setTimeout(()=>{if(touched28>=from||hasFace28(uid)||$("modal").open||startPM.open||tab!=="home"||focusMatch||livePage16)return;try{localStorage.setItem("pm-face28",JSON.stringify({n:x.n+1,d:today()}))}catch{}faceSheet28()},2600)
+ const from=Date.now();setTimeout(function vraag(){if(rij37.length||performance.now()<hold26+900)return setTimeout(vraag,1500);if(touched28>=from||hasFace28(uid)||$("modal").open||startPM.open||tab!=="home"||focusMatch||livePage16)return;try{localStorage.setItem("pm-face28",JSON.stringify({n:x.n+1,d:today()}))}catch{}faceSheet28()},2600)
 }
 
 function faceSheet28(){

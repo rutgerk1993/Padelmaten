@@ -17,15 +17,15 @@ function renderStap2(){
  renderStap1();next26={};if(!loaded||booting30)return;
  const card=card26(),now={tab,focus:focusMatch||"",day:$("card15")?.dataset.day||""},view=$("view"),seat=seat26();
  art26(card);bell26();agree26();
- if(last26.tab!==null){
+ if(last26.tab!==null&&!draai37){
   if(now.tab!==last26.tab){const a=TABS26.indexOf(last26.tab),b=TABS26.indexOf(now.tab),dir=a<0||b<0?0:Math.sign(b-a);tabs29(seen29,last26.tab,now.tab,dir)}
   else if(now.focus!==last26.focus){const opening=!!now.focus;busy26(620);if(!opening||!last26.focus)requestAnimationFrame(()=>grow26(before,opening))}
   else if(card&&before.old&&before.day&&now.day&&before.day!==now.day){busy26(260);play26(card,[{opacity:0,transform:"translate3d("+(now.day>before.day?26:-26)+"px,0,0)"},{opacity:1,transform:"none"}],240)}
-  else if(card&&seat&&!before.mine&&before.day===now.day)serve26(before.ball||box26(document.querySelector(".headeravatar101")),now.day,card.dataset.state==="full"&&before.state!=="full"?before.tone:"");
+  else if(card&&seat&&!before.mine&&before.day===now.day)serve26(before.ball||box26(document.querySelector(".headeravatar101")),now.day,golf37(before.state,card.dataset.state)?before.tone:"",before.state);
   if(before.cells.size&&now.tab===last26.tab)for(const [id,cls] of cells26())if(before.cells.has(id)&&before.cells.get(id)!==cls)play26(document.querySelector('.calendar10 [data-id="'+id+'"]'),[{transform:"scale(.86)"},{transform:"scale(1.06)",offset:.55},{transform:"none"}],240)
  }
  if(before.dag&&before.day!==now.day)glij31(before.dag,document.querySelector("#strip15 [aria-pressed=true]"));
- if(was29.tab!==null)news29(seen29,was29,now,before);
+ if(was29.tab!==null&&!draai37)news29(seen29,was29,now,before);
  last26=now;prepare26()
 }
 
@@ -38,7 +38,7 @@ function renderStap5(){const r=renderStap4.apply(this,arguments);if(!faceAsked28
 
 function render(){
  if(loaded&&personal()&&tab==="me"){haalOuder().catch(()=>{});if(["activity","feed"].includes(profilePage))volgActiviteit()}
- echt36();const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}na36();return r}
+ echt36();kijk37();const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}na36();na37();return r}
 
 function renderBase21(){if(!loaded)return;if(booting30&&!startupError&&root)return;if(!focusMatch){edit13="";keep13=""}else if(edit13){const b=matches[focusMatch]&&by13(focusMatch,+edit13.slice(-1));if(!b||stamp13(b)!==draftStamp13){edit13="";pick13=-1}}setTimeout(tick13,0);const nav=$("nav"),view=$("view"),top=$("topactions"),ident=$("identity"),mode=$("mode"),headstatus=$("headstatus");nav.innerHTML=[["home","⌂","Home"],["planning","▦","Planning"],["costs","€","Kosten"]].map(([id,s,n])=>`<button class="${tab===id?"active":""}" data-action="tab" data-id="${id}"><span class="symbol" aria-hidden="true">${icon13(id)}</span>${n}</button>`).join("");
  nav.style?.setProperty("--tab34",String(["home","planning","costs"].indexOf(tab)));
