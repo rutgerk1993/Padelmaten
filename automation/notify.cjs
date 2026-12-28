@@ -4,7 +4,9 @@ const hash=x=>createHash("sha256").update(String(x)).digest("hex").slice(0,32);
 const stamp=t=>typeof t==="number"?t:t?.toMillis?.()??(t?.seconds||0)*1000;
 const dateShift=(s,n)=>{const d=new Date(s+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 function localParts(now){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));return {date:p.year+"-"+p.month+"-"+p.day,hour:Number(p.hour),minute:Number(p.minute),weekday:p.weekday}}
-const plan25=require("./planning25.cjs");
+const plan25=require("./planning25.cjs"),kopie=require("./reservekopie.cjs");
+/* zoveel dagen terug kijkt de robot: genoeg voor de laatste betaalherinnering */
+const TERUG=9;
 const {rosters}=plan25;
 function roster(m,people){return rosters(m,people,"0000-00-00").players.map(p=>p.key)}
 const shortDate=s=>{const [y,m,d]=s.split("-");return d+"-"+m};
@@ -102,14 +104,27 @@ async function deliverDevices24(devices,delivered,{send,record,revoke}){
 const names26=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" en "+a[a.length-1];
 const fullDay26=d=>{const t=new Date(d+"T12:00:00Z").toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});return t[0].toUpperCase()+t.slice(1)};
 /* "Ik kan" telt meteen mee, ook als iemand de app niet meer opent. */
+/* geeft de spelers en avonden terug, zodat ze niet nog een keer gelezen hoeven te worden */
 async function autoConfirm26(db,root){
- const [ps,ms]=await Promise.all([root.collection("players").get(),root.collection("matches").get()]);
- const people=Object.fromEntries(ps.docs.map(d=>[d.id,d.data()])),all=Object.fromEntries(ms.docs.map(d=>[d.id,d.data()])),today=localParts(new Date()).date;
+ const today=localParts(new Date()).date,vraag=()=>root.collection("matches").where("date",">=",dateShift(today,-TERUG)).get();
+ const [ps,ms]=await Promise.all([root.collection("players").get(),vraag()]);
+ const people=Object.fromEntries(ps.docs.map(d=>[d.id,d.data()])),all=Object.fromEntries(ms.docs.map(d=>[d.id,d.data()]));
  const byMatch=new Map;for(const {id,u} of plan25.autoConfirms(all,people,today))byMatch.set(id,[...(byMatch.get(id)||[]),u]);
  for(const [id,users] of byMatch){const ref=root.collection("matches").doc(id);
   await db.runTransaction(async tx=>{const m=(await tx.get(ref)).data();if(!m||m.cancelled)return;const c={...(m.confirmed25||{})};let n=0;
    for(const u of users)if(m.signups?.[u]&&!(plan25.validConfirm(m,u,1)&&plan25.validConfirm(m,u,2))){c[u]={1:plan25.specKey(m,1),2:plan25.specKey(m,2)};n++}
    if(n)tx.update(ref,{confirmed25:c})})}
+ return [ps,byMatch.size?await vraag():ms]
+}
+/* één keer per nacht, bij de eerste ronde na drie uur */
+async function nachtwerk(root,today,hour,FieldValue){
+ const ref=root.collection("automationStatus").doc("nacht"),was=(await ref.get()).data()||{};
+ if(hour<3||was.dag===today)return was.dag||"";
+ try{
+  await kopie.maken(root,today);
+  for(const d of (await root.collection("fouten").where("at","<",new Date(Date.now()-30*86400000)).limit(200).get()).docs)await d.ref.delete();
+  await ref.set({dag:today,at:FieldValue.serverTimestamp()});return today
+ }catch{console.log("::warning::De reservekopie is niet gelukt. De volgende ronde probeert het opnieuw.");return was.dag||""}
 }
 async function main(){
  const env=process.env;if(!env.FIREBASE_SERVICE_ACCOUNT||!env.PADEL_GROUP){console.log("Meldingen nog niet geconfigureerd: voeg de twee GitHub Secrets toe.");return}
@@ -120,8 +135,8 @@ async function main(){
  const lease=root.collection("automationStatus").doc("lease24"),owner=require("node:crypto").randomUUID();
  const locked=await db.runTransaction(async tx=>{const d=(await tx.get(lease)).data();if(d?.until>Date.now())return false;tx.set(lease,{owner,until:Date.now()+8*60000});return true});if(!locked)return;
  try{
- await autoConfirm26(db,root);
- const [settingsSnap,playersSnap,matchesSnap,gp,gm,requests]=await Promise.all([root.get(),root.collection("players").get(),root.collection("matches").get(),root.collection("publicPlayers").get(),root.collection("publicMatches").get(),root.collection("notificationRequests").get()]);
+ const [playersSnap,matchesSnap]=await autoConfirm26(db,root);
+ const [settingsSnap,gp,gm,requests]=await Promise.all([root.get(),root.collection("publicPlayers").get(),root.collection("publicMatches").where("date",">=",localParts(new Date()).date).get(),root.collection("notificationRequests").get()]);
  if(!settingsSnap.exists)throw Error("Group not found");
  const settings=settingsSnap.data(),people=Object.fromEntries(playersSnap.docs.map(p=>[p.id,p.data()])),active=Object.keys(people).filter(u=>people[u]?.active===true),now=new Date(),{date:today,hour,minute,weekday}=localParts(now);
  const allMatches=Object.fromEntries(matchesSnap.docs.map(d=>[d.id,d.data()]));
@@ -312,8 +327,15 @@ async function main(){
 
  }
  for(const doc of requests.docs){const u=doc.id,t=stamp(doc.data().requestedAt);if(active.includes(u)&&t&&now.getTime()-t<7*86400000)await sendEvent(root.collection("notificationState").doc("test"),"test|"+u+"|"+t,[u],"🎾 PadelMaten testmelding","De meldingsdienst heeft je aanvraag verwerkt.","test")}
+ /* de beheerder krijgt hooguit één keer per dag bericht over nieuwe fouten */
+ if(!quiet&&active.includes(settings.adminUid)){
+  const ref=root.collection("notificationState").doc("fouten"),was=(await ref.get()).data()||{};
+  if(was.dag!==today){const s=await root.collection("fouten").where("at",">",new Date(was.tot||0)).limit(50).get();
+   if(s.docs.length){await sendEvent(ref,"fouten|"+today,[settings.adminUid],"Er ging iets mis in de app",(s.docs.length===1?"Er is 1 nieuwe fout gemeld.":"Er zijn "+s.docs.length+" nieuwe fouten gemeld.")+" Kijk bij Profiel en dan Beheer.","reminders");await ref.set({dag:today,tot:now.getTime()})}}
+ }
  await drainOutbox24();
- await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors,noDevice,retryPending,noPush:active.filter(u=>!devices.get(u)?.length)});
+ const nacht=await nachtwerk(root,today,hour,FieldValue);
+ await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors,noDevice,retryPending,nacht,noPush:active.filter(u=>!devices.get(u)?.length)});
  if(env.PADEL_DIRECT_RADAR!=="yes")try{
  const auto=matchesSnap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>!quiet&&!m.cancelled&&m.date>=today&&m.date<dateShift(today,settings.horizon||28)&&!m.booker&&m.capacity===4&&plan25.ready(m,rosters(m,people,today,allMatches),1)&&rosters(m,people,today,allMatches).all.length<8).sort((a,b)=>a.date.localeCompare(b.date))
  const found=await require('./radar.cjs').run(root,today,active,auto)
@@ -354,5 +376,5 @@ function hits21(pref,r,city,now){
  return out
 }
 function matchesWatch20(p,r,city,now){return !!hits21(p,r,city,now).length}
-module.exports={deliverDevices24,matchVersion24,matchEventCurrent24,eventRecipientCurrent24,matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts};
+module.exports={main,deliverDevices24,matchVersion24,matchEventCurrent24,eventRecipientCurrent24,matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts};
 if(require.main===module)main().catch(()=>{console.error("Controle mislukt. Controleer Firebase-rechten, configuratie en Secrets; er worden geen gevoelige gegevens gelogd.");process.exitCode=1});

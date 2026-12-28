@@ -24,8 +24,8 @@ function rosters(m,people,today,allMatches={}){
   const first=all.filter(p=>seeds.has(p.key)).sort((a,b)=>seeds.get(a.key)-seeds.get(b.key)),rest=all.filter(p=>!seeds.has(p.key)),promoted=[];
   all=[...first,...promoted,...rest.filter(p=>!promoted.includes(p))]
  }else if(!m.booker){
-  const scarcity=u=>Object.entries(allMatches).filter(([id,o])=>!o.cancelled&&!o.booker&&o.date>=today&&o.signups?.[u]&&eligible({...o,id},u,people,today,allMatches)).length;
-  const selected=available.filter(p=>p.old||validConfirm(m,p.key)||eligible(m,p.key,people,today,allMatches)).sort((a,b)=>Number(validConfirm(m,b.key))-Number(validConfirm(m,a.key))||scarcity(a.key)-scarcity(b.key)||a.at-b.at||a.key.localeCompare(b.key));
+  // wie het eerst Ik kan zei, houdt zijn plek (zelfde regel als in de app)
+  const selected=available.filter(p=>p.old||validConfirm(m,p.key)||eligible(m,p.key,people,today,allMatches)).sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key));
   all=[];let pending=[];for(const p of selected){const next=bundle(p);if(next.length===2&&all.length%4===3)pending.push(...next);else all.push(...next);if(all.length%4===0&&pending.length)all.push(...pending.splice(0))}all.push(...pending)
  }
  const capacity=m.capacity||4;
