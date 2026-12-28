@@ -151,3 +151,17 @@ test('alle bestanden horen bij dezelfde versie',()=>{
  const lijst=JSON.parse(lees('js/kern.js').match(/for\(const naam of (\[[^\]]+\])/)[1]);for(const n of lijst){assert.ok(fs.existsSync(path.join(map,'js/'+n+'.js')),n);assert.ok(h.includes('js/'+n+'.js?v='),n+' ontbreekt in index.html')}
  for(const f of fs.readdirSync(path.join(map,'css')))for(const [,u] of lees('css/'+f).matchAll(/url\(["']?(\.\.\/[^"')]+)/g))assert.ok(fs.existsSync(path.join(map,'css',u)),u);
 });
+
+test('WhatsApp-tekst: beheerder past aan, een ander krijgt die tekst, een speler ziet de knop niet',{timeout:60000},async t=>{
+ const datum=dag(3),id='day-'+datum,d=groepsdata();d[basis+'matches/'+id]=geboekt(datum,{note:'baan 4'});
+ const o=await start({docs:d});t.after(o.stop);await o.klaar();
+ await o.X(()=>{tab='me';profilePage='admin';render()});await o.page.locator('[data-action=watekst]').click();
+ await o.page.locator('#tekst34').fill('Hoi mannen <b>, [datum] op [club]\nBallen: [ballen]\n');await o.page.locator('[data-woord34=baan]').click();
+ assert.match(await o.page.locator('#beeld34').innerText(),/^Hoi mannen <b>, \S+ \d+ \S+ op T\.V\. Joure\nBaan 4$/);
+ await o.page.getByRole('button',{name:'Opslaan voor de groep'}).click();await tot(o,'!!NEP.docs["'+basis.slice(0,-1)+'"].berichten?.geboekt');await wacht(300);
+ const docs=await o.X(()=>JSON.parse(JSON.stringify(NEP.docs)));
+ const p=await start({docs,wie:'u2'});t.after(p.stop);await p.klaar();await p.X(id=>share(id),id);
+ assert.match(await p.page.locator('.bubble26').innerText(),/^Hoi mannen <b>/);assert.equal(await p.page.locator('[data-action=watekst]').count(),0);
+ await o.X(()=>tekstVenster34('geboekt'));await o.page.locator('#terug34').click();await o.page.getByRole('button',{name:'Opslaan voor de groep'}).click();
+ await tot(o,'!NEP.docs["'+basis.slice(0,-1)+'"].berichten.geboekt');assert.deepEqual(o.fouten,[]);assert.deepEqual(p.fouten,[]);
+});

@@ -96,7 +96,7 @@ async function togglePlayer(id){if(!admin()||id===uid||!people[id])return;let p=
 
 function admin28(){
  const act=Object.values(people).filter(p=>p.active&&p.name).length,open=sorted().length,gone=Object.values(matches).filter(m=>m.cancelled).length;
- return profileHead10("Beheer")+'<button class="main28" data-action="new">'+ic28("cal")+'Speelavond toevoegen</button>'+list28([row28("people","Spelers",act+" actief","profile","players"),row28("cal","Speelavonden",open+" gepland","profile","avonden"),row28("box","Archief",gone?gone+" verwijderd":"Leeg","profile","archive"),row28("log","Recente activiteit","Wie deed wat","profile","activity"),row28("gear","Groepsinstellingen","Vooruit plannen, tijden en back-up","profile","beheer13")])+list28([robotRij(),foutenRij()],"Werkt alles?")+list28([row28("link","Groepslink kopiëren","Alleen voor vertrouwde vrienden","group")],"Iemand uitnodigen")
+ return profileHead10("Beheer")+'<button class="main28" data-action="new">'+ic28("cal")+'Speelavond toevoegen</button>'+list28([row28("people","Spelers",act+" actief","profile","players"),row28("cal","Speelavonden",open+" gepland","profile","avonden"),row28("box","Archief",gone?gone+" verwijderd":"Leeg","profile","archive"),row28("log","Recente activiteit","Wie deed wat","profile","activity"),row28("gear","Groepsinstellingen","Vooruit plannen, tijden en back-up","profile","beheer13"),row28("up","WhatsApp-berichten","Pas de teksten zelf aan","watekst","geboekt")])+list28([robotRij(),foutenRij()],"Werkt alles?")+list28([row28("link","Groepslink kopiëren","Alleen voor vertrouwde vrienden","group")],"Iemand uitnodigen")
 }
 
 function group28(){

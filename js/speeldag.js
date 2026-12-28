@@ -53,53 +53,6 @@ function agendaFile(events,name){let lines=["BEGIN:VCALENDAR","VERSION:2.0","PRO
 
 function agenda(id){const m=matches[id];if(!m)return;const booked=bookingUnits(m).filter(b=>b.booker&&b.time),own=booked.filter(b=>b.players.some(p=>p.key===uid)),units=own.length?own:booked;if(!units.length)return notice("Er is nog geen definitieve speeltijd.");let ev=units.map(b=>({uid:id+"-"+b.n,start:timeICS(m.date,b.time),duration:m.duration,title:"Padel · "+b.club,desc:"Spelers: "+b.players.map(p=>p.name).join(", "),alarm:1440}));for(const b of units)if(b.deadline&&new Date(b.deadline)>Date.now()){let [d,t]=b.deadline.split("T");ev.push({uid:id+"-deadline-"+b.n,start:timeICS(d,t.slice(0,5)),duration:5,title:"Controleer annuleringstermijn padel",desc:"Niet automatisch geannuleerd.",alarm:1440})}agendaFile(ev,"padel-"+m.date)}
 
-/* ---------- WhatsApp: alles wat je maten willen weten, zonder link ---------- */
-function shareMessage(m){return bookingUnits(m).some(b=>b.booker)?bookedMessage33(m):openMessage33(m)}
-
-function openMessage33(m){
- const r=roster(m),cap=seatCount24(m),n=r.players.length,who=names26(r.players.map(naam33)),left=cap-n,lines=["🎾 *Padel, "+dt(m.date)+"*","Tijd en baan volgen nog",""];
- if(!n)lines.push("Nog niemand aangemeld. Wie begint?");
- else if(left>0)lines.push("*"+n+" van "+cap+":* "+who,"Nog "+left+(left===1?" plek":" plekken")+". Wie doet er mee?");
- else lines.push("*Compleet:* "+who);
- if(r.confirmedWait.length)lines.push("Reserve: "+names26(r.confirmedWait.map(naam33)));
- return lines.join("\n")
-}
-
-const naam33=p=>p.name.replace(" · Gast"," (gast)");
-
-function baan33(b,m,res=[]){
- const nr=court28(b),over=b.seats-b.players.length,uit=["🕖 *"+b.time+" tot "+end28(b,m)+"*","📍 "+b.club+(nr?", baan "+nr:b.note?"":", baannummer volgt")];
- if(b.note&&!nr)uit.push("ℹ️ "+b.note.trim());
- uit.push("👥 "+names26(b.players.map(naam33)));
- if(over>0)uit.push("❗ *Nog "+over+(over===1?" speler":" spelers")+" nodig.* "+(res.length?"Reserve? Neem de plek over in de app.":"Wie doet er mee?"));
- uit.push(b.price>0?"💶 "+money(cents16(b)/100)+" p.p. aan "+unitName(b)+", Tikkie "+(b.tikkie?"staat in de app":"volgt"):"💶 Geboekt door "+unitName(b)+", kosten volgen");
- return uit
-}
-
-function bookedMessage33(m){
- const r=roster(m),units=bookingUnits(m).filter(b=>b.booker),twee=units.length>1,res=r.confirmedWait.map(naam33),lines=["🎾 *Baan geboekt: "+dt(m.date)+"*"];
- for(const b of units)lines.push(...(twee?["","*"+(b.n===1?"Eerste":"Tweede")+" baan*"]:[]),...baan33(b,m,twee?[]:res));
- const extra=(i,t)=>{const wie=Object.values(signals13).filter(x=>x.match===m.id&&people[x.actor]?.active&&m.signups?.[x.actor]&&x.flags?.includes(i)).map(x=>nameOf(x.actor));if(wie.length)lines.push(t+names26(wie))};
- if(twee)lines.push("");
- if(res.length)lines.push("🔄 Reserve: "+names26(res));
- extra(5,"🎒 Ballen mee: ");extra(3,"🚗 Kan rijden: ");
- if(lines.at(-1)==="")lines.pop();
- const tot=units.map(b=>b.deadline).filter(x=>x&&new Date(x)>Date.now()).sort()[0];
- lines.push("","*Kun je niet?* Meld je "+(tot?"uiterlijk "+dt(tot.slice(0,10))+" om "+tot.slice(11,16):"op tijd")+" af in de app"+(res.length?", dan kan "+(res.length>1?"een reserve":res[0])+" meedoen.":" en regel een vervanger. Er is nog geen reserve."));
- return lines.join("\n")
-}
-
-/* de boeker ziet wat er nog mist, zodat niemand er later naar hoeft te vragen */
-function mist33(m){
- return bookingUnits(m).filter(b=>b.booker&&canBook(m,b.n)).map(b=>{const x=[!court28(b)&&!b.note&&"baannummer",!(b.price>0)&&"prijs",!b.deadline&&"annuleertijd"].filter(Boolean);return x.length?'<div class="mist33"><span><b>Nog niet ingevuld'+(isSecond(m)?" bij baan "+b.n:"")+'</b>'+E(cap13(names26(x)))+'</span>'+B("Invullen","book",m.id+"|"+b.n,"outline")+'</div>':""}).join("")
-}
-
-function whatsappPreview(t,title="Delen in WhatsApp",boven=""){lastWhatsApp=t;modal(head(title)+boven+'<div class="bubble26">'+E(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>")+'</div><a class="biglink wa26" href="https://wa.me/?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener noreferrer">Open WhatsApp</a><div class="actions9">'+B("Kopiëren","copywa","","outline")+B("Anders delen","nativewa","","outline")+'</div>')}
-
-async function share(id){const m=matches[id];if(m)whatsappPreview(shareMessage({...m,id}),undefined,mist33({...m,id}))}
-
-function weekShare(){const end=shift(today(),7),ms=list20().filter(m=>m.date<end).sort((a,b)=>a.date.localeCompare(b.date));const text=["🎾 *PADELMATEN · WEEKOVERZICHT*","",...ms.flatMap(m=>{const r=roster(m),n=r.players.length,cap=seatCount24(m);return ["*"+cap13(dt(m.date))+"*",(m.booker?"✓ "+m.time+" · "+m.club:n===cap?"Compleet, nog boeken":(cap-n)+" plek"+(cap-n===1?"":"ken")+" vrij")+" · "+n+"/"+cap,r.players.length?r.players.map(p=>p.name).join(", "):"",r.wait.length?"Reserve: "+r.wait.map(p=>p.name).join(", "):"",""].filter((x,i,a)=>x||i===a.length-1)}),ms.length?"Wie haakt er nog aan? 🎾":"Nog geen speelavonden gepland. Wie heeft er zin in padel?"].join("\n");whatsappPreview(text,"Weekoverzicht delen")}
-
 async function setCancelled(id,cancelled){if(!admin())throw Error("Alleen de beheerder kan dit doen.");const m=matches[id];if(!m)return;if(cancelled&&bookingUnits({...m,id}).some(b=>b.booker&&(locked25(b)||hasPayment25(b))))throw Error("Een speelavond met bevestigde kosten blijft in de historie.");if(cancelled&&!confirm("Speelavond naar archief verplaatsen? De echte baan wordt NIET geannuleerd."))return;if(online)await db.runTransaction(async tx=>{const ref=matchRef(id),fresh=(await tx.get(ref)).data();if(cancelled&&bookingUnits({...fresh,id}).some(b=>b.booker&&(locked25(b)||hasPayment25(b))))throw Error("Deze afrekening is gewijzigd of afgesloten.");tx.update(ref,{cancelled})});else m.cancelled=cancelled;await recordActivity(cancelled?"match-archive":"match-restore",m.date,id);if(cancelled){undoMatchId=id;tab="home";focusMatch="";notice("Speelavond gearchiveerd. Herstel via Beheer.")}else{undoMatchId="";notice("Speelavond hersteld.")}
 }
 

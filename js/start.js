@@ -68,6 +68,7 @@ document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if
  if(a==="daystatus"){let [d,v]=id.split("|");actionWork(()=>setAvailable(d,v,{absolute:true}));return}
  if(a==="migratechoices"){actionWork(migrateChoices);return}
  if(a==="weekshare"){weekShare();return}
+ if(a==="watekst"){tekstVenster34(id||"geboekt");return}
  if(a==="copywa"){copy(lastWhatsApp);return}
  if(a==="nativewa"){shareText(lastWhatsApp);return}
  if(a==="notifytest"){actionWork(requestTestPush);return}
