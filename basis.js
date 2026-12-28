@@ -1,0 +1,85 @@
+"use strict";
+/* Algemene hulpjes: meldingen op het scherm, vensters, delen, weergave */
+
+function notice(t){const el=$("toast"),bad=/mislukt|fout|niet gelukt|kan niet|ongeldig|verlopen|geen recht|geweigerd|niet bereikbaar|probeer opnieuw/i.test(t);el.className="status toast25 "+(bad?"error25":"");el.innerHTML='<span class="toastMark25" aria-hidden="true">'+(bad?"!":"✓")+'</span><span>'+E(String(t).replace(/^✓\s*/,''))+'</span>';el.style.display="flex";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",4000)}
+
+/* fouttekst voor op het scherm: nooit technische taal */
+function errtextStap1(e){if(["TypeError","ReferenceError","RangeError"].includes(e?.name))return "Er ging iets mis in de app. Probeer het nog eens.";return (e?.code?e.code+" — ":"")+(e?.message||String(e))}
+
+function errtext(e){return ["permission-denied","aborted","failed-precondition"].includes(e?.code)?"Opslaan lukte niet. Controleer je internet en probeer het nog eens.":["unavailable","deadline-exceeded"].includes(e?.code)?"Geen verbinding. Probeer het zo nog eens.":errtextStap1(e)}
+
+async function actionWork(fn){if(busyc)return;if(geenNet()){notice(GEEN_NET);return}busyc++;try{await fn();render()}catch(e){notice(errtext(e));const dialog=$("modal");if(dialog?.open){let error=dialog.querySelector(".dialogerror");if(!error){error=document.createElement("p");error.className="dialogerror alert";error.setAttribute("role","alert");dialog.prepend(error)}error.textContent=errtext(e)}console.error(e);meldFout(e,"knop")}finally{busyc--}}
+
+function requireName(){if(waiting32()){notice(waiting32());return false}if(removedAccount101){notice("Je profiel is definitief uit deze groep verwijderd.");return false}if(!personal()){showAuth();return false}if(!me()?.name){notice("Vul eerst je naam in.");$("nameInput")?.focus();window.scrollTo({top:0,behavior:"smooth"});return false}if(!active()){notice("Je profiel is uitgeschakeld. Vraag de beheerder.");return false}return true}
+
+function photoSafe(v){try{let u=new URL(v);return u.protocol==="https:"&&/^lh[0-9]+[.]googleusercontent[.]com$/.test(u.hostname)&&!u.username&&!u.password?u.href:""}catch{return ""}}
+
+function googleAvatar(){const p=authUser?.providerData?.find(x=>x.providerId==="google.com");return photoSafe(p?.photoURL||authUser?.photoURL||"")}
+
+function avatarMarkupStap1(p={},fallback="",sizeClass=""){const a=avatarTypes.includes(p.avatar)?p.avatar:"initials",pic=photo131(Object.keys(people).find(k=>people[k]===p))||(!p.avatar?photoSafe(p.photo):""),emoji={ball:"🎾",star:"⭐"}[a];return '<span class="avatar '+a+" "+sizeClass+'">'+(pic?'<img src="'+E(pic)+'" alt="" referrerpolicy="no-referrer" loading="lazy">':a==="racket"?'<img src="pm200-192.png" alt="Padelracket">':E(emoji||(p.name||fallback||"?").slice(0,2).toUpperCase()))+'</span>'}
+
+function avatarMarkup(p={},fallback="",size=""){
+ const who=Object.keys(people).find(k=>people[k]===p),face=who&&photo131(who);
+ if(face)return '<span class="avatar pic28 '+size+'"><img src="'+short28(who,face)+'" alt="" decoding="sync"></span>';
+ const html=avatarMarkupStap1(p,fallback,size);
+ if(/<img src="(?!pm200)/.test(html))return html.replace('class="avatar','class="avatar pic28');
+ if(p.avatar==="ball")return '<span class="avatar ball '+size+'"><img src="'+IMG26.ball+'" alt="Padelbal"></span>';
+ return html.replace('class="avatar initials','class="avatar initials tint28 t'+tint28(who||p.name||fallback))}
+
+function nameOf(id){return people[id]?.name||"Oud-speler"}
+
+function stamp(t){return typeof t==="number"?t:t?.toMillis?.()??(t?.seconds||0)*1000}
+
+function safeLink(u){try{let x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch{return ""}}
+
+function waiting32(){
+ if(!online||!root||!personal()||removedAccount101)return ''
+ if(loadFailure32)return loadFailure32
+ if(!mirrorReady.players)return 'Je profiel ophalen…'
+ if(active()&&!mirrorReady.matches)return 'Je speelavonden ophalen…'
+ return ''
+}
+
+function failed32(label,e){
+ loadFailure32=label+' laden lukt niet.'
+ console.error(e);render()
+}
+
+function modal(markup){if($("modal").open)$("modal").close();$("modal").innerHTML=markup;$("modal").showModal()}
+
+function head(title){return `<div class="row dialoghead"><h2>${E(title)}</h2>${B("×","close","","light")}</div>`}
+
+function escICS(t){return String(t).replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;")}
+
+function timeICS(d,t){return d.replace(/-/g,"")+"T"+t.replace(":","")+"00"}
+
+function file(name,content,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+
+function release(id){let m=matches[id],n=Number($("lead-"+id).value),t=$("release-"+id).value;if(!Number.isInteger(n)||n<1||n>60||!t)return notice("Vul een termijn en tijd in.");let d=shift(m.date,-n);if(d<today())return notice("Deze verwachte termijn is al open. Bekijk de clubsite.");agendaFile([{uid:id+"-release",start:timeICS(d,t),duration:10,title:"Padelbaan zoeken: "+m.date,desc:"Verwachte vrijgave: "+sources11[club11].url,alarm:5}],"boekingsalarm-"+m.date)}
+
+async function copy(t){try{await navigator.clipboard.writeText(t);notice("Gekopieerd")}catch{prompt("Kopieer de tekst:",t)}}
+
+function loadScript(src){return new Promise((res,rej)=>{let el=document.createElement("script");el.src=src;el.onload=res;el.onerror=()=>rej(Error("Firebase kan niet worden geladen."));document.head.appendChild(el)})}
+
+async function shareText(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}}awaitShareText=t;await copy(t);notice("Bericht gekopieerd. Open WhatsApp en plak in jullie groep.")}
+
+function mode14(){return "light"}
+
+function theme13(){
+ const dark=mode14()==="dark";
+ document.documentElement?.setAttribute("data-theme",dark?"dark":"light");
+ document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',dark?"#1e1721":"#fff8ef");
+ const btn=$("toggle14");if(typeof logo20Ready!=="undefined"&&logo20Ready)logo20(3);if(btn)btn.textContent=dark?"Lichte modus":"Donkere modus"
+}
+
+function motion14(){return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches}
+
+function buzz14(){if(motion14())try{window.navigator?.vibrate?.(12)}catch{}}
+
+function tick13(){const el=$("timer13");if(!el?.dataset?.start)return;const minutes=Math.ceil((Date.parse(el.dataset.start)-Date.now())/60000);el.textContent=minutes>0?"Over "+(minutes>=1440?Math.floor(minutes/1440)+" d ":"")+Math.floor(minutes%1440/60)+" u "+minutes%60+" min":"Nu bezig"}
+
+function dateLabel25(d){return dt(d,{weekday:"short"}).replace(/\./g,"").toUpperCase()+" "+Number(d.slice(-2))+" "+dt(d,{month:"short"}).replace(/\./g,"").toUpperCase()}
+
+function group13(rows){return '<section class="links13">'+rows.map(([t,i,a,id])=>`<button data-action="${a}" data-id="${E(id)}">${icon13(i)}<span>${E(t)}</span><b>›</b></button>`).join("")+'</section>'}
+
+function short28(u,d){const c=urlPic28.get(u);if(c?.d===d)return c.url;try{const b=atob(d.slice(d.indexOf(",")+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);const url=URL.createObjectURL(new Blob([a],{type:"image/jpeg"}));urlPic28.set(u,{d,url});return url}catch{return d}}

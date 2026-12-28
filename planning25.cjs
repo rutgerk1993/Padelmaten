@@ -6,7 +6,7 @@ const dayMs=d=>Date.parse(d+"T12:00:00Z");
 const week=d=>Math.floor((dayMs(d)-((new Date(dayMs(d)).getUTCDay()+6)%7)*86400000)/86400000);
 function specKey(m,n=1){const p=m.proposal25?.[n];return (p?.time||"18:00–20:00")+"/"+(p?.duration||m.duration||90)}
 function validConfirm(m,u,n=1){return !!m.signups?.[u]&&m.confirmed25?.[u]?.[n]===specKey(m,n)}
-function pref(people,u){const p=people[u]?.playPrefs25||{};return {max:[1,2,3,4,5,6,7].includes(p.max)?p.max:1,rest:p.rest!==false}}
+function pref(people,u){const p=people[u]?.playPrefs25||{};return {max:[1,2,3,4,5,6,7].includes(p.max)?p.max:7,rest:p.rest===true}}
 function eligible(m,u,people,today,allMatches){
  const p=pref(people,u),existing=Object.entries(allMatches).filter(([id,o])=>id!==m.id&&!o.cancelled&&(validConfirm(o,u)||validConfirm(o,u,2)||o.booker&&rosters({...o,id},people,today,{}).players.some(a=>payer(a)===u))).map(([,o])=>o.date);
  return !existing.some(d=>d===m.date||p.rest&&Math.abs(dayMs(d)-dayMs(m.date))===86400000)&&existing.filter(d=>week(d)===week(m.date)).length<p.max
@@ -24,8 +24,8 @@ function rosters(m,people,today,allMatches={}){
   const first=all.filter(p=>seeds.has(p.key)).sort((a,b)=>seeds.get(a.key)-seeds.get(b.key)),rest=all.filter(p=>!seeds.has(p.key)),promoted=[];
   all=[...first,...promoted,...rest.filter(p=>!promoted.includes(p))]
  }else if(!m.booker){
-  const scarcity=u=>Object.entries(allMatches).filter(([id,o])=>!o.cancelled&&!o.booker&&o.date>=today&&o.signups?.[u]&&eligible({...o,id},u,people,today,allMatches)).length;
-  const selected=available.filter(p=>p.old||validConfirm(m,p.key)||eligible(m,p.key,people,today,allMatches)).sort((a,b)=>Number(validConfirm(m,b.key))-Number(validConfirm(m,a.key))||scarcity(a.key)-scarcity(b.key)||a.at-b.at||a.key.localeCompare(b.key));
+  // wie het eerst Ik kan zei, houdt zijn plek (zelfde regel als in de app)
+  const selected=available.filter(p=>p.old||validConfirm(m,p.key)||eligible(m,p.key,people,today,allMatches)).sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key));
   all=[];let pending=[];for(const p of selected){const next=bundle(p);if(next.length===2&&all.length%4===3)pending.push(...next);else all.push(...next);if(all.length%4===0&&pending.length)all.push(...pending.splice(0))}all.push(...pending)
  }
  const capacity=m.capacity||4;
@@ -52,4 +52,11 @@ function confirmationPlan(m,r,n=1){const a=candidates(m,r,n),seats=n===2?4:(m.ca
 }
 function debtors(b){const out=new Map;for(const p of b.players||[]){const k=payer(p);if(!out.has(k))out.set(k,{...p,key:k,old:p.guest?false:p.old,shares25:0});out.get(k).shares25++}return [...out.values()]}
 function cents(b,u){const ds=debtors(b),p=ds.find(x=>x.key===u);if(!p)return 0;const total=Math.round(Number(b.price)*100),base=Math.floor(total/b.seats),responsible=ds.some(x=>x.key===b.booker)?b.booker:ds[0]?.key;return base*p.shares25+(u===responsible?total-base*b.seats:0)}
-module.exports={rosters,payer,validConfirm,specKey,candidates,ready,confirmationPlan,debtors,cents};
+/* Wie "Ik kan" zei en nog niet is meegeteld. Een zelf ingestelde limiet blijft gelden. */
+function autoConfirms(matches,people,today){
+ const all=Object.fromEntries(Object.entries(matches).map(([id,m])=>[id,{...m}])),out=[],todo=[];
+ for(const [id,m] of Object.entries(all))if(!m.cancelled&&m.date>=today&&!(m.paid||[]).length&&!(m.legacyPaid||[]).length)for(const [u,t] of Object.entries(m.signups||{}))if(people[u]?.active===true&&!(validConfirm(m,u,1)&&validConfirm(m,u,2)))todo.push({id,u,t:stamp(t)});
+ for(const {id,u} of todo.sort((a,b)=>a.t-b.t||a.id.localeCompare(b.id))){const m=all[id];if(!eligible({...m,id},u,people,today,all))continue;m.confirmed25={...(m.confirmed25||{}),[u]:{1:specKey(m,1),2:specKey(m,2)}};out.push({id,u})}
+ return out
+}
+module.exports={autoConfirms,rosters,payer,validConfirm,specKey,candidates,ready,confirmationPlan,debtors,cents};

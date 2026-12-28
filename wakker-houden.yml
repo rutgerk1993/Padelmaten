@@ -1,0 +1,24 @@
+# GitHub zet geplande taken uit als er 60 dagen niets in de map verandert.
+# Deze taak zet ze elke week opnieuw aan, zodat dat niet gebeurt.
+name: PadelMaten wakker houden
+on:
+  schedule:
+    - cron: '41 4 * * 2'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  wakker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          for taak in padelmeldingen.yml wakker-houden.yml; do
+            gh api -X PUT "repos/$REPO/actions/workflows/$taak/enable"
+            echo "$taak staat aan"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}

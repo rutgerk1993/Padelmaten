@@ -1,0 +1,43 @@
+name: PadelMaten reservekopie
+on:
+  workflow_dispatch:
+    inputs:
+      actie:
+        description: Wat wil je doen?
+        type: choice
+        default: proef
+        options:
+          - proef
+          - maken
+          - terugzetten
+      datum:
+        description: 'Datum van de kopie, bijvoorbeeld 2027-01-15. Leeg = de nieuwste'
+        required: false
+      bevestiging:
+        description: 'Alleen bij terugzetten: typ TERUGZETTEN'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: padelmaten-meldingen
+  cancel-in-progress: false
+
+jobs:
+  kopie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix automation --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node automation/reservekopie.cjs "$ACTIE" "$DATUM"
+        env:
+          ACTIE: ${{ inputs.actie }}
+          DATUM: ${{ inputs.datum }}
+          BEVESTIG: ${{ inputs.bevestiging }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PADEL_GROUP: ${{ secrets.PADEL_GROUP }}

@@ -1,0 +1,66 @@
+# Draait bij elke upload. Slaagt alles, dan gaat de update live.
+# Live zetten vanaf hier werkt pas als bij Settings > Pages de bron op "GitHub Actions" staat.
+name: PadelMaten controle en live zetten
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: padelmaten-live
+  cancel-in-progress: true
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix tests --no-audit --no-fund --ignore-scripts
+      - run: npx --prefix tests playwright-core install --with-deps chromium
+      - run: node --test tests/planning.test.cjs tests/meldingen.test.cjs tests/aanmelden.test.cjs tests/volgorde.test.cjs tests/robot.test.cjs
+      - run: node --test tests/app.browser.cjs
+      - run: node --test tests/schermen.browser.cjs
+
+  live:
+    needs: controle
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - id: bron
+        run: |
+          soort=$(gh api "repos/$REPO/pages" --jq .build_type 2>/dev/null || echo onbekend)
+          echo "soort=$soort" >> "$GITHUB_OUTPUT"
+          if [ "$soort" != workflow ]; then echo "::notice::De controle is geslaagd. GitHub zet de site nu nog zelf live. Zet bij Settings > Pages de bron op GitHub Actions om alleen gecontroleerde updates live te zetten."; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+      - if: steps.bron.outputs.soort == 'workflow'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: steps.bron.outputs.soort == 'workflow'
+        run: |
+          mkdir _site
+          cp -r index.html herstel.html omzetten.html manifest.json firebase-messaging-sw.js firebase-config.js push-config.js radar-config.js pm200-*.png padelmaten-icon.png css js assets _site/
+      - if: steps.bron.outputs.soort == 'workflow'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - if: steps.bron.outputs.soort == 'workflow'
+        uses: actions/deploy-pages@v4
