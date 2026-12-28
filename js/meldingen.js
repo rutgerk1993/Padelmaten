@@ -44,7 +44,7 @@ function agree26(){
  clearTimeout(auto26);auto26=setTimeout(async()=>{
   if(!loaded||booting30||!personal()||!active()||!mirrorReady.matches)return;
   for(const m of allUpcoming()){
-   if(!m.signups?.[uid]||validConfirm25(m,uid,1)&&validConfirm25(m,uid,2)||!fits25(m,uid)||bookingUnits(m).some(b=>b.paid?.includes(uid)))continue;
+   if(wens36.has(m.date)||!m.signups?.[uid]||validConfirm25(m,uid,1)&&validConfirm25(m,uid,2)||!fits25(m,uid)||bookingUnits(m).some(b=>b.paid?.includes(uid)))continue;
    const key=m.id+"|"+stamp(m.signups[uid])+"|"+specKey25(m,1)+"|"+specKey25(m,2);if(tried26.has(key))continue;tried26.add(key);
    try{await mutate25(m.id,async x=>x.signups?.[uid]?{match:{confirmed25:{...(x.confirmed25||{}),[uid]:{1:specKey25(x,1),2:specKey25(x,2)}}}}:{})}catch(e){console.warn("Aanmelding wordt later verwerkt",e?.code||"")}
   }
@@ -53,9 +53,12 @@ function agree26(){
 
 function bell26(){const b=document.querySelector(".bell101");if(!b)return;const on=off26();b.classList.toggle("off26",on);b.setAttribute("aria-label",on?"Meldingen staan uit. Zet ze aan":"Meldingen")}
 
+/* dezelfde uitleg bij het welkom en bij de bel */
+function stappen36(){return '<ol class="stap36"><li>Tik in Safari op het deelicoon, het vierkant met de pijl omhoog. Zie je dat niet, tik dan eerst op de drie puntjes.</li><li>Kies <b>Zet op beginscherm</b>.</li><li>Laat <b>Open als webapp</b> aan staan en tik op <b>Voeg toe</b>.</li></ol>'}
+
 function pushSheet26(){
  const denied="Notification" in window&&Notification.permission==="denied";
- const body=ios26()?'<p>Op je iPhone werken meldingen alleen vanaf je beginscherm:</p><ol><li>Tik onderin Safari op het deelicoon.</li><li>Kies <b>Zet op beginscherm</b>.</li><li>Open PadelMaten via het nieuwe icoon en tik op de bel.</li></ol>':denied?'<p>Je telefoon blokkeert meldingen van PadelMaten. Zet ze aan bij de instellingen van je telefoon, onder Meldingen, en open de app opnieuw.</p>':'<p>Je krijgt een seintje als jullie met vier zijn, als er een baan is geboekt of als er een plek vrijkomt.</p>'+B("Meldingen aanzetten","pushon","","wide");
+ const body=ios26()?'<p>Op je iPhone werken meldingen alleen vanaf je beginscherm:</p>'+stappen36()+'<p>Open PadelMaten daarna via het nieuwe icoon, log in en tik op de bel.</p>':denied?'<p>Je telefoon blokkeert meldingen van PadelMaten. Zet ze aan bij de instellingen van je telefoon, onder Meldingen, en open de app opnieuw.</p>':'<p>Je krijgt een seintje als jullie met vier zijn, als er een baan is geboekt of als er een plek vrijkomt.</p>'+B("Meldingen aanzetten","pushon","","wide");
  modal(head("Zet je meldingen aan")+'<div class="push26"><div class="note26" aria-hidden="true"><img src="pm200-192.png" alt=""><span><b>🎾 Jullie zijn compleet!</b>Zondag met Chris, Dani, Bo en jij</span></div>'+body+B("Bekijk je meldingen","profile","feed","quiet10")+'</div>')
 }
 

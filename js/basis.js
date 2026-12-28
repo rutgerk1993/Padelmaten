@@ -16,11 +16,11 @@ let lang35=0;
 function hooguit35(p,sec=10){let t,n=0;return Promise.race([p,new Promise((ok,no)=>{t=setInterval(()=>{if(++n>=(lang35?90:sec))no(Error(TRAAG35))},1000)})]).finally(()=>clearInterval(t))}
 async function klus35(fn){lang35++;try{return await fn()}finally{lang35--}}
 
-async function actionWork(fn){if(busyc)return;if(geenNet()){notice(GEEN_NET);return}busyc++;try{const werk=Promise.resolve().then(fn);werk.catch(()=>{});await hooguit35(werk);render()}catch(e){notice(errtext(e));const dialog=$("modal");if(dialog?.open){let error=dialog.querySelector(".dialogerror");if(!error){error=document.createElement("p");error.className="dialogerror alert";error.setAttribute("role","alert");dialog.prepend(error)}error.textContent=errtext(e)}console.error(e);meldFout(e,"knop")}finally{busyc--}}
+async function actionWork(fn){if(busyc)return;if(geenNet()){notice(GEEN_NET);return}busyc++;try{const werk=wachtEcht36().then(()=>wens36.size?row27:0).then(fn);werk.catch(()=>{});await hooguit35(werk);render()}catch(e){notice(errtext(e));const dialog=$("modal");if(dialog?.open){let error=dialog.querySelector(".dialogerror");if(!error){error=document.createElement("p");error.className="dialogerror alert";error.setAttribute("role","alert");dialog.prepend(error)}error.textContent=errtext(e)}console.error(e);meldFout(e,"knop")}finally{busyc--}}
 
-function requireName(){if(waiting32()){notice(waiting32());return false}if(removedAccount101){notice("Je profiel is definitief uit deze groep verwijderd.");return false}if(!personal()){showAuth();return false}if(!me()?.name){notice("Vul eerst je naam in.");$("nameInput")?.focus();window.scrollTo({top:0,behavior:"smooth"});return false}if(!active()){notice("Je profiel is uitgeschakeld. Vraag de beheerder.");return false}return true}
+function requireName(){if(waiting32()&&!voorlopig36){notice(waiting32());return false}if(removedAccount101){notice("Je profiel is definitief uit deze groep verwijderd.");return false}if(!personal()){showAuth();return false}if(!me()?.name){notice("Vul eerst je naam in.");$("nameInput")?.focus();window.scrollTo({top:0,behavior:"smooth"});return false}if(!active()){notice("Je profiel is uitgeschakeld. Vraag de beheerder.");return false}return true}
 
-function photoSafe(v){try{let u=new URL(v);return u.protocol==="https:"&&/^lh[0-9]+[.]googleusercontent[.]com$/.test(u.hostname)&&!u.username&&!u.password?u.href:""}catch{return ""}}
+function photoSafe(v){if(!v)return "";try{let u=new URL(v);return u.protocol==="https:"&&/^lh[0-9]+[.]googleusercontent[.]com$/.test(u.hostname)&&!u.username&&!u.password?u.href:""}catch{return ""}}
 
 function googleAvatar(){const p=authUser?.providerData?.find(x=>x.providerId==="google.com");return photoSafe(p?.photoURL||authUser?.photoURL||"")}
 
@@ -53,7 +53,7 @@ function failed32(label,e){
  console.error(e);render()
 }
 
-function modal(markup){if($("modal").open)$("modal").close();$("modal").innerHTML=markup;$("modal").showModal();/* niet meteen een ring om het kruisje */$("modal").tabIndex=-1;if(document.activeElement?.dataset?.action==="close")$("modal").focus({preventScroll:true})}
+function modal(markup){if($("modal").open)$("modal").close();$("modal").innerHTML=markup;$("modal").style.transform="";vuil36=false;$("modal").showModal();/* niet meteen een ring om het kruisje */$("modal").tabIndex=-1;if(document.activeElement?.dataset?.action==="close")$("modal").focus({preventScroll:true})}
 
 function head(title){return `<div class="row dialoghead"><h2>${E(title)}</h2>${B("×","close","","light")}</div>`}
 
@@ -80,7 +80,7 @@ function theme13(){
  const btn=$("toggle14");if(typeof logo20Ready!=="undefined"&&logo20Ready)logo20(3);if(btn)btn.textContent=dark?"Lichte modus":"Donkere modus"
 }
 
-function motion14(){return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches}
+function motion14(){return !kalm36&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches}
 
 function buzz14(){if(motion14())try{window.navigator?.vibrate?.(12)}catch{}}
 

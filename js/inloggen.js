@@ -248,11 +248,12 @@ function replay20(){
 
 function clear27(){email29='';secret27='';role27='';name27='';body27.innerHTML=''}
 
-async function pmEnter(guest){
+async function pmEnter(guest,kort=false){
  if(!startPM.open||leaving20||!loaded||busy27)return
  leaving20=true;choice20=false;dock27.inert=true
  try{
- if(motion14()&&startPM.animate){
+ if(kort&&motion14())await startPM.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out'}).finished.catch(()=>{})
+ else if(motion14()&&startPM.animate){
  const from=startPM.querySelector('.mark27'),to=$('brand20').querySelector('canvas'),a=from.getBoundingClientRect(),b=to.getBoundingClientRect()
  if(a.width&&b.width)from.animate([{translate:'0px 0px',scale:1},{translate:(b.left+b.width/2-a.left-a.width/2)+'px '+(b.top+b.height/2-a.top-a.height/2)+'px',scale:b.width/a.width}],{duration:540,easing:'cubic-bezier(.33,0,.2,1)'})
  await startPM.animate([{opacity:1},{opacity:.97,offset:.36},{opacity:0}],{duration:540,easing:'ease-in-out'}).finished.catch(()=>{})
@@ -284,7 +285,8 @@ function page27(step){
  const nameField=value=>'<label>Naam<input autocomplete="username" required name="name" maxlength="40" value="'+E(value)+'"></label>'
  const index=['name','role','pin','repeat'].indexOf(step)
  let html=step==='welcome'?'':'<div class="step27">'+btn(pijl31(true)+'Terug','back','back27')+'<small>'+(index<0?'PadelMaten':(index+1)+' / 4')+'</small></div>'
- if(step==='welcome')html+=btn('Aanmelden','login','go27')+btn('Registreren','guide')
+ if(step==='welcome')html+=(ios26()?btn('Zet op je beginscherm','scherm','go27')+'<p class="hint36">Doe dit eerst. Daarna log je maar één keer in.</p>'+btn('Aanmelden','login'):btn('Aanmelden','login','go27'))+btn('Registreren','guide')
+ if(step==='scherm')html+='<h1>Op je beginscherm</h1>'+stappen36()+'<p>Daarna open je PadelMaten via het nieuwe icoon en log je daar in.</p>'+btn('Doorgaan zonder icoon','welcome','option27')
  if(step==='guide')html+='<h1>Zo werkt het</h1>'+[['Kies je avonden','Kies Ik kan in Planning en tik je dagen aan. Je staat direct ingeschreven.'],['Twijfel je nog?','Met Misschien kom je op de reservelijst.'],['Met z’n vieren?','Een speler boekt bij de club en zet de tijd en locatie bij de speelavond.']].map(([t,d])=>'<p class="guide27"><b>'+t+'</b>'+d+'</p>').join('')+btn('Maak mijn profiel','name','go27')
  if(step==='forgot')html+='<h1>Pincode vergeten?</h1><p>Gebruik het e-mailadres van je profiel. Controleer het adres voordat je de link aanvraagt.</p><form id="form27">'+emailField29(email29)+next('Herstellink sturen')+'</form><small>Google gekoppeld? Log daarmee in. Kies in je profiel E-mail en pincode → Nieuwe pincode via Google.</small>'+btn('Inloggen met Google','google','option27')+btn('Oud account zonder e-mail','legacy','back27')
  if(step==='sent')html+='<h1>Herstel aangevraagd</h1><p class="hint30">'+E(email29)+'</p><p>Alleen een gekoppeld adres kan de mail ontvangen. Kijk ook in je spammap. Gebruik de nieuwste link en kies precies zes cijfers, ook als er ‘wachtwoord’ staat.</p><p>Geen mail? Gebruik je gekoppelde Google-account of controleer het adres.</p>'+btn('Naar aanmelden','login','go27')+btn('Inloggen met Google','google','option27')+btn('Adres controleren','forgot','back27')
@@ -335,24 +337,33 @@ async function request27(fn){
 }
 
 async function launch20(){
+ stil36=leesStil36();vroeg36=toonVoorlopig36().catch(()=>false);
+ /* na een update: geen opening, gewoon verder waar je was */
+ if(stil36&&await vroeg36){
+  document.documentElement.classList.remove('boot30');logo20(3);intro29=true;ready29=performance.now();booting30=false;zetVak36(stil36.s);render();window.scrollTo(0,stil36.y||0);
+  try{await init()}catch(err){startupError=errtext(err);root=null;loaded=true;render()}
+  return
+ }
+ const duur=opening36();
  startPM.showModal();document.documentElement.classList.remove('boot30');logo20(3);night27(3);screen20(motion14()?0:3)
- const start=performance.now();let ready=false,done=false,waiting=false
+ const start=performance.now();let ready=0,done=false,waiting=false
  const frame=t=>{
  if(done)return
- const ms=Math.max(0,t-start),dataReady=ready&&(!personal()||removedAccount101||mirrorReady.players&&(!active()||mirrorReady.matches)||!!loadFailure32||ms>=3600),progress=Math.min(dataReady?1:.95,ms/2000)
+ const ms=Math.max(0,t-start),compleet=!personal()||removedAccount101||mirrorReady.players&&(!active()||mirrorReady.matches)||!!loadFailure32,dataReady=!!voorlopig36||ready&&(compleet||performance.now()-ready>350),progress=Math.min(dataReady?1:.95,ms/duur)
  panel20.style.setProperty('--progress',progress)
- if(ms<2000&&motion14())screen20(ms/666.67)
- if(ms>=2000&&!waiting){waiting=true;screen20(3);if(!dataReady){panel20.classList.add('wait30');$('slow27').hidden=false}}
+ if(ms<duur&&motion14())screen20(3*ms/duur)
+ if(ms>=duur&&!waiting){waiting=true;screen20(3)}
+ if(ms>=Math.max(duur,1500)&&!dataReady&&$('slow27').hidden){panel20.classList.add('wait30');$('slow27').hidden=false}
  if(progress<1){requestAnimationFrame(frame);return}
-done=true;booting30=false;render();clearTimeout(slow);$('slow27').hidden=true
- if(personal()){pmEnter(false).then(()=>{try{if(sessionStorage.getItem('pm-mail-retry')){sessionStorage.removeItem('pm-mail-retry');notice('Bevestigingsmail niet verstuurd. Probeer het opnieuw via Profiel → E-mail en pincode.')}}catch{}});return}
- startPM.classList.add('ready');choice20=true;dock27.hidden=false;page27('welcome')
+ done=true;booting30=false;if(duur<1000){intro29=true;ready29=performance.now()}render();clearTimeout(slow);$('slow27').hidden=true
+ if(personal()){pmEnter(false,duur<1000).then(()=>{try{if(sessionStorage.getItem('pm-mail-retry')){sessionStorage.removeItem('pm-mail-retry');notice('Bevestigingsmail niet verstuurd. Probeer het opnieuw via Profiel → E-mail en pincode.')}}catch{}});return}
+ welkom36=false;startPM.classList.add('ready');choice20=true;dock27.hidden=false;page27('welcome')
  }
  const slow=setTimeout(()=>{$('slow27').hidden=false},9500)
  requestAnimationFrame(frame)
  try{await init()}catch(err){startupError=errtext(err);root=null;loaded=true;render()}
- if(!root){booting30=false;done=true;clearTimeout(slow);render();startPM.close();return}
- ready=true
+ if(!root){booting30=false;done=true;clearTimeout(slow);render();if(startPM.open)startPM.close();return}
+ ready=performance.now()
 }
 
 function registration22(){

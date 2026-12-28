@@ -49,7 +49,7 @@ document.addEventListener("click",e=>{
 })
 for(const ev of ["focus","pageshow"])window.addEventListener(ev,()=>setTimeout(checkReturn33,250));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(checkReturn33,250)})
-document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if(!b)return;e.preventDefault();let a=b.dataset.action,id=b.dataset.id;if(a.endsWith("25")){action25(a,id);return}if(["mode21","date21","split21"].includes(a))return extra21(a,id);if(a.endsWith("34")){act34(a,id);return}if(a.endsWith("33")){handle33(a,id);return}if(a.endsWith("20")){handle20(a,id);return}
+document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if(!b)return;if(!e.target.classList?.contains("tik36"))e.preventDefault();let a=b.dataset.action,id=b.dataset.id;const was36=naam36();if(was36==="tab|"+tab)tabPlek36[tab]=window.scrollY;if(nogNiet36()&&!VRIJ36.has(a)&&!startPM.open){later36(b);return}klikNa36++;if(a.endsWith("25")){action25(a,id);return}if(["mode21","date21","split21"].includes(a))return extra21(a,id);if(a.endsWith("34")){act34(a,id);return}if(a.endsWith("33")){handle33(a,id);return}if(a.endsWith("20")){handle20(a,id);return}
  if(["tab","profile","detailback","show","all13","find11","live16"].includes(a))empty20="";
  if(a.endsWith("16")){action16(a,id);return}if(a.endsWith("15")){action15(a,id);return}if(a.endsWith("13")){action13(a,id);return}if(a==="tab"||a==="profile"){if($("toast").querySelector('[data-action="undo12"]'))$("toast").style.display="none";livePage16="";expanded16="";all131=false;week13="";offset15=0;choice15="";}
  if(a==="claim12"||a==="free12"){actionWork(()=>claim12(id,a==="free12"));return}
@@ -65,7 +65,7 @@ document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if
  if(a==="detailback"){focusMatch="";render();window.scrollTo(0,back20);back20=0;animate15("#card15");return}
  if(a==="attendance"){actionWork(()=>markAttendance(id));return}
  if(a==="selectday"){selectedDay=id;monthCursor=id.slice(0,7);focusMatch="";tab="planning";render();return}
- if(a==="daystatus"){let [d,v]=id.split("|");actionWork(()=>setAvailable(d,v,{absolute:true}));return}
+ if(a==="daystatus"){let [d,v]=id.split("|");kiesWerk36(()=>setAvailable(d,v,{absolute:true}));return}
  if(a==="migratechoices"){actionWork(()=>klus35(migrateChoices));return}
  if(a==="weekshare"){weekShare();return}
  if(a==="watekst"){tekstVenster34(id||"geboekt");return}
@@ -104,7 +104,7 @@ document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if
  if(a==="duration11"){duration11=Number(id);render();return}
  if(a==="club11"){club11=Number(id);render();return}
  if(a==="report11"){club11=Number(id);report11();return}
- if(a==="tab"){paint="view";route12=false;if(id==="radar"){clubMode21=false;status21="";return11={tab,id:focusMatch};day11=selectedDay||today();duration11=matchAt(day11)?.duration||90}tab=id;focusMatch="";if(id==="me")profilePage="main";render();window.scrollTo(0,0);return}
+ if(a==="tab"){paint="view";route12=false;if(id==="radar"){clubMode21=false;status21="";return11={tab,id:focusMatch};day11=selectedDay||today();duration11=matchAt(day11)?.duration||90}tab=id;focusMatch="";if(id==="me")profilePage="main";const y36=id==="me"||id==="radar"?0:tabPlek36[id]||0;render();if(was36==="tab|"+id)window.scrollTo({top:0,behavior:motion14()?"smooth":"auto"});else window.scrollTo(0,y36);return}
  if(a==="filter"){filter=id;render();return}
  if(a==="paint"){paint=paint===id?"view":id;render();return}
  if(a==="reload"){location.reload();return}
@@ -144,8 +144,8 @@ document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if
  if(a==="import"){actionWork(()=>klus35(importOld));return}
  if(a==="onbetaald35"){actionWork(()=>onbetaald35(id));return}
  if(a==="paid"){const [mid,u,num]=id.split("|"),b=by13(mid,+num);if(!b||b.booker!==uid||raw16(b,{key:u}))return notice("Alleen de boeker kan een open ontvangst definitief bevestigen.");if(!confirm("Heb je de ontvangst van "+money(due16(b,u))+" op je rekening gecontroleerd?"))return;actionWork(()=>paid(id));return}
- if(a==="join"){actionWork(()=>join(id));return}
- if(a==="dayjoin"){actionWork(()=>join("",id));return}
+ if(a==="join"){kiesWerk36(()=>join(id));return}
+ if(a==="dayjoin"){kiesWerk36(()=>join("",id));return}
  if(a==="availability"){if(!requireName())return;selectedDay=id;let selected=paint;if(selected==="view"){render();return}const run=async()=>{await setAvailable(id,selected);render()};availabilityQueue=availabilityQueue.then(run).catch(e=>notice(errtext(e)));return}
 });
 let availabilityQueue=Promise.resolve();
@@ -201,7 +201,7 @@ let gesture34=null,suppress34=0;
 document.addEventListener("touchstart",e=>{
  release34();if(e.touches.length!==1||tab!=="home"||$("modal").open||focusMatch||livePage16)return;
  const t=e.touches[0],card=e.target.closest?.("#card15");
- if(card&&!e.target.closest?.(".ops28")&&t.clientX>20&&t.clientX<window.innerWidth-20)gesture34={x:t.clientX,y:t.clientY,card};
+ if(card&&!e.target.closest?.(".ops28")&&t.clientX>=24&&t.clientX<window.innerWidth-20)gesture34={x:t.clientX,y:t.clientY,card};
 
 },{passive:true});
 document.addEventListener("touchmove",e=>{
@@ -248,8 +248,10 @@ const icons13={home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',planning:'M4 5H20V21H4ZM
 const icon13=k=>svg13(icons13[k]||icons13.more), cap13=s=>s[0].toUpperCase()+s.slice(1),date13=d=>cap13(dt(d,{weekday:"long",day:"numeric",month:"short"}).replace(/\./g,""));
 let cards13={},teams13={},signals13={},expanded13=false,week13="",edit13="",pick13=-1,draft13=[],draftStamp13="",mode13="auto";
 try{mode13=localStorage.getItem(online?"pm-theme":"pm-theme-demo")||"auto"}catch{}
+/* de rand van het scherm is van de telefoon: terugvegen en vooruitvegen */
+const midden36=e=>e.touches[0].clientX>=24&&e.touches[0].clientX<=innerWidth-24;
 let touch14=null;
-document.addEventListener("touchstart",e=>{touch14=paint==="view"&&e.touches.length===1&&e.target.closest(".calendar10")?e.touches[0]:null},{passive:true});
+document.addEventListener("touchstart",e=>{touch14=paint==="view"&&e.touches.length===1&&e.target.closest(".calendar10")&&midden36(e)?e.touches[0]:null},{passive:true});
 document.addEventListener("touchcancel",()=>touch14=null);
 document.addEventListener("touchend",e=>{
  const p=touch14;touch14=null;if(!p||e.touches.length||!e.target.closest(".calendar10"))return;
@@ -264,7 +266,7 @@ const one13=id=>matches[id]?{...matches[id],id}:null;
 setInterval(tick13,30000);
 let offset15=0,choice15="",touch15=null,lastSwipe15=0;
 document.addEventListener("change",e=>{if(e.target.id==="choose15"){choice15=e.target.value;week13=matches[choice15]?.date||week13;render()}});
-document.addEventListener("touchstart",e=>{touch15=e.touches.length===1&&e.target.closest("#strip15")?e.touches[0]:null},{passive:true});
+document.addEventListener("touchstart",e=>{touch15=e.touches.length===1&&e.target.closest("#strip15")&&midden36(e)?e.touches[0]:null},{passive:true});
 document.addEventListener("touchcancel",()=>touch15=null);
 document.addEventListener("touchend",e=>{
  const p=touch15;touch15=null;if(!p||e.touches.length)return;
@@ -274,7 +276,7 @@ document.addEventListener("touchend",e=>{
 },{passive:false});
 let empty20="",back20=0;
 let finger20=null
-document.addEventListener('touchstart',e=>{finger20=e.touches.length===1&&e.target.closest('.hero20,.head26')&&!e.target.closest('button')?e.touches[0]:null},{passive:true})
+document.addEventListener('touchstart',e=>{finger20=e.touches.length===1&&e.target.closest('.hero20,.head26')&&!e.target.closest('button')&&midden36(e)?e.touches[0]:null},{passive:true})
 document.addEventListener('touchend',e=>{if(!finger20)return;const x=finger20.clientX-e.changedTouches[0].clientX,y=finger20.clientY-e.changedTouches[0].clientY;finger20=null;if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)swipeDetail25(x>0)},{passive:true})
 let all131=false;
 const reactions13=["👍","🔥","🍻","Ik kan rijden","Ik wil meerijden","Ik neem ballen mee","Ik blijf hangen","Ik ben iets later"];
@@ -308,7 +310,7 @@ body27.addEventListener('click',e=>{
  if(b.dataset.role){role27=b.dataset.role;page27('pin');return}
  if(k==='google'||k==='link'){request27(()=>googleLogin(k==='link'?'link':'login'));return}
  if(k==='forgot'){email29=body27.querySelector('input[name=email]')?.value||email29}
- if(k==='back'){page27(({forgot:'login',sent:'login',legacy:'login',guide:'welcome',login:'welcome',name:'guide',role:'name',pin:'role',repeat:'pin'})[step27]);return}
+ if(k==='back'){page27(({forgot:'login',sent:'login',legacy:'login',guide:'welcome',scherm:'welcome',login:'welcome',name:'guide',role:'name',pin:'role',repeat:'pin'})[step27]);return}
  if(k){if(k==='login'||k==='guide')name27='';page27(k)}
 })
 body27.addEventListener('submit',e=>{
@@ -338,7 +340,7 @@ document.addEventListener('pointermove',e=>{
 })
 document.addEventListener('pointerdown',e=>{
  const el=e.target.closest?.('[data-action="availability"]');
- if(!el||el.disabled||paint==='view'||busyc||!e.isPrimary||e.button!==0)return;
+ if(!el||el.disabled||paint==='view'||busyc||!e.isPrimary||e.button!==0||e.clientX<16)return;
  drag21={id:e.pointerId,v:paint,nodes:new Map};addDay21(el)
 })
 document.addEventListener('pointermove',e=>{
@@ -453,7 +455,7 @@ document.addEventListener("change",e=>{const f=e.target.form;if(f?.id==="bookfor
 let row27=Promise.resolve();
 const want27=new Map;
 const pause27=ms=>new Promise(r=>setTimeout(r,ms));
-const inRow27=fn=>{if(geenNet())return Promise.reject(Error(GEEN_NET));const werk=()=>hooguit35(Promise.resolve().then(fn),20),p=row27.then(werk,werk);row27=p.catch(()=>{});return p};
+const inRow27=fn=>{if(geenNet())return Promise.reject(Error(GEEN_NET));const werk=()=>hooguit35(wachtEcht36().then(fn),20),p=row27.then(werk,werk);row27=p.catch(()=>{});return p};
 /* ---------- LiveScore: een kwartier eerder open, een kwartier langer door ---------- */
 const EARLY27=900000,LATE27=15;
 const late27=s=>Math.max(LATE27,s?.extra||0);
@@ -509,7 +511,7 @@ document.addEventListener("click",e=>{
 });
 let wacht31=0;
 document.addEventListener("change",e=>{const f=e.target.form;if(f?.id!=="preferencesform")return;if(geenNet()){notice(GEEN_NET);e.target.checked=!e.target.checked;return}if(!me())return;
- const v=new FormData(f).getAll("club");me().favoriteClubs=v;clearTimeout(wacht31);wacht31=setTimeout(()=>savePersonalPreferences(v).catch(x=>notice(errtext(x))),500)});
+ const v=new FormData(f).getAll("club");me().favoriteClubs=v;clearTimeout(wacht31);wacht31=setTimeout(()=>wachtEcht36().then(()=>savePersonalPreferences(v)).catch(x=>notice(errtext(x))),500)});
 document.addEventListener("change",e=>{const f=e.target.form;if(f?.id==="notifyform"){const v=Object.fromEntries(new FormData(f));inRow27(()=>again27(()=>saveNotificationPrefs(v))).catch(x=>{notice(errtext(x));render()})}});
 /* ---------- uitslagkaart ---------- */
 let blob28=null;

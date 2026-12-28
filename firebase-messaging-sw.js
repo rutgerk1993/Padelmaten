@@ -1,6 +1,6 @@
 /* Draait op de achtergrond: toont meldingen en bewaart de app, zodat hij ook zonder internet opent.
    Geen geheimen in dit bestand. */
-const VERSIE = "35", KAST = "padelmaten-" + VERSIE;
+const VERSIE = "36", KAST = "padelmaten-" + VERSIE;
 const FIREBASE = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
 
 /* ---------- de app bewaren ---------- */
@@ -40,17 +40,20 @@ self.addEventListener("fetch", event => {
   const url = new URL(vraag.url), basis = new URL(self.registration.scope);
   const eigen = url.origin === basis.origin && url.pathname.startsWith(basis.pathname), pad = url.pathname.slice(basis.pathname.length);
 
-  /* de pagina: eerst het internet, anders de bewaarde versie. De groepscode wordt niet bewaard. */
+  /* de pagina: heel even op het internet wachten, anders meteen de bewaarde versie. De app kijkt zelf of er een nieuwere is.
+     De groepscode wordt niet bewaard, en alleen een pagina van deze versie, zodat pagina en bestanden bij elkaar horen. */
   if (vraag.mode === "navigate") {
     if (!eigen || !["", "index.html"].includes(pad)) return;
     event.respondWith((async () => {
       const kast = await caches.open(KAST);
-      try {
-        const r = await metTijd(fetch(vraag), 6000);
-        if (r.ok) event.waitUntil(kast.put("./index.html", r.clone()));
+      const oud = await kast.match("./index.html"), net = fetch(vraag).then(async r => {
+        if (r.ok) { const kopie = r.clone(), tekst = await r.clone().text(); if (tekst.includes('data-versie="' + VERSIE + '"')) await kast.put("./index.html", kopie); }
         return r;
+      });
+      event.waitUntil(net.catch(() => {}));
+      try {
+        return await metTijd(net, oud ? 900 : 15000);
       } catch (e) {
-        const oud = await kast.match("./index.html");
         if (oud) return oud;
         throw e;
       }
@@ -66,10 +69,13 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const kast = await caches.open(KAST), sleutel = eigen ? pad + url.search : vraag.url, oud = await kast.match(sleutel);
     if (vast && oud) return oud;
-    try {
-      const r = await fetch(vraag);
+    const net = fetch(vraag).then(r => {
       if (r.ok || r.type === "opaque") event.waitUntil(kast.put(sleutel, r.clone()));
       return r;
+    });
+    event.waitUntil(net.catch(() => {}));
+    try {
+      return await (oud ? metTijd(net, 900) : net);
     } catch (e) {
       if (oud) return oud;
       throw e;
@@ -96,6 +102,14 @@ self.addEventListener("notificationclick", event => {
     return self.clients.openWindow(target);
   })());
 });
+/* het getal op het icoon; de app zet het weer goed zodra je hem opent */
+async function tel() {
+  try {
+    const kast = await caches.open("pm-teller"), oud = await kast.match("teller"), n = (oud ? +(await oud.text()) || 0 : 0) + 1;
+    await kast.put("teller", new Response(String(n)));
+    await self.navigator.setAppBadge?.(n);
+  } catch (e) {}
+}
 /* telefoons zonder meldingen moeten de app nog wel kunnen bewaren */
 try {
   self.window = self;
@@ -105,6 +119,7 @@ try {
   firebase.initializeApp(self.PADEL_CONFIG);
   firebase.messaging().onBackgroundMessage(payload => {
     const d = payload.data || {};
+    tel();
     return self.registration.showNotification(d.title || "PadelMaten", {
       body: d.body || "Er is een update in jullie planning.",
       icon: new URL("padelmaten-icon.png", self.registration.scope).href,

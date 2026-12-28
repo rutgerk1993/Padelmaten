@@ -129,7 +129,7 @@ function action15(a,d){
  const m=selectMatch15(d),old=signupKind(m),value=a==="yes15"?"yes":a==="maybe15"?"maybe":"";
  if(old==="yes"||(!value&&old!=="maybe"))return;
  week13=d;
- actionWork(async()=>{
+ kiesWerk36(async()=>{
  if(await setAvailable(d,value,{matchId:m?.id,absolute:true})){
  
  }
@@ -180,7 +180,7 @@ function home20(list,week,d,next,tasks){
  <div><span class="pill28">${closed?"Gesloten":m&&n?status25(m):"Wie doet er mee?"}</span>
  <h2 class="${dt(d,{day:"numeric",month:"long"}).length>10?"lang31":""}">${E(cap13(dt(d,{weekday:"long"})))}<br>${E(dt(d,{day:"numeric",month:"long"}))}</h2><strong>${b?.booker?E(b.time):'Tijd en plek volgen'}</strong>
  <div class="location28">${b?.booker||place20(m)!=="Locatie volgt"?E(place20(m)):""}</div></div>
- <div class="team28"><div class="faces28">${faces}</div>${kind==="yes"&&r?.wait.some(p=>p.key===uid)?'<span class="reserve21" data-who="'+E(uid)+'">'+avatarMarkup(me())+' Reserve</span>':""}<b>${n} van ${cap} spelers${r?.wait.length?' · '+r.wait.length+' reserve':''}</b></div>
+ <div class="team28"><div class="faces28">${faces}</div>${kind==="yes"&&r?.wait.some(p=>p.key===uid)?'<span class="reserve21" data-who="'+E(uid)+'">'+avatarMarkup(me())+' Reserve</span>':""}<b>${n} van ${cap} spelers${r?.wait.length?' · '+r.wait.length+' reserve':''}</b>${wacht36(d)}</div>
  <div class="ops28">${b?.booker&&current23(b)?follow29(b):""}${act}${!closed&&personal()&&kind!=="yes"?B(kind==="maybe"?"Misschien intrekken":"Misschien",kind==="maybe"?"clear15":"maybe15",d,"outline"):""}</div></section>`)+
  ` ${!closed&&!b?.booker?nextAction34(m):""}
  </div><div class="side18">`+
@@ -216,7 +216,7 @@ function vacant20(){
 
 function handle20(a,id){
  if(a==="brand20"){
- tab="home";profilePage="main";all131=route12=false;paint="view";offset15=0;
+ tab="home";profilePage="main";all131=route12=false;tabPlek36={};paint="view";offset15=0;
  selectedDay=focusMatch=empty20=livePage16=expanded16=week13=choice15="";return11=null;
  render();window.scrollTo(0,0);replay20();return}
  if(a==="courts20")return openSearch24(id,matchAt(id))
@@ -227,12 +227,12 @@ function handle20(a,id){
   tab="planning";empty20=focusMatch=livePage16="";route12=false;all131=false;selectedDay=guestDay=id;monthCursor=id.slice(0,7);render();window.scrollTo(0,0);return
  }
  if(a==="newyes20"||a==="newmaybe20"){
-  actionWork(async()=>{if(await setAvailable(id,a==="newyes20"?"yes":"maybe",{absolute:true})){
+  kiesWerk36(async()=>{if(await setAvailable(id,a==="newyes20"?"yes":"maybe",{absolute:true})){
    if(empty20===id){week13=id;const found=matchAt(id);if(found){empty20="";focusMatch=found.id}}
   }});return
  }
  if(a==="maybe20"||a==="unmaybe20"){
-  const m=matches[id];if(m)actionWork(()=>setAvailable(m.date,a==="maybe20"?"maybe":"",{matchId:id,absolute:true}))
+  const m=matches[id];if(m)kiesWerk36(()=>setAvailable(m.date,a==="maybe20"?"maybe":"",{matchId:id,absolute:true}))
  }
 }
 

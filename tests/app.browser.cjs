@@ -89,16 +89,19 @@ test('alleen recente avonden laden, oudere pas op verzoek, open rekeningen altij
  assert.ok(await o.X(k=>!!matches[k],'day-'+oud));await o.page.locator('#nav [data-id="costs"]').click();await o.page.getByText('Dani').first().waitFor();
 });
 
-test('zonder internet: laatste planning zien, niet wijzigen, daarna weer live',{timeout:90000},async t=>{
+test('zonder internet: laatste planning zien, een keuze wordt bewaard',{timeout:90000},async t=>{
  const d=groepsdata();d[basis+'matches/day-'+dag(2)]=avond(dag(2),['u2','u3','u4']);
  const o=await start({docs:d,sw:true});t.after(o.stop);await o.klaar();
  await tot(o,()=>kluis('readonly',s=>s.get(group)).then(x=>!!x?.uid,()=>false));
- await tot(o,async()=>{const k=(await caches.keys())[0];if(!k)return false;const n=(await (await caches.open(k)).keys()).length;return n>25&&!!navigator.serviceWorker.controller});
+ await tot(o,async()=>{const k=(await caches.keys()).find(k=>k.startsWith('padelmaten-'));if(!k)return false;const n=(await (await caches.open(k)).keys()).length;return n>25&&!!navigator.serviceWorker.controller});
  assert.ok(!(await o.X(async()=>(await Promise.all((await caches.keys()).map(async k=>(await (await caches.open(k)).keys()).map(r=>r.url)))).flat().join(' '))).includes(groep),'groepscode staat in de bewaarde bestanden');
  await o.ctx.setOffline(true);o.server.closeAllConnections();await new Promise(r=>o.server.close(r));
  await o.page.reload();await o.klaar();await o.page.getByText(/Geen internet\. Dit is de planning van/).waitFor();
  for(const tab of ['planning','costs','home'])await o.page.locator('#nav [data-id="'+tab+'"]').click();
- await o.page.getByRole('button',{name:/Ik kan/}).first().click();await o.page.getByText('Wijzigen kan zodra je weer verbinding hebt').waitFor();
+ await o.page.getByRole('button',{name:/Ik kan/}).first().click();await o.page.getByText('Wacht op internet, je keuze is bewaard').first().waitFor();
+ assert.equal(await o.X(()=>kluis('readonly',s=>s.get(rijSleutel36())).then(x=>x.a.length)),1);
+ await o.page.reload();await o.klaar();await o.page.getByText('Wacht op internet, je keuze is bewaard').first().waitFor();
+ await o.X(()=>actionWork(()=>{throw Error('mag niet')}));await o.page.getByText('Dit kan zodra je weer verbinding hebt').waitFor();
  assert.deepEqual(o.fouten,[]);
 });
 

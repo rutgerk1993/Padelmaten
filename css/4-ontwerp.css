@@ -387,3 +387,35 @@ html body #toast.status{background:var(--wit)!important;color:var(--inkt)!import
 #view .prijs35{padding:18px!important}#view .prijs35 h3{font:700 17px/1.3 var(--tekst)!important;color:var(--inkt)!important;margin:0 0 6px!important}#view .prijs35 .mist33{display:flex;align-items:center;gap:12px;padding:8px 0}#view .prijs35 .mist33 span{flex:1;min-width:0;font:400 15px/1.35 var(--tekst);color:var(--grijs)}#view .prijs35 .mist33 b{display:block;color:var(--inkt)}#view .prijs35 .mist33 button{flex:none;width:auto!important;min-height:44px;margin:0!important;padding:0 16px!important}
 #modal .dialoghead,#modal .row.dialoghead{flex-wrap:nowrap!important;align-items:flex-start}#modal .dialoghead h2{flex:1;min-width:0}#modal .dialoghead button{flex:none}
 #modal .weg35 p{margin:0 0 14px!important;font:400 16px/1.45 var(--tekst)!important;color:var(--inkt)!important}#modal .weg35 button{margin-top:4px!important}
+
+
+/* ===== 36: voelt als een iPhone-app ===== */
+/* letters van 16 punten of groter: dan zoomt een iPhone niet in bij het typen */
+:is(#view,#modal,#identity,#welcome27,#gate172) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([name=price]),select,textarea){font-size:16px!important}
+:is(#view,#modal) :is(input[type=date],input[type=time],input[type=datetime-local]){min-width:0;max-width:100%}
+.bk27 .own27 input{width:140px}
+/* tikken en vasthouden zoals in een app: geen grijze flits, geen tekst selecteren op knoppen */
+button,summary,.topbar,.bottom{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* ruimere raakvlakken rond kleine knoppen, zonder dat je er iets van ziet */
+html .topbar .topactions :is(.bell101,.headeravatar101){position:relative;overflow:visible}html .topbar .headeravatar101 img{border-radius:inherit}
+html .topbar .topactions :is(.bell101,.headeravatar101)::before{content:"";position:absolute;inset:-5px -3px}
+#view .head15 button{position:relative}#view .head15 button::before{content:"";position:absolute;inset:-3px -5px}
+/* terwijl de echte gegevens nog komen */
+button.bezig36{animation:bezig36 1s ease-in-out infinite alternate}@keyframes bezig36{to{opacity:.55}}
+.wacht36{display:block;margin-top:4px;font:700 14px/1.35 var(--tekst)!important;color:var(--aub)!important}
+.geraamte36{display:grid;gap:14px;padding-top:6px}.geraamte36 i{display:block;border-radius:14px;background:#4a2b5214}
+.geraamte36 .r36{width:46%;height:22px}.geraamte36 .w36{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.geraamte36 .w36 i{height:70px}.geraamte36 .k36{height:372px;border-radius:28px}.geraamte36 .l36{height:64px}
+@media(prefers-reduced-motion:no-preference){.geraamte36{animation:bezig36 1.1s ease-in-out .3s infinite alternate}}
+/* het streepje bovenaan een venster: omlaag vegen sluit het */
+#modal{overscroll-behavior:contain;will-change:auto}
+@media(pointer:coarse){#modal::before{content:"";position:absolute;z-index:9;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:9px;background:#4a2b5233}}
+/* toetsenbord open: het venster past erboven en de menubalk is even weg */
+html.toets36 .bottom{visibility:hidden}
+html.toets36 #modal{max-height:calc(100dvh - var(--toets36) - 14px)!important;margin-bottom:var(--toets36)!important}
+/* onzichtbare schakelaar over de knop: geeft op een iPhone een tikje */
+button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;border:0!important;outline:0!important}
+/* uitleg voor het beginscherm */
+#welcome27 .hint36{margin:-2px 0 10px;font-size:15px;line-height:1.4;text-align:center}
+.stap36{margin:0 0 14px;padding-left:24px;text-align:left;font-size:16px;line-height:1.45}.stap36 li{margin-bottom:10px}
+#welcome27 #body27>:is([data-to=scherm],.hint36){grid-column:1/-1}#welcome27 #body27>.hint36{color:#321f34!important;opacity:1;font-weight:600}
+#welcome27 h1:focus{outline:0}

@@ -1,11 +1,11 @@
 "use strict";
-/* Zonder internet: de laatste planning blijft op de telefoon staan en is dan te bekijken, niet te wijzigen */
+/* Zonder internet: de laatste planning blijft op de telefoon staan. Aan- en afmelden kan, de rest is dan alleen te bekijken */
 
 let zonderNet=null,bewaarKlok=0,bewaardOp=0;
 
 function geenNet(){return online&&(!!zonderNet||navigator.onLine===false)}
 
-const GEEN_NET="Geen internet. Wijzigen kan zodra je weer verbinding hebt.";
+const GEEN_NET="Geen internet. Dit kan zodra je weer verbinding hebt.";
 
 /* tijden uit de database worden gewone getallen, zodat ze bewaard kunnen worden */
 function platteStand(x){if(x===null||typeof x!=="object")return x;if(typeof x.toMillis==="function")return x.toMillis();if(Array.isArray(x))return x.map(platteStand);return Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==undefined&&typeof v!=="function").map(([k,v])=>[k,platteStand(v)]))}
@@ -22,44 +22,43 @@ function kluis(mode,fn){
 function bewaarStraks(){
  if(!online||zonderNet||!loaded||booting30||!root||!personal()||!active()||!mirrorReady.matches||navigator.onLine===false||bewaarKlok)return;
  bewaarKlok=setTimeout(async()=>{
-  bewaarKlok=0;if(!personal()||!active()||!mirrorReady.matches||zonderNet)return;
-  try{await kluis("readwrite",s=>s.put(platteStand({at:Date.now(),uid,naam:authUser?.displayName||"",root,people,matches,cards13,teams13,signals13,totals131,sessions16,offsets16,claims12,pays12,changes34,tellers}),group))}catch{}
+  bewaarKlok=0;if(voorlopig36)return;if(!personal()||!active()||!mirrorReady.matches||zonderNet)return;
+  try{await kluis("readwrite",s=>s.put(platteStand({at:Date.now(),uid,naam:authUser?.displayName||"",root,people:bronP36||people,matches:bron36||matches,cards13,teams13,signals13,totals131,sessions16,offsets16,claims12,pays12,changes34,tellers}),group))}catch{}
   bewaardOp=Date.now();onthoudOpen()
  },Math.max(2500,bewaardOp+20000-Date.now()))
 }
 
-function wisStand(){return kluis("readwrite",s=>s.delete(group)).catch(()=>{})}
+function wisStand(){return kluis("readwrite",s=>{s.delete(rijSleutel36());return s.delete(group)}).catch(()=>{})}
 
 /* geeft true als er een bewaarde planning is om te tonen */
 async function toonBewaard(){
- let d;try{d=await kluis("readonly",s=>s.get(group))}catch{}
- if(!d?.uid||!d.people?.[d.uid]?.active||!d.matches)return false;
- uid=d.uid;authUser={uid,isAnonymous:false,displayName:d.naam,providerData:[],getIdToken:async()=>{throw Error(GEEN_NET)}};
- root=d.root;people=d.people;matches=d.matches;cards13=d.cards13||{};teams13=d.teams13||{};signals13=d.signals13||{};totals131=d.totals131||{};sessions16=d.sessions16||{};offsets16=d.offsets16||{};claims12=d.claims12||{};pays12=d.pays12||{};changes34=d.changes34||{};tellers=d.tellers||{};
- mirrorReady.players=mirrorReady.matches=true;startupError="";zonderNet={at:d.at};loaded=true;netBalk();wachtOpNet();
+ const d=await leesStand36();if(!d)return false;
+ legStand36(d);
+ mirrorReady.players=mirrorReady.matches=true;startupError="";voorlopig36=0;zonderNet={at:d.at};loaded=true;await laadWachtrij36();netBalk();wachtOpNet();
  return true
 }
 
 function netBalk(){
  let el=document.getElementById("netbalk30");
- if(!geenNet()){el?.remove();return}
+ const traag=!!voorlopig36&&performance.now()>5000;
+ if(!geenNet()&&!traag){el?.remove();return}
  if(!el){el=document.createElement("div");el.id="netbalk30";el.setAttribute("role","status");document.querySelector("body>main")?.prepend(el)}
- const t=zonderNet&&new Date(zonderNet.at),dag=t&&iso(t)===today()?"":t&&dt(iso(t),{weekday:"short",day:"numeric",month:"short"})+" ";
- el.textContent=t?"Geen internet. Dit is de planning van "+dag+t.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})+".":"Geen internet. Wat je ziet kan verouderd zijn."
+ const t=(zonderNet||traag)&&new Date(zonderNet?.at||voorlopig36),dag=t&&iso(t)===today()?"":t&&dt(iso(t),{weekday:"short",day:"numeric",month:"short"})+" ";
+ el.textContent=t?(traag&&!geenNet()?"Verbinding maken…":"Geen internet.")+" Dit is de planning van "+dag+t.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})+".":"Geen internet. Wat je ziet kan verouderd zijn."
 }
 
 /* zodra er weer verbinding is, opent de app opnieuw met de echte gegevens */
 function wachtOpNet(){
  const kijk=async()=>{
   if(!zonderNet)return;
-  try{const r=await fetch("manifest.json?net="+Date.now(),{cache:"no-store"});if(r.ok&&!$("modal").open){location.reload();return}}catch{}
+  try{const r=await fetch("manifest.json?net="+Date.now(),{cache:"no-store"});if(r.ok&&!bezig35()){herlaad36();return}}catch{}
   setTimeout(kijk,15000)
  };
  setTimeout(kijk,15000)
 }
 
 window.addEventListener("offline",netBalk);
-window.addEventListener("online",()=>{if(zonderNet)location.reload();else netBalk()});
+window.addEventListener("online",()=>{if(zonderNet&&!bezig35())herlaad36();else netBalk()});
 
 /* de app zelf op de telefoon bewaren; hetzelfde bestand regelt ook de meldingen */
 function bewaarApp(){
@@ -88,5 +87,5 @@ function onthoudOpen(){
 
 function haalOuder(){
  if(!online||ouderKlaar||!vanafDag||!groupRef||zonderNet||!active())return Promise.resolve();
- return ouderBezig??=groupRef.collection("matches").where("date","<",vanafDag).get().then(s=>{oudereAvonden=mapSnapshot(s);ouderKlaar=true;matches={...oudereAvonden,...matches};if(s.size)render()},e=>{ouderBezig=null;throw e})
+ return ouderBezig??=groupRef.collection("matches").where("date","<",vanafDag).get().then(s=>{oudereAvonden=mapSnapshot(s);ouderKlaar=true;echteMatches36({...oudereAvonden,...(bron36||matches)});if(s.size)render()},e=>{ouderBezig=null;throw e})
 }

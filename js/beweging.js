@@ -98,7 +98,7 @@ async function reload21(){
 
 function art26(card){
  if(!card||card.querySelector(".art26"))return;
- const free=!card.querySelector('.faces28 [data-who="'+uid+'"]')&&card.querySelector(".faces28 .empty"),el=document.createElement("div");
+ tikje36(card);const free=!card.querySelector('.faces28 [data-who="'+uid+'"]')&&card.querySelector(".faces28 .empty"),el=document.createElement("div");
  el.className="art26";el.setAttribute("aria-hidden","true");el.innerHTML='<img class="racket26" src="'+IMG26.racket+'" alt="">'+(free?'<img class="ball26" src="'+IMG26.ball+'" alt="">':"");card.prepend(el)
 }
 
@@ -163,18 +163,18 @@ function kies31(d){
  const van=box26(oud);oud?.setAttribute("aria-pressed","false");nieuw.setAttribute("aria-pressed","true");glij31(van,nieuw)
 }
 
-function throw26(card,n,by,from,ms){
+function throw26(card,n,by,from,ms,veer=""){
  kies31(n.d);
  const w=card.offsetWidth*1.22;busy26(ms+60);
  play26(n.card,[{transform:n.card.style.transform||"translate3d(0,10px,0) scale(.95)"},{transform:"none"}],ms,0,"cubic-bezier(.22,1,.36,1)","both");
- const a=play26(card,[{transform:from||"none"},{transform:"translate3d("+(-by*w)+"px,10px,0) rotate("+(-by*9)+"deg)"}],ms,0,from?"cubic-bezier(.2,.6,.4,1)":"cubic-bezier(.5,0,.6,1)","both"),done=()=>{if($("card15")===card)swap26(card,n)};
+ const a=play26(card,[{transform:from||"none"},{transform:"translate3d("+(-by*w)+"px,10px,0) rotate("+(-by*9)+"deg)"}],ms,0,veer||from?veer||"cubic-bezier(.2,.6,.4,1)":"cubic-bezier(.5,0,.6,1)","both"),done=()=>{if($("card15")===card)swap26(card,n)};
  a?a.finished.then(done,done):done()
 }
 
 function settle26(g,v){
  const go=g.under&&(Math.abs(g.x)>g.card.offsetWidth*.26||Math.abs(v)>.25&&Math.sign(v)===Math.sign(g.x)),w=g.card.offsetWidth*1.22,now=g.card.style.transform;deck26=null;suppress34=Date.now()+380;
- if(go)return throw26(g.card,g.under,g.by,now,Math.max(160,Math.min(280,(w-Math.abs(g.x))/Math.max(Math.abs(v),1.3))));
- busy26(300);g.card.style.transform="";const u=g.under?.card,end=()=>{g.card.classList.remove("drag26");u?.classList.add("wait26")},a=play26(g.card,[{transform:now},{transform:"none"}],280);a?a.finished.then(end,end):end()
+ if(go)return throw26(g.card,g.under,g.by,now,Math.min(340,duur36(w-Math.abs(g.x),v)),veer36(v,w-Math.abs(g.x)));
+ busy26(300);g.card.style.transform="";const u=g.under?.card,end=()=>{g.card.classList.remove("drag26");u?.classList.add("wait26")},a=play26(g.card,[{transform:now},{transform:"none"}],duur36(g.x*2.2,v),0,veer36(Math.sign(v)===Math.sign(g.x)?0:v,g.x));a?a.finished.then(end,end):end()
 }
 
 /* kaart groeit door tot de speeldag, en krimpt weer terug: alleen schalen en vervagen */
@@ -386,17 +386,17 @@ function dagWissel35(){
  if(selectedDay&&selectedDay<nu&&selectedDay>=was)selectedDay="";if(guestDay<nu)guestDay="";if(week13<nu)week13="";
  if(!bezig35())render()
 }
-function bezig35(){return $("modal").open||!!livePage16||busyc>0||!!edit13||!!document.activeElement?.matches?.("input,textarea,select")}
+function bezig35(){return $("modal").open||!!livePage16||busyc>0||!!edit13||[...wens36.values()].some(w=>!w.klaar&&!w.wacht)||!!document.activeElement?.matches?.("input,textarea,select")}
 async function kijkVersie35(){
  if(!online||!loaded||booting30||document.hidden||geenNet()||Date.now()-keek35<300000)return;keek35=Date.now();
  try{
   const t0=Date.now(),r=await fetch(location.pathname,{cache:"no-store"});if(!r.ok)return;const tekst=await r.text(),v=versie35(tekst);
   const d=Date.parse(r.headers.get("date")||"")+(+r.headers.get("age")||0)*1000,scheef=Math.round((t0-d)/60000);
   if(Math.abs(scheef)>=10&&!klok35){klok35=1;notice("De klok van je telefoon loopt "+(Math.abs(scheef)>=120?Math.round(Math.abs(scheef)/60)+" uur":Math.abs(scheef)+" minuten")+(scheef>0?" voor":" achter")+". Zet de tijd op automatisch, anders klopt de planning niet.")}
-  if(v>+VERSIE&&!bezig35())location.reload()
+  if(v>+VERSIE)werkBij36(v)
  }catch{}
 }
-setInterval(dagWissel35,20000);setInterval(kijkVersie35,1800000);
+setTimeout(()=>{keek35=0;kijkVersie35()},12000);setInterval(dagWissel35,20000);setInterval(kijkVersie35,1800000);
 for(const ev of ["pageshow","focus"])window.addEventListener(ev,()=>{dagWissel35();kijkVersie35()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){dagWissel35();kijkVersie35()}});
 
@@ -407,5 +407,5 @@ async function load29(){
   Promise.all([fetch(location.pathname,{cache:"no-store"}).then(r=>r.ok?r.text():""),groupRef.collection("matches").limit(1).get({source:"server"})]).then(([x])=>{clearTimeout(t);ok(x)},()=>{clearTimeout(t);no(Error(nope))})});
  await new Promise(r=>setTimeout(r,Math.max(0,950-performance.now()+t0)));
  /* staat er een nieuwe versie klaar, dan meteen die openen */
- const v=versie35(text);if(v&&v!==+VERSIE)location.reload()
+ const v=versie35(text);if(v&&v!==+VERSIE)herlaad36()
 }

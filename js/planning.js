@@ -49,10 +49,10 @@ function endDrag21(e){
  const dates=[...nodes.keys()].filter(d=>!matchAt(d)?.booker&&calendarKind(d)!==v);
  const skip=nodes.size-dates.length;
  if(!dates.length)return notice('Al gekozen of al geboekt. Wijzig een boeking per dag.');
- actionWork(async()=>{
- let saved=0;
- try{for(const d of dates)if(await setAvailable(d,v,{absolute:true}))saved++}
- catch(e){throw Error(saved+' dagen opgeslagen. '+errtext(e))}
+ kiesWerk36(async()=>{
+ /* alle dagen staan er meteen; opslaan gaat netjes na elkaar */
+ const uit=await Promise.allSettled(dates.map(d=>setAvailable(d,v,{absolute:true}))),saved=uit.filter(x=>x.value).length,mis=uit.find(x=>x.reason);
+ if(mis)throw Error(saved+' dagen opgeslagen. '+errtext(mis.reason));
  notice(saved+' dagen bijgewerkt'+(skip?' · '+skip+' al gekozen of geboekt':''))
  })
 }

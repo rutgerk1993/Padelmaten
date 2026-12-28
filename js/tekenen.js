@@ -4,6 +4,8 @@
 function renderStap1(){const frame=before21(),oldDetail=document.querySelector(".detailCard25"),oldSeats=new Set(Array.from(document.querySelectorAll(".courtScene25 [data-seat-who]"),x=>x.dataset.seatWho).filter(Boolean)),oldWidth=oldDetail?.querySelector(".progress25 i")?.style.width;renderBase21();after21(frame);if(motion14()){const detail=document.querySelector(".detailCard25");if(detail&&(!oldDetail||lastDetail25!==focusMatch)){fx21(detail,[{opacity:.15,translate:"0 12px"},{opacity:1,translate:"0 0"}],350);fx21(detail.querySelector(".courtScene25"),[{opacity:.4,scale:".98"},{opacity:1,scale:"1"}],550)}if(detail){const bar=detail.querySelector(".progress25 i");if(bar&&oldWidth!==bar.style.width)fx21(bar,[{width:oldWidth||"0%"},{width:bar.style.width}],500);for(const el of detail.querySelectorAll("[data-seat-who]"))if(el.dataset.seatWho&&!oldSeats.has(el.dataset.seatWho))fx21(el,[{opacity:0,translate:"0 12px",scale:".6"},{opacity:1,translate:"0 0",scale:"1"}],400)} }lastDetail25=focusMatch;sync23()}
 
 function renderStap2(){
+ /* niet verspringen terwijl je scrolt */
+ if(!booting30&&last26.tab===tab&&last26.focus===(focusMatch||"")&&scrolt36()){clearTimeout(pend26);pend26=setTimeout(render,180);return}
  if(calm26()){renderStap1();if(loaded&&!booting30){art26(card26());bell26();agree26()}last26={tab,focus:focusMatch||"",day:""};return}
  /* zelfde scherm, midden in een beweging: ververs direct erna */
  const left=hold26-performance.now(),same=last26.tab===tab&&last26.focus===(focusMatch||"");
@@ -36,13 +38,14 @@ function renderStap5(){const r=renderStap4.apply(this,arguments);if(!faceAsked28
 
 function render(){
  if(loaded&&personal()&&tab==="me"){haalOuder().catch(()=>{});if(["activity","feed"].includes(profilePage))volgActiviteit()}
- const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}return r}
+ echt36();const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}na36();return r}
 
 function renderBase21(){if(!loaded)return;if(booting30&&!startupError&&root)return;if(!focusMatch){edit13="";keep13=""}else if(edit13){const b=matches[focusMatch]&&by13(focusMatch,+edit13.slice(-1));if(!b||stamp13(b)!==draftStamp13){edit13="";pick13=-1}}setTimeout(tick13,0);const nav=$("nav"),view=$("view"),top=$("topactions"),ident=$("identity"),mode=$("mode"),headstatus=$("headstatus");nav.innerHTML=[["home","⌂","Home"],["planning","▦","Planning"],["costs","€","Kosten"]].map(([id,s,n])=>`<button class="${tab===id?"active":""}" data-action="tab" data-id="${id}"><span class="symbol" aria-hidden="true">${icon13(id)}</span>${n}</button>`).join("");
  nav.style?.setProperty("--tab34",String(["home","planning","costs"].indexOf(tab)));
- const pending32=waiting32()
+ const pending32=voorlopig36?"":waiting32()
  if(pending32){
   ident.innerHTML="";nav.innerHTML="";mode.textContent="";if(top)top.innerHTML=""
+  if(!loadFailure32&&(!geraamte36||performance.now()-geraamte36<8000)){if(!geraamte36)setTimeout(()=>{if(waiting32())render()},8100);view.innerHTML=geraamteHtml36();return}
   view.innerHTML='<section class="panel" role="status"><h3>'+E(pending32)+'</h3><p class="muted">'+(loadFailure32?'Controleer je verbinding en probeer het opnieuw. Blijft dit gebeuren? Vraag de beheerder om de toegangsrechten te controleren.':'Dit duurt wat langer dan normaal. Je hoeft je naam niet opnieuw in te vullen.')+'</p>'+B("Opnieuw laden","reload","", "outline")+'</section>'
   return
  }
