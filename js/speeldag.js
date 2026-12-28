@@ -51,9 +51,14 @@ function agenda18(){
 
 function agendaFile(events,name){let lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//PadelMaten//NL","CALSCALE:GREGORIAN"],stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");for(let e of events){lines.push("BEGIN:VEVENT","UID:"+e.uid+"@padelmaten","DTSTAMP:"+stamp,"DTSTART;TZID=Europe/Amsterdam:"+e.start,"DURATION:PT"+e.duration+"M","SUMMARY:"+escICS(e.title),"DESCRIPTION:"+escICS(e.desc),"BEGIN:VALARM","TRIGGER:-PT"+e.alarm+"M","ACTION:DISPLAY","DESCRIPTION:"+escICS(e.title),"END:VALARM","END:VEVENT")}lines.push("END:VCALENDAR");file(name+".ics",lines.join("\r\n")+"\r\n","text/calendar;charset=utf-8");notice("Importeer het agendabestand om de herinnering te ontvangen.")}
 
-function agenda(id){const m=matches[id];if(!m)return;const booked=bookingUnits(m).filter(b=>b.booker&&b.time),own=booked.filter(b=>b.players.some(p=>p.key===uid)),units=own.length?own:booked;if(!units.length)return notice("Er is nog geen definitieve speeltijd.");let ev=units.map(b=>({uid:id+"-"+b.n,start:timeICS(m.date,b.time),duration:m.duration,title:"Padel · "+b.club,desc:"Spelers: "+b.players.map(p=>p.name).join(", "),alarm:1440}));for(const b of units)if(b.deadline&&new Date(b.deadline)>Date.now()){let [d,t]=b.deadline.split("T");ev.push({uid:id+"-deadline-"+b.n,start:timeICS(d,t.slice(0,5)),duration:5,title:"Controleer annuleringstermijn padel",desc:"Niet automatisch geannuleerd.",alarm:1440})}agendaFile(ev,"padel-"+m.date)}
+function agenda(id){const m=matches[id];if(!m)return;const booked=bookingUnits(m).filter(b=>b.booker&&b.time),own=booked.filter(b=>b.players.some(p=>p.key===uid)),units=own.length?own:booked;if(!units.length)return notice("Er is nog geen definitieve speeltijd.");let ev=units.map(b=>({uid:id+"-"+b.n,start:timeICS(m.date,b.time),duration:m.duration,title:"Padel · "+b.club,desc:"Spelers: "+b.players.map(p=>p.name).join(", "),alarm:1440}));for(const b of units)if(b.deadline&&nlTijd35(b.deadline)>Date.now()){let [d,t]=b.deadline.split("T");ev.push({uid:id+"-deadline-"+b.n,start:timeICS(d,t.slice(0,5)),duration:5,title:"Controleer annuleringstermijn padel",desc:"Niet automatisch geannuleerd.",alarm:1440})}agendaFile(ev,"padel-"+m.date)}
 
-async function setCancelled(id,cancelled){if(!admin())throw Error("Alleen de beheerder kan dit doen.");const m=matches[id];if(!m)return;if(cancelled&&bookingUnits({...m,id}).some(b=>b.booker&&(locked25(b)||hasPayment25(b))))throw Error("Een speelavond met bevestigde kosten blijft in de historie.");if(cancelled&&!confirm("Speelavond naar archief verplaatsen? De echte baan wordt NIET geannuleerd."))return;if(online)await db.runTransaction(async tx=>{const ref=matchRef(id),fresh=(await tx.get(ref)).data();if(cancelled&&bookingUnits({...fresh,id}).some(b=>b.booker&&(locked25(b)||hasPayment25(b))))throw Error("Deze afrekening is gewijzigd of afgesloten.");tx.update(ref,{cancelled})});else m.cancelled=cancelled;await recordActivity(cancelled?"match-archive":"match-restore",m.date,id);if(cancelled){undoMatchId=id;tab="home";focusMatch="";notice("Speelavond gearchiveerd. Herstel via Beheer.")}else{undoMatchId="";notice("Speelavond hersteld.")}
+async function setCancelled(id,cancelled){if(!admin())throw Error("Alleen de beheerder kan dit doen.");const m=matches[id];if(!m)return;if(cancelled&&bookingUnits({...m,id}).some(b=>b.booker&&(locked25(b)||hasPayment25(b))))throw Error("Een speelavond met bevestigde kosten blijft in de historie.");if(cancelled){
+  const kosten=bookingUnits({...m,id}).filter(b=>b.booker&&b.price>0),gemeld=kosten.flatMap(b=>debtors25(b).filter(p=>pending12(b,p.key)).map(p=>p.name));
+  if(gemeld.length)throw Error(names26(gemeld)+(gemeld.length>1?" hebben":" heeft")+" al een betaling gemeld. Laat de boeker die eerst bevestigen of afwijzen bij Kosten.");
+  const open=kosten.reduce((n,b)=>n+debtors25(b).filter(p=>p.key!==b.booker).reduce((x,p)=>x+due16(b,p.key),0),0);
+  if(!confirm("Speelavond naar archief verplaatsen? De echte baan wordt NIET geannuleerd."+(open>0?"\n\nEr staat nog "+money(open)+" open. Die kosten verdwijnen dan uit de app. Moeten jullie de baan toch betalen, laat de avond dan staan.":"")))return
+ }if(online)await db.runTransaction(async tx=>{const ref=matchRef(id),fresh=(await tx.get(ref)).data();for(const [nu,was] of [[fresh,m],[fresh.second,m.second]])if(cancelled&&nu?.booker&&nu.booker!==was?.booker)throw Error(unitName(nu)+" heeft net een baan geboekt voor deze avond. Bekijk de avond opnieuw.");if(cancelled&&bookingUnits({...fresh,id}).some(b=>b.booker&&(locked25(b)||hasPayment25(b))))throw Error("Deze afrekening is gewijzigd of afgesloten.");tx.update(ref,{cancelled})});else m.cancelled=cancelled;await recordActivity(cancelled?"match-archive":"match-restore",m.date,id);if(cancelled){undoMatchId=id;tab="home";focusMatch="";notice("Speelavond gearchiveerd. Herstel via Beheer.")}else{undoMatchId="";notice("Speelavond hersteld.")}
 }
 
 async function importOld(){if(!online||!admin())return;if(!confirm("Oude speelavonden toevoegen? De oude namen worden als historische inschrijvingen overgenomen. Bestaande nieuwe speelavonden blijven intact."))return;let snap=await db.collection("groups").doc(group).get();if(!snap.exists)return notice("Geen oude planning gevonden.");let old=JSON.parse(snap.data().payload),n=0;for(let m of old.matches||[]){if(!dateValid(m.date)||!/^\d{2}:\d{2}$/.test(m.time))continue;let id="old-"+String(m.id||uuid()).replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,100),ref=matchRef(id),data={...blankMatch(m.date,m.time,uid),duration:[60,90,120].includes(m.duration)?m.duration:90,capacity:m.capacity===8?8:4,club:String(m.club||"Locatie flexibel").slice(0,150),booker:m.booker?uid:"",bookerLabel:String(m.booker||"").slice(0,80),price:Math.min(10000,Math.max(0,Number(m.price)||0)),deadline:String(m.deadline||"").slice(0,30),link:safeLink(m.link).slice(0,1000),note:String(m.note||"").slice(0,300),legacy:(m.players||[]).slice(0,8).map(String),legacyWait:(m.wait||[]).slice(0,40).map(String),legacyPaid:(m.paid||[]).slice(0,8).map(String)};await db.runTransaction(async tx=>{let ex=await tx.get(ref);if(!ex.exists){tx.set(ref,data);n++}})}notice(n+" oude speelavond(en) toegevoegd. Oude beschikbaarheid blijft in de originele back-up.")}
@@ -145,10 +150,10 @@ function confirmButtons25(m){return canBook(m,1)?B("Zoek een baan","find11",m.id
 
 function confirmPanel25Stap1(m){
  if(!personal()||!active()||!m.signups?.[uid])return "";
- if(m.booker)return m.bookedRoster25&&!m.second?.booker&&roster(m).firstPlayers.length<4&&roster(m).confirmedWait.some(p=>p.key===uid)?B("Ik neem de vrije plek","replace25",m.id,"wide"):"";
+ if(m.booker)return vrijeBaan35(m)&&roster(m).confirmedWait.some(p=>p.key===uid)?B("Ik neem de vrije plek","replace25",m.id,"wide"):"";
  if(!candidate25(m,uid,1))return "";
  const full=roster(m).players.length>=seatCount24(m),t=spec25(m,1).time;
- return '<div class="start26"><span>Starttijd<b>'+E(t==="18:00–20:00"?"tussen 18:00 en 20:00":t)+'</b></span>'+B("Andere tijd","time25",m.id+"|1","quiet10")+'</div>'+(full&&!readyCourt25(m,1)?'<p class="wait27">Boeken kan zodra iedereen is verwerkt. Dat duurt meestal hooguit een kwartier.</p>':"")
+ return '<div class="start26"><span>Starttijd<b>'+E(t==="18:00–20:00"?"tussen 18:00 en 20:00":t)+'</b></span>'+B("Andere tijd","time25",m.id+"|1","quiet10")+'</div>'+(full&&!readyCourt25(m,1)?'<p class="wait27">Boeken kan zodra iedereen is verwerkt. Dat duurt meestal hooguit een half uur.</p>':"")
 }
 
 function confirmPanel25(m){
@@ -165,7 +170,20 @@ async function confirm25(id,n){await mutate25(id,async(m,p,tx)=>{
  return {match:{confirmed25:{...(m.confirmed25||{}),[uid]:{...(m.confirmed25?.[uid]||{}),[n]:specKey25(m,n)}}},profile:{confirmationLedger25:{...live,[id]:{date:m.date}}}}
  });notice("Je deelname is definitief bevestigd.")}
 
-async function replace25(id){await mutate25(id,async(m,p,tx)=>{const b=bookingUnit(m,1);if(!m.booker||!m.bookedRoster25||m.second?.booker||b.players.length>=4||!m.signups?.[uid]||hasPayment25(b)||locked25(b)||!fits25(m,uid))throw Error("Deze reserveplek is niet meer beschikbaar.");if(!confirm("Meespelen om "+m.time+"?"))return {};return {match:{confirmed25:{...(m.confirmed25||{}),[uid]:{1:specKey25(m,1)}},bookedRoster25:[...b.players.map(p=>({key:p.key,at:p.at})),{key:uid,at:stamp(m.signups[uid])}]},profile:{confirmationLedger25:{...(p.confirmationLedger25||{}),[id]:{date:m.date}}}}});notice("De vrije plek is voor jou.")}
+/* op welke geboekte baan is een plek vrij */
+function vrijeBaan35(m){return m?.booker&&(m.bookedRoster25||m.second?.booker)?bookingUnits(m).find(b=>b.booker&&b.players.length<4&&!locked25(b))?.n||0:0}
+
+async function replace25(id){
+ let gevraagd=false;
+ await mutate25(id,async(m,p)=>{
+  const n=vrijeBaan35(m),b=n&&bookingUnit(m,n);
+  if(!b||!m.signups?.[uid]||!roster(m).confirmedWait.some(x=>x.key===uid)||!fits25(m,uid))throw Error("Deze reserveplek is niet meer beschikbaar.");
+  if(!gevraagd&&!confirm("Meespelen om "+b.time+(m.second?.booker?" op baan "+n:"")+"?"))return {};gevraagd=true;
+  const plekken=[...b.players.map(x=>({key:x.key,at:x.at})),{key:uid,at:stamp(m.signups[uid])}],eerste=!m.second?.booker||n===1;
+  return {match:{confirmed25:{...(m.confirmed25||{}),[uid]:{...(m.confirmed25?.[uid]||{}),1:specKey25(m,1)}},...(eerste?{bookedRoster25:plekken}:{}),...(m.second?.booker?{second:{...m.second,[n===1?"firstSeeds":"secondSeeds"]:plekken}}:{})},profile:{confirmationLedger25:{...(p.confirmationLedger25||{}),[id]:{date:m.date}}}}
+ });
+ if(gevraagd)notice("De vrije plek is voor jou.")
+}
 
 function showGuest25(id){modal(head("Gast toevoegen")+'<form id="guestForm25" data-id="'+E(id)+'"><label class="field">Naam gast<input name="name" maxlength="40" required></label><small>Je betaalt ook het aandeel van je gast.</small><button class="wide">Toevoegen</button></form>')}
 

@@ -1,7 +1,8 @@
 "use strict";
 /* Spelregels van de planning: wie speelt mee, wie staat reserve, wat is geboekt */
 
-function matchFinished(m){if(!m.date)return false;if(m.date<today())return true;const times=[m.booker?m.time:"",m.second?.booker?m.second.time:""].filter(Boolean);if(!times.length)return false;const start=new Date(start16({date:m.date,time:times.sort().at(-1)}));return !isNaN(start)&&start.getTime()+(Number(m.duration)||90)*60000<=Date.now()}
+/* een avond kan na middernacht nog bezig zijn */
+function matchFinished(m){if(!m.date)return false;if(m.date<today()&&(!m.booker||m.date!==shift(today(),-1)))return true;const times=[m.booker?m.time:"",m.second?.booker?m.second.time:""].filter(Boolean);if(!times.length)return m.date<today();const start=new Date(start16({date:m.date,time:times.sort().at(-1)}));return isNaN(start)?m.date<today():start.getTime()+(Number(m.duration)||90)*60000<=Date.now()}
 
 function roster(m){const legacy=(m.legacy||[]).map((name,i)=>({key:"legacy-"+i,name,old:true,at:0})), reserve=(m.legacyWait||[]).map((name,i)=>({key:"legacy-wait-"+i,name,old:true,at:0})),eligible=([u])=>matchFinished(m)||people[u]?.active!==false,order=(a,b)=>stamp(a[1])-stamp(b[1])||a[0].localeCompare(b[0]),sign=Object.entries(m.signups||{}).filter(eligible).sort(order).map(([key,t])=>({key,name:nameOf(key),old:false,at:stamp(t)})),may=Object.entries(m.maybeSignups||{}).filter(eligible).filter(([u])=>!Object.prototype.hasOwnProperty.call(m.signups||{},u)).sort(order).map(([key,t])=>({key,name:nameOf(key),old:false,maybe:true,at:stamp(t)}));let all=orderRoster25(m,[...legacy,...reserve,...sign]),capacity=m.capacity||4,firstPlayers=all.slice(0,capacity),secondPlayers=[],players=firstPlayers,confirmedWait=all.slice(capacity);
  if(!m.booker&&firstPlayers.length===capacity&&m.guests25?.[firstPlayers.at(-1)?.key]&&all[capacity]?.host===firstPlayers.at(-1).key){firstPlayers=firstPlayers.slice(0,-1);players=firstPlayers;confirmedWait=all.slice(firstPlayers.length)}
@@ -30,7 +31,7 @@ function sorted(){return allUpcoming().sort((a,b)=>rank(a)-rank(b)||a.date.local
 
 function canBook(m,n=1){if(!personal()||!active())return false;const b=bookingUnit({...m,id:m.id||matchId25(m)},n);const owner=n===2?m.second?.booker:m.booker;if(owner)return owner===uid&&!locked25(b);return readyCourt25(m,n)&&courtCandidates25(m,n).some(p=>payer25(p)===uid)}
 
-function urgency(m){const left=seatCount24(m)-roster(m).players.length;return !!(left>0&&[m,m.second].some(b=>b?.booker&&b.deadline&&new Date(b.deadline)-Date.now()<86400000))}
+function urgency(m){const left=seatCount24(m)-roster(m).players.length;return !!(left>0&&[m,m.second].some(b=>b?.booker&&b.deadline&&nlTijd35(b.deadline)-Date.now()<86400000))}
 
 function status(m){let left=seatCount24(m)-roster(m).players.length;if(secondReady(m))return [m.booker?"Tweede baan nodig":"2 banen mogelijk","second"];if(left===1)return ["Nog 1 speler nodig",m.booker?"hot":"warn"];if(left===0)return m.booker?[isSecond(m)?"2 banen geboekt · compleet":"Geboekt · compleet","good"]:[readyCourt25(m,1)?"Compleet · nog boeken":"Compleet · nog boeken","good"];return [left+" plekken vrij",""]}
 
@@ -56,7 +57,7 @@ function legacyChoices(){return Object.entries(me()?.availability||{}).filter(([
 // planning replaced in v10
 function raw16(b,p){const u=payer25(p);return u===b.booker||(p.old?(b.legacyPaid||[]).includes(p.name):(b.paid||[]).includes(u))}
 
-function allBookingUnits(){return Object.entries(matches).map(([id,m])=>({...m,id})).flatMap(m=>bookingUnits(m).filter(b=>b.booker&&b.price>0).map(b=>({...b,date:m.date,id:m.id,m}))).sort((a,b)=>b.date.localeCompare(a.date)||a.n-b.n)}
+function allBookingUnits(){return Object.entries(matches).map(([id,m])=>({...m,id})).filter(m=>!m.cancelled).flatMap(m=>bookingUnits(m).filter(b=>b.booker&&b.price>0).map(b=>({...b,date:m.date,id:m.id,m}))).sort((a,b)=>b.date.localeCompare(a.date)||a.n-b.n)}
 
 function historyMatches(){return Object.entries(matches).map(([id,m])=>({...m,id})).filter(m=>m.booker&&!m.cancelled&&matchFinished(m)&&bookedFor(m,uid)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))}
 
@@ -77,6 +78,9 @@ function priority25(m){const n=roster(m).players.length,c=seatCount24(m);return 
 function listOrder25(a,b){return priority25(a)-priority25(b)||a.date.localeCompare(b.date)}
 
 function start16(b){const key=b.date+"T"+b.time;let v=start16memo.get(key);if(v===undefined){v=start16raw(b);start16memo.set(key,v)}return v}
+
+/* "2027-01-05T20:00" als Nederlandse tijd, waar de telefoon ook is */
+function nlTijd35(s){return start16({date:String(s).slice(0,10),time:String(s).slice(11,16)})}
 
 function start16raw(b){const base=Date.parse(b.date+"T"+b.time+":00Z");if(!Number.isFinite(base))return NaN;const hh=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Amsterdam",hour:"2-digit",hourCycle:"h23"}).format(base));return base-((hh-new Date(base).getUTCHours()+24)%24)*3600000}
 
@@ -151,4 +155,4 @@ function shareCents25(b,u){if(!b)return 0;const p=debtors25(b).find(p=>p.key===u
 
 function hasPayment25(b){return !!b?.booker&&(!!b.paid?.length||!!b.legacyPaid?.length||debtors25(b).some(p=>p.key!==b.booker&&off16(b,p.key)?.state==="ok"))}
 
-function locked25(b){return !!b?.booker&&(Number(b.price)===0&&matchFinished(b)||Number(b.price)>0&&b.players.length===b.seats&&debtors25(b).every(p=>isPaid(b,p)))}
+function locked25(b){return !!b?.booker&&(Number(b.price)>0&&b.players.length===b.seats&&debtors25(b).every(p=>isPaid(b,p)))}

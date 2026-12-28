@@ -66,7 +66,7 @@ document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if
  if(a==="attendance"){actionWork(()=>markAttendance(id));return}
  if(a==="selectday"){selectedDay=id;monthCursor=id.slice(0,7);focusMatch="";tab="planning";render();return}
  if(a==="daystatus"){let [d,v]=id.split("|");actionWork(()=>setAvailable(d,v,{absolute:true}));return}
- if(a==="migratechoices"){actionWork(migrateChoices);return}
+ if(a==="migratechoices"){actionWork(()=>klus35(migrateChoices));return}
  if(a==="weekshare"){weekShare();return}
  if(a==="watekst"){tekstVenster34(id||"geboekt");return}
  if(a==="copywa"){copy(lastWhatsApp);return}
@@ -135,14 +135,15 @@ document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if
  if(a==="cancel"){actionWork(()=>setCancelled(id,true));return}
  if(a==="restorematch"){actionWork(()=>setCancelled(id,false));return}
  if(a==="toggleplayer"){actionWork(()=>togglePlayer(id));return}
- if(a==="archiveplayer"){actionWork(()=>archivePlayer(id));return}
+ if(a==="archiveplayer"){actionWork(()=>klus35(()=>archivePlayer(id)));return}
  if(a==="deleteplayer"){deletePlayerDialog101(id);return}
  if(a==="copyplayerid"){if(admin())copy(id);return}
- if(a==="initnames"){actionWork(initializeNames);return}
+ if(a==="initnames"){actionWork(()=>klus35(initializeNames));return}
  if(a==="adminrename"){if(!admin())return;modal(head("Speler hernoemen")+`<form id="adminrenameform" data-id="${E(id)}"><label class="field">Unieke naam<input name="name" maxlength="40" required value="${E(people[id]?.name||"")}"></label><button class="wide">Opslaan</button></form>`);return}
  if(a==="legacyremove"){actionWork(()=>legacyRemove(id));return}
- if(a==="import"){actionWork(importOld);return}
- if(a==="paid"){const [mid,u,num]=id.split("|"),b=by13(mid,+num);if(!b||b.booker!==uid||raw16(b,{key:u}))return notice("Alleen de boeker kan een open ontvangst definitief bevestigen.");if(!confirm("Heb je de ontvangst van "+money(due16(b,u))+" op je rekening gecontroleerd? Dit kan niet worden teruggedraaid."))return;actionWork(()=>paid(id));return}
+ if(a==="import"){actionWork(()=>klus35(importOld));return}
+ if(a==="onbetaald35"){actionWork(()=>onbetaald35(id));return}
+ if(a==="paid"){const [mid,u,num]=id.split("|"),b=by13(mid,+num);if(!b||b.booker!==uid||raw16(b,{key:u}))return notice("Alleen de boeker kan een open ontvangst definitief bevestigen.");if(!confirm("Heb je de ontvangst van "+money(due16(b,u))+" op je rekening gecontroleerd?"))return;actionWork(()=>paid(id));return}
  if(a==="join"){actionWork(()=>join(id));return}
  if(a==="dayjoin"){actionWork(()=>join("",id));return}
  if(a==="availability"){if(!requireName())return;selectedDay=id;let selected=paint;if(selected==="view"){render();return}const run=async()=>{await setAvailable(id,selected);render()};availabilityQueue=availabilityQueue.then(run).catch(e=>notice(errtext(e)));return}
@@ -155,7 +156,7 @@ document.addEventListener("submit",e=>{let form=e.target;if(["prefsForm25","gues
  if(form.isConnected&&$("modal").open)modal(head("E-mail en pincode")+"<p>"+E(text)+"</p>"+B("Klaar","close","","wide"))
  else notice(text)
  return
- }else if(form.id==="nameform"||form.id==="renameform")await setName(f.name);else if(form.id==="adminrenameform")await claimProfile(form.dataset.id,f.name);else if(form.id==="deleteplayerform")await permanentlyDeletePlayer101(form.dataset.id,f.confirmation);else if(form.id==="newform")await makeMatch(f);else if(form.id==="bookform")await saveBook(form.dataset.id,f);else if(form.id==="notifyform"){await saveNotificationPrefs(f)}else if(form.id==="settingsform"){if(!admin())return;let updates={horizon:Number(f.horizon),preferred:f.preferred,cadence:Number(f.cadence)};if(online)await groupRef.update(updates);else Object.assign(root,updates)}if($("modal").open)$("modal").close()})});
+ }else if(form.id==="nameform"||form.id==="renameform")await setName(f.name);else if(form.id==="adminrenameform")await claimProfile(form.dataset.id,f.name);else if(form.id==="deleteplayerform")await klus35(()=>permanentlyDeletePlayer101(form.dataset.id,f.confirmation));else if(form.id==="newform")await makeMatch(f);else if(form.id==="bookform")await saveBook(form.dataset.id,f);else if(form.id==="notifyform"){await saveNotificationPrefs(f)}else if(form.id==="settingsform"){if(!admin())return;let updates={horizon:Number(f.horizon),preferred:f.preferred,cadence:Number(f.cadence)};if(online)await groupRef.update(updates);else Object.assign(root,updates)}if($("modal").open)$("modal").close()})});
 const publicFields=["date","time","duration","capacity","club","booker","bookerLabel","signups","legacy","legacyWait","cancelled"];
 /* Personal PIN profiles, booking status and notification opt-in (v7) */
 const pinKey="padel-v7-login-"+(group||"demo");
@@ -452,7 +453,7 @@ document.addEventListener("change",e=>{const f=e.target.form;if(f?.id==="bookfor
 let row27=Promise.resolve();
 const want27=new Map;
 const pause27=ms=>new Promise(r=>setTimeout(r,ms));
-const inRow27=fn=>{if(geenNet())return Promise.reject(Error(GEEN_NET));const p=row27.then(fn,fn);row27=p.catch(()=>{});return p};
+const inRow27=fn=>{if(geenNet())return Promise.reject(Error(GEEN_NET));const werk=()=>hooguit35(Promise.resolve().then(fn),20),p=row27.then(werk,werk);row27=p.catch(()=>{});return p};
 /* ---------- LiveScore: een kwartier eerder open, een kwartier langer door ---------- */
 const EARLY27=900000,LATE27=15;
 const late27=s=>Math.max(LATE27,s?.extra||0);

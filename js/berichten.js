@@ -67,7 +67,7 @@ function openMessage33(m,eigen){
 function bookedMessage33(m,eigen){
  const r=roster(m),units=bookingUnits(m).filter(b=>b.booker),twee=units.length>1,res=r.confirmedWait.map(naam33);
  const wie=i=>names26(Object.values(signals13).filter(x=>x.match===m.id&&people[x.actor]?.active&&m.signups?.[x.actor]&&x.flags?.includes(i)).map(x=>nameOf(x.actor)));
- const tot=units.map(b=>b.deadline).filter(x=>x&&new Date(x)>Date.now()).sort()[0],wanneer=tot?dt(tot.slice(0,10))+" om "+tot.slice(11,16):"";
+ const tot=units.map(b=>b.deadline).filter(x=>x&&nlTijd35(x)>Date.now()).sort()[0],wanneer=tot?dt(tot.slice(0,10))+" om "+tot.slice(11,16):"";
  const vast={datum:dt(m.date),reserve:names26(res),ballen:wie(5),rijden:wie(3),"afmelden tot":wanneer,
   afmelden:"Meld je "+(tot?"uiterlijk "+wanneer:"op tijd")+" af in de app"+(res.length?", dan kan "+(res.length>1?"een reserve":res[0])+" meedoen.":" en regel een vervanger. Er is nog geen reserve.")};
  const regels=(eigen??tekst34("geboekt")).split("\n");

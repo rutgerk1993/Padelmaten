@@ -14,10 +14,10 @@ function deletePlayerDialog101(id){
  modal(head("Speler definitief verwijderen")+ `<form id="deleteplayerform" data-id="${E(id)}" class="authform"><p>Je verwijdert <strong>${E(player.name)}</strong> permanent uit PadelMaten, inclusief foto, inschrijvingen, betaalmarkeringen en meldingen.</p><p class="deletewarning101">Dit kan niet ongedaan worden gemaakt. De uitslagen van de andere spelers blijven staan. Op de plek van deze speler staat dan Oud-speler.${bookings?" Deze speler staat als boeker bij "+bookings+" speelavond(en). De reserveringen blijven staan; de beheerder moet de afrekening zo nodig overnemen.":""}</p><details><summary>Ook het Firebase-inlogaccount verwijderen?</summary><p class="muted">Dat doet de groepsbeheerder apart in Firebase Authentication. Kopieer het profiel-ID voor je het groepsprofiel verwijdert.</p>${B("Kopieer profiel-ID","copyplayerid",id,"outline")}</details><label class="field">Typ VERWIJDER ter bevestiging<input name="confirmation" placeholder="VERWIJDER" autocomplete="off" required pattern="VERWIJDER"></label><button class="wide danger">Definitief verwijderen</button>${B("Annuleren","close","","outline wide")}</form>`)
 }
 
-/* Is er een uitslag van een gespeelde avond, dan blijft de plek van de speler staan zonder naam.
-   Anders klopt de uitslag van de andere drie niet meer. */
-function purgePlayerFromMatch101(m,id,uitslag=false){
- if(uitslag&&matchFinished(m))return m.createdBy===id?{createdBy:removedCreator101}:null;
+/* Van een gespeelde, geboekte avond blijft de plek van de speler staan, zonder naam.
+   Anders kloppen de uitslag en de kosten van de andere drie niet meer. */
+function purgePlayerFromMatch101(m,id){
+ if(m.booker&&matchFinished(m))return null;
  if(bookingUnits({...m,id:matchId25(m)}).some(b=>b.booker&&(hasPayment25(b)||locked25(b))&&(payer25(b.players.find(p=>p.key===id))===id||b.booker===id)))throw Error("Een speler met een bevestigde afrekening kan niet worden verwijderd zonder de historie te behouden.");const patch={},has=(obj,k)=>Object.prototype.hasOwnProperty.call(obj||{},k);
  const removeMap=(obj)=>{let copy={...(obj||{})};delete copy[id];return copy};
  for(const k of ["signups","maybeSignups","attendance","confirmed25","guests25"])if(has(m[k],id))patch[k]=removeMap(m[k]);
@@ -44,16 +44,17 @@ async function permanentlyDeletePlayer101(id,confirmation){
  await haalOuder();
  const player=people[id];
  if(Object.values(matches).some(m=>m.booker&&(m.booker===id||m.second?.booker===id||m.paid?.includes(id)||m.second?.paid?.includes(id))))throw Error("Deze speler heeft financiële historie. Archiveer het profiel zodat de eerdere afrekeningen intact blijven.");
+ const schuld=allBookingUnits().filter(b=>matchFinished(b.m)).flatMap(b=>debtors25(b).filter(p=>p.key===id&&!isPaid(b,p)).map(p=>due16(b,p.key))).reduce((a,b)=>a+b,0);
+ if(schuld>0)throw Error(player.name+" moet nog "+money(schuld)+" betalen. Handel dat eerst af bij Kosten, of schakel de speler alleen uit.");
  if(online){
    const ref=memberRef(id),marker=groupRef.collection("removedPlayers").doc(id),publicRef=groupRef.collection("publicPlayers").doc(id);
    // Disable first so the profile cannot create fresh reservations mid-cleanup.
    await ref.update({active:false,archived:true,availability:{}});
-   const all=await groupRef.collection("matches").get(),gespeeld=new Set((await groupRef.collection("games16").where("players","array-contains",id).get()).docs.map(d=>d.data()).filter(g=>g.log).map(g=>g.match)),oud=new Set(all.docs.filter(d=>matchFinished(d.data())).map(d=>d.id));
-   for(const d of (await groupRef.collection("teams13").where("players","array-contains",id).get()).docs)if(d.data().score)gespeeld.add(d.data().match);
+   const all=await groupRef.collection("matches").get(),oud=new Set(all.docs.filter(d=>matchFinished(d.data())).map(d=>d.id));
    let done=0;
    for(const doc of all.docs){
-     if(!purgePlayerFromMatch101(doc.data(),id,gespeeld.has(doc.id)))continue;
-     await db.runTransaction(async tx=>{const pub=groupRef.collection("publicMatches").doc(doc.id),[snap,mirror]=await Promise.all([tx.get(doc.ref),tx.get(pub)]);if(!snap.exists)return;const m=snap.data(),patch=purgePlayerFromMatch101(m,id,gespeeld.has(doc.id));if(!patch)return;tx.update(doc.ref,patch);if(mirror.exists||m.date>=today())tx.set(pub,publicMatch({...m,...patch}))});
+     if(!purgePlayerFromMatch101(doc.data(),id))continue;
+     await db.runTransaction(async tx=>{const pub=groupRef.collection("publicMatches").doc(doc.id),[snap,mirror]=await Promise.all([tx.get(doc.ref),tx.get(pub)]);if(!snap.exists)return;const m=snap.data(),patch=purgePlayerFromMatch101(m,id);if(!patch)return;tx.update(doc.ref,patch);if(mirror.exists||m.date>=today())tx.set(pub,publicMatch({...m,...patch}))});
      done++;
    }
    const [devices,items,requests,actor,target,claims,reported,arr,sig,recv,card,respond,team,managed,rounds,debits,credits,gates]=await Promise.all([
@@ -78,7 +79,7 @@ async function permanentlyDeletePlayer101(id,confirmation){
      for(const c of existingClaims)if(c.exists&&c.data().uid===id)tx.delete(c.ref);
    });
  }else{
-   for(const [mid,m] of Object.entries(matches)){const patch=purgePlayerFromMatch101(m,id,!!sessions16[id13(mid,1)]?.log||!!sessions16[id13(mid,2)]?.log);if(patch)Object.assign(m,patch)}
+   for(const m of Object.values(matches)){const patch=purgePlayerFromMatch101(m,id);if(patch)Object.assign(m,patch)}
    for(const [key,item] of Object.entries(activityLog))if(item.actor===id||item.target===id)delete activityLog[key];
    delete people[id];delete cards13[id];for(const [k,v] of Object.entries(totals131))if(v.actor===id)delete totals131[k];for(const [k,v] of Object.entries(signals13))if(v.actor===id)delete signals13[k];for(const [k,v] of Object.entries(teams13))if((v.actor===id||v.players.includes(id))&&!(matches[v.match]&&matchFinished(matches[v.match])))delete teams13[k];removedDemo101[id]=true;
  }

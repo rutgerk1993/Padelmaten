@@ -67,3 +67,8 @@ test('robot: zet zichzelf klaar, maar nooit zonder pauze en nooit dubbel',async(
  assert.deepEqual(await doe('start',github('',[{id:8,status:'waiting'}])),['staat al klaar',0]);
  assert.deepEqual(await doe('start',github('',[{id:8,status:'completed'}])),['klaargezet',1]);
 });
+
+test('robot: de poort van het scorebord is precies de speeltijd, anders weigert de database elk punt',async()=>{
+ const d=vol(),id='day-'+dag(1),m=avond(dag(1),['u1','u2','u3','u4'],{booker:'u1',price:36});m.bookedRoster25=Object.entries(m.signups).map(([key,at])=>({key,at}));d[basis+'matches/'+id]=m;
+ const n=await ronde(12,d),p=n.D[basis+'courtAccess16/'+id+'_1'];assert.equal(p.end-p.start,m.duration*60000);
+});

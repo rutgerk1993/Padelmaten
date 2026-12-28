@@ -22,7 +22,7 @@ function open16(b){return eligible16(b)&&current23(b)&&phase23(b)==="Live"}
 
 function courtBy16(key){let i=key.lastIndexOf("_"),id=key.slice(0,i);return matches[id]&&!matches[id].cancelled?by13(id,+key.slice(i+1)):null}
 
-/* de poort in de database opent ook een kwartier eerder; oude standen blijven gewoon geldig */
+/* tellen kan vanaf een kwartier voor de begintijd; oude standen blijven gewoon geldig */
 function valid16(b,s){return !!(s&&b&&b.booker&&(s.start===start16(b)||s.start===start16(b)-EARLY27)&&b.players.length===4&&Array.isArray(s.players)&&s.players.length===4&&keys13(b).every(u=>s.players.includes(u)))}
 
 function read16(b){const k=id13(b.id,b.n),s=eligible16(b)?sessions16[k]:seen23[k];return valid16(b,s)?s:{match:b.id,n:b.n,players:viewOrder13(b),start:start16(b)-EARLY27,log:"",done:false}}
@@ -77,7 +77,7 @@ async function scoreChange16Stap1(a,x){
     if(!old.log&&!old.extra){old={...old,start:start16(b)};s={...s,start:start16(b)}}
     if(now>=until23(b)&&(old.extra||0)<LATE27&&a!=="extend16"){const more={...old,extra:LATE27};await putScore27(b,key,old,more);old=more;s={...s,extra:LATE27}}
     await putScore27(b,key,old,s)
-   }catch(e2){throw denied(e2)?Error("De score kan nog niet worden opgeslagen. Net geboekt? Dan werkt het binnen een kwartier."):e2}
+   }catch(e2){throw denied(e2)?Error("De score kan nog niet worden opgeslagen. Net geboekt? Dan werkt het binnen een half uur."):e2}
   }
  }else sessions16[key]=s;
  buzz14();if(a==="point16"&&tally16(s).rounds.length>tally16(old).rounds.length)round21(tally16(s).rounds.at(-1))
@@ -212,7 +212,7 @@ async function neemTellen(b,over){
   if(over)await ref.set({uid,at:serverTime()});else await ref.delete();
   tellersAan=true;if(over)tellers[k]={uid,at:Date.now()};else delete tellers[k];
   notice(over||b.booker===uid?"Jij houdt vanaf nu de stand bij.":unitName(b)+" houdt de stand weer bij.");return
- }catch(e){if(e?.code!=="permission-denied")throw e;if(tellersAan)throw Error("Overnemen lukt nog niet. Net geboekt? Dan werkt het binnen een kwartier.")}
+ }catch(e){if(e?.code!=="permission-denied")throw e;if(tellersAan)throw Error("Overnemen lukt nog niet. Net geboekt? Dan werkt het binnen een half uur.")}
  /* zolang de nieuwe databaseregels nog niet aan staan: alleen op deze telefoon */
  if(over)taken29[k]=uid;else delete taken29[k];try{localStorage.setItem("pm-keep29",JSON.stringify(taken29))}catch{}
  notice(over?"Jij houdt vanaf nu de stand bij. Spreek dit even af met de rest.":unitName(b)+" houdt de stand weer bij.")

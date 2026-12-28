@@ -382,3 +382,8 @@ html body #toast.status{background:var(--wit)!important;color:var(--inkt)!import
 #modal #form34 h3{margin:22px 0 8px!important}#modal #beeld34{margin:0 0 16px;overflow-wrap:anywhere}
 #modal .foot34 .main28{width:100%;margin:0!important}#modal .foot34 .main28:disabled{opacity:.45}#modal .foot34 .quiet10{display:block;width:100%;min-height:44px;margin:6px 0 0!important}#modal .foot34 .quiet10[hidden]{display:none!important}
 @media(max-width:350px){#modal .dialoghead,#modal .row.dialoghead{flex-wrap:nowrap!important}#modal .dialoghead h2{font-size:22px!important;min-width:0}}
+
+/* ---------- 35 ---------- */
+#view .prijs35{padding:18px!important}#view .prijs35 h3{font:700 17px/1.3 var(--tekst)!important;color:var(--inkt)!important;margin:0 0 6px!important}#view .prijs35 .mist33{display:flex;align-items:center;gap:12px;padding:8px 0}#view .prijs35 .mist33 span{flex:1;min-width:0;font:400 15px/1.35 var(--tekst);color:var(--grijs)}#view .prijs35 .mist33 b{display:block;color:var(--inkt)}#view .prijs35 .mist33 button{flex:none;width:auto!important;min-height:44px;margin:0!important;padding:0 16px!important}
+#modal .dialoghead,#modal .row.dialoghead{flex-wrap:nowrap!important;align-items:flex-start}#modal .dialoghead h2{flex:1;min-width:0}#modal .dialoghead button{flex:none}
+#modal .weg35 p{margin:0 0 14px!important;font:400 16px/1.45 var(--tekst)!important;color:var(--inkt)!important}#modal .weg35 button{margin-top:4px!important}

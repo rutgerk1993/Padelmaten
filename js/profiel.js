@@ -74,7 +74,7 @@ function settingsStap1(){
 }
 
 function settingsStap2(){const html=settingsStap1();if(!admin()||profilePage!=="admin")return html;const ids=notificationStatus?.noPush,list=Array.isArray(ids)?ids.filter(u=>people[u]&&people[u].active!==false).map(nameOf):null;
- return html+'<section class="box26 who26"><h3>Wie heeft meldingen uit?</h3><p>'+(list?list.length?E(names26(list)):"Iedereen heeft ze aan.":"Zichtbaar na de eerstvolgende controle, meestal binnen een kwartier.")+'</p></section>'}
+ return html+'<section class="box26 who26"><h3>Wie heeft meldingen uit?</h3><p>'+(list?list.length?E(names26(list)):"Iedereen heeft ze aan.":"Zichtbaar na de eerstvolgende controle, meestal binnen een half uur.")+'</p></section>'}
 
 function settings(){
  if(!personal())return settingsStap2();

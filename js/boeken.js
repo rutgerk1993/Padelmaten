@@ -14,6 +14,7 @@ function book(key){
  }
  const d=had?{}:draft27.get(key)||{},spec=spec25(m,n),fixed=!had&&spec.time!==WIN27,time=had?b.time:fixed?spec.time:d.time||(m.time>="18:00"&&m.time<="20:00"?m.time:"19:00"),club=d.club??(b.club||m.club||""),ps=had?bookingUnit(m,n).players:courtCandidates25(m,n);
  const v=(k,x)=>E(d[k]??x??""),more=[b.note,b.deadline,b.link].some(Boolean);
+ basis35[key]=had?velden35(b):null;
  modal('<div class="bk27"><div class="top27"><div><h2>'+(had?"Boeking":"Baan boeken")+(n===2||isSecond(m)?" · baan "+n:"")+'</h2><p>'+E(cap13(dt(m.date)))+'</p></div>'+B("×","close","","light")+'</div><form id="bookform" data-id="'+E(id+"|"+n)+'"><input type="hidden" name="booker" value="'+E(b.booker||uid)+'"><input type="hidden" name="dur23" value="'+E(m.duration)+'">'+
  '<section class="ppl27" id="ppl27"><div>'+ps.map(p=>avatarMarkup(people[p.key]||{},p.name)).join("")+'</div><span id="stand27" role="status"></span></section>'+
  '<section><h3>Club</h3>'+clubPick27(club)+'</section>'+
@@ -48,15 +49,28 @@ function assist33(f){
  stand27()
 }
 
-async function saveBookStap1(key,f){if(f.club==="other18")f.club=f.custom18||"";let [id,part]=key.split("|"),n=Number(part)||1,original=matches[id];if(!original||!canBook(original,n))throw Error("Geen boekingsrechten.");if(lock12({...original,id},n)&&lock12({...original,id},n).actor!==uid&&!(n===2?original.second:original)?.booker)throw Error("Een andere speler regelt deze baan al.");if(!f.booker&&!confirm("Boeking uit PadelMaten verwijderen? De echte baan wordt NIET geannuleerd."))return;f.price=Math.round((Number(f.price))*100)/100;const fields=f.booker?validateBooking(f):{},takeover=f.booker==="takeover";if(takeover&&(!admin()||(n===2?original.second?.booker:original.booker)!==removedBooker101||!confirm("Neem alleen de afrekening over als dit met de betrokken spelers is afgesproken. Doorgaan?")))return;
- const updates=m=>{const before=n===2?m.second:m;const unit=bookingUnit({...m,id},n);if(before?.booker&&locked25(unit))throw Error("Deze afrekening is afgesloten.");if(before?.booker&&before.booker!==uid)throw Error("Alleen de boeker kan wijzigen.");if(!before?.booker&&f.booker){if(!canBook(m,n))throw Error("Nog niet iedereen is verwerkt. Probeer het over een kwartier opnieuw.");if(!timeApproved25(m,n,fields.time,+f.dur23||m.duration))throw Error("Deze starttijd is nog niet doorgegeven. Tik bij de speelavond eerst op Andere tijd.");}if(!f.booker&&before?.booker&&hasPayment25(unit))throw Error("Verwijderen kan niet na bevestigde betalingen.");if(Object.values(offsets16).some(o=>o.match===id&&o.n===n)&&(!f.booker||before.price!==fields.price))throw Error("Deze boeking heeft een verrekening.");if(before?.booker&&hasPayment25(unit)&&Object.keys(fields).some(k=>(before[k]??"")!==fields[k]))throw Error("De afrekening is gestart; boekingsgegevens blijven bewaard.");if(f.booker&&(before?.tikkie||"")!==((n===2?original.second:original)?.tikkie||""))throw Error("De Tikkie is inmiddels gewijzigd. Open de boeking opnieuw.");
+/* zo stond de boeking toen je het formulier opende: alleen wat jij wijzigt wordt opgeslagen */
+const basis35={},VELD35=["time","club","price","tikkie","note","deadline","link"];
+function velden35(b){return Object.fromEntries(VELD35.map(k=>[k,b?.[k]??(k==="price"?0:"")]))}
+
+/* bij een botsing met een ander één keer opnieuw, met de nieuwste gegevens */
+async function saveBookStap1(key,f){
+ try{return await saveBook35(key,f)}
+ catch(e){if(!["permission-denied","aborted","failed-precondition"].includes(e?.code))throw e;await pause27(400);return saveBook35(key,{...f,ok27:1,weg35:1})}
+}
+
+async function saveBook35(key,f){if(f.club==="other18")f.club=f.custom18||"";let [id,part]=key.split("|"),n=Number(part)||1,original=matches[id];if(!original||!canBook(original,n))throw Error("Geen boekingsrechten.");if(lock12({...original,id},n)&&lock12({...original,id},n).actor!==uid&&!(n===2?original.second:original)?.booker)throw Error("Een andere speler regelt deze baan al.");if(!f.booker&&!f.weg35&&!confirm("Boeking uit PadelMaten verwijderen? De echte baan wordt NIET geannuleerd."))return;f.price=Math.round((Number(f.price))*100)/100;const eerst=n===2?original.second:original,oud35=eerst?.booker?basis35[key]||velden35(eerst):null,ingevuld=f.booker?validateBooking(f):{};let fields=ingevuld;const takeover=f.booker==="takeover";if(takeover&&(!admin()||(n===2?original.second?.booker:original.booker)!==removedBooker101||!confirm("Neem alleen de afrekening over als dit met de betrokken spelers is afgesproken. Doorgaan?")))return;
+ const updates=m=>{const before=n===2?m.second:m;const unit=bookingUnit({...m,id},n);
+ /* al opgeslagen, maar het antwoord kwam niet aan */
+ if(f.booker&&!eerst?.booker&&before?.booker===uid&&VELD35.every(k=>(before[k]??"")===ingevuld[k]))return null;
+ fields=f.booker&&before?.booker&&oud35?{...velden35(before),...Object.fromEntries(VELD35.filter(k=>ingevuld[k]!==oud35[k]).map(k=>[k,ingevuld[k]]))}:ingevuld;if(before?.booker&&locked25(unit))throw Error("Deze afrekening is afgesloten.");if(before?.booker&&before.booker!==uid)throw Error(eerst?.booker?"Alleen de boeker kan wijzigen.":unitName(before)+" heeft deze baan net al geboekt.");if(!before?.booker&&f.booker){if(!canBook(m,n))throw Error("Nog niet iedereen is verwerkt. Probeer het over een half uur opnieuw.");if(!timeApproved25(m,n,fields.time,+f.dur23||m.duration))throw Error("Deze starttijd is nog niet doorgegeven. Tik bij de speelavond eerst op Andere tijd.");}if(!f.booker&&before?.booker&&hasPayment25(unit))throw Error("Verwijderen kan niet na bevestigde betalingen.");if(Object.values(offsets16).some(o=>o.match===id&&o.n===n)&&(!f.booker||before.price!==fields.price))throw Error("Deze boeking heeft een verrekening.");if(before?.booker&&hasPayment25(unit)&&Object.keys(fields).some(k=>(before[k]??"")!==fields[k]))throw Error("De afrekening is gestart; boekingsgegevens blijven bewaard.");if(f.booker&&(before?.tikkie||"")!==((n===2?original.second:original)?.tikkie||""))throw Error("De Tikkie is inmiddels gewijzigd. Open de boeking opnieuw.");
  if(fields.tikkie&&fields.tikkie!==before?.tikkie&&allBookingUnits().some(y=>y.tikkie===fields.tikkie&&(y.id!==id||y.n!==n)))throw Error("Deze Tikkie hoort al bij een andere baan. Maak een nieuw verzoek.");
  if(fields.tikkie&&before?.tikkie===fields.tikkie&&fields.price!==before.price)throw Error("De prijs is gewijzigd. Vervang of verwijder de oude Tikkie.");if(!canBook(m,n))throw Error("Geen boekingsrechten.");if((before?.booker||"")!==((n===2?original.second:original)?.booker||""))throw Error("Deze boeking is intussen gewijzigd. Open de speelavond opnieuw.");if(n===2){if(!f.booker)return {second:null,capacity:4};if(!m.booker||(!isSecond(m)&&!secondReady(m)))throw Error("Boek eerst baan 1 en wacht op vier reserves.");return {second:{...fields,booker:takeover?uid:m.second?.booker||uid,bookerLabel:takeover?"":m.second?.bookerLabel||"",paid:m.second?.paid||[],legacyPaid:m.second?.legacyPaid||[],firstSeeds:m.second?.firstSeeds||roster(m).firstPlayers.map(p=>({key:p.key,at:p.at})),secondSeeds:m.second?.secondSeeds||courtCandidates25(m,2).map(p=>({key:p.key,at:p.at}))},capacity:8}}if(!f.booker){if(isSecond(m))throw Error("Verwijder eerst de tweede boeking als die ook is geannuleerd.");return {tikkie:"",booker:"",bookerLabel:"",time:"",price:0,deadline:"",link:"",note:"",paid:[],legacyPaid:[]}}return {...fields,...(!m.booker?{bookedRoster25:roster(m).firstPlayers.map(p=>({key:p.key,at:p.at}))}:{}),...(!m.booker&&[30,60,90,120].includes(+f.dur23)?{duration:+f.dur23}:{}),booker:takeover?uid:m.booker||uid,bookerLabel:takeover?"":m.bookerLabel||""}};
  if(fields.tikkie&&fields.tikkie!==(n===2?original.second:original)?.tikkie){
  const seats=n===2||isSecond(original)?4:original.capacity;
  if(!f.ok27&&!confirm("Klopt het Tikkie-bedrag van "+money(split33(fields.price,seats).part/100)+" per speler en is de ontvanger juist? PadelMaten kan dit niet uitlezen."))throw Error("Controleer de link en het bedrag.");
  }
- if(online){let ref=matchRef(id);await db.runTransaction(async tx=>{let snap=await tx.get(ref);if(!snap.exists)throw Error("Speelavond niet gevonden.");const claim=groupRef.collection("arranging").doc(id+"_"+n),l=(await tx.get(claim)).data();if(l&&stamp(l.at)>Date.now()-900000&&l.actor!==uid&&!(n===2?snap.data().second:snap.data())?.booker)throw Error("Een andere speler regelt deze baan.");tx.update(ref,updates(snap.data()));if(l&&(l.actor===uid||admin()))tx.delete(claim)})}else {Object.assign(original,updates(original));delete claims12[id+"_"+n]}await recordActivity(f.booker?"book":"unbook",original.date,id);notice("Boeking opgeslagen.");
+ if(online){let ref=matchRef(id);await db.runTransaction(async tx=>{let snap=await tx.get(ref);if(!snap.exists)throw Error("Speelavond niet gevonden.");const claim=groupRef.collection("arranging").doc(id+"_"+n),l=(await tx.get(claim)).data();if(l&&stamp(l.at)>Date.now()-900000&&l.actor!==uid&&!(n===2?snap.data().second:snap.data())?.booker)throw Error("Een andere speler regelt deze baan.");const wijziging=updates(snap.data());if(wijziging)tx.update(ref,wijziging);if(l&&(l.actor===uid||admin()))tx.delete(claim)})}else {Object.assign(original,updates(original));delete claims12[id+"_"+n]}await recordActivity(f.booker?"book":"unbook",original.date,id);delete basis35[key];notice("Boeking opgeslagen.");
 }
 
 async function saveBook(key,f){
@@ -126,7 +140,14 @@ function sendLater27(){
  for(const [key,x] of Object.entries(later27)){
   const [id,part]=key.split("|"),n=+part,m0=matches[id],m=m0&&{...m0,id};
   if(x.by!==uid)continue;
-  if(!m||m.cancelled||matchFinished(m)||(n===2?m.second?.booker:m.booker)||!m.signups?.[uid]){delete later27[key];keepLater27();continue}
+  const al=n===2?m?.second:m;
+  if(!m||m.cancelled||matchFinished(m)||al?.booker||!m.signups?.[uid]){
+   if($("modal").open)return;
+   delete later27[key];keepLater27();
+   if(al?.booker===uid)continue;
+   const plek=(x.f?.club==="other18"?x.f.custom18:x.f?.club)||"de club";
+   modal(head("Jouw boeking is niet vastgelegd")+'<div class="weg35"><p>'+E(!m||m.cancelled?"De speelavond is verwijderd.":al?.booker?unitName(al)+" heeft al een baan geboekt voor "+dt(m.date)+": "+al.time+", "+al.club+".":!m.signups?.[uid]?"Je staat niet meer ingeschreven voor "+dt(m.date)+".":"De avond van "+dt(m.date)+" is al voorbij.")+'</p><p><b>Heb je zelf ook een baan gehuurd bij '+E(plek)+(x.f?.time?" om "+E(x.f.time):"")+'? Annuleer die dan bij de club.</b></p>'+B("Begrepen","close","","wide")+"</div>");return
+  }
   if(!canBook(m,n))continue;
   sending27=true;delete later27[key];keepLater27();
   saveBook(key,x.f).then(()=>render(),e=>notice("Je boeking kon niet worden vastgelegd. Vul hem opnieuw in bij Baan boeken.")).finally(()=>{sending27=false});return

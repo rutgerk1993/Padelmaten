@@ -86,8 +86,19 @@ function quick33(k){
  })}
 }
 
-async function paid(key,expected){let [id,player,part]=key.split("|"),n=Number(part)||1,m=matches[id];if(!m||bookingUnit({...m,id},n)?.booker!==uid)throw Error("Alleen de boeker mag ontvangst bevestigen.");const change=data=>{const b=bookingUnit({...data,id},n),p=debtors25(b).find(p=>p.key===player);if(!b?.booker||b.booker!==uid||!p||p.key===b.booker||data.cancelled)return null;if(raw16(b,p)||isPaid(b,p))throw Error("Deze ontvangst is definitief.");const original=bookingUnit({...m,id},n);if(!original||original.price!==b.price||original.booker!==b.booker||original.date!==b.date||raw16(original,p)!==raw16(b,p))throw Error("Betaling gewijzigd. Open Kosten opnieuw.");if(off16(b,player)?.state==="ask"||due16(b,player)<=0)throw Error("Controleer eerst de verrekening.");if(expected&&(raw16(b,p)||due16(b,player)!==expected.amount||b.booker!==uid))throw Error("Betaling gewijzigd. Controleer Kosten.");let field=p.old?"legacyPaid":"paid",val=p.old?p.name:player,list=b[field]||[],next=[...new Set([...list,val])];return n===2?{second:{...data.second,[field]:next}}:{[field]:next}};
+async function paid(key,expected){let [id,player,part]=key.split("|"),n=Number(part)||1,m=matches[id];if(!m||bookingUnit({...m,id},n)?.booker!==uid)throw Error("Alleen de boeker mag ontvangst bevestigen.");const change=data=>{const b=bookingUnit({...data,id},n),p=debtors25(b).find(p=>p.key===player);if(data.cancelled)throw Error("Deze avond is verwijderd. De betaling is niet vastgelegd.");if(!b?.booker||b.booker!==uid)throw Error("Alleen de boeker mag ontvangst bevestigen.");if(!p||p.key===b.booker)throw Error("Deze speler doet niet meer mee. De betaling is niet vastgelegd.");if(raw16(b,p)||isPaid(b,p))throw Error("Deze ontvangst is definitief.");const original=bookingUnit({...m,id},n);if(!original||original.price!==b.price||original.booker!==b.booker||original.date!==b.date||raw16(original,p)!==raw16(b,p))throw Error("Betaling gewijzigd. Open Kosten opnieuw.");if(off16(b,player)?.state==="ask"||due16(b,player)<=0)throw Error("Controleer eerst de verrekening.");if(expected&&(raw16(b,p)||due16(b,player)!==expected.amount||b.booker!==uid))throw Error("Betaling gewijzigd. Controleer Kosten.");let field=p.old?"legacyPaid":"paid",val=p.old?p.name:player,list=b[field]||[],next=[...new Set([...list,val])];return n===2?{second:{...data.second,[field]:next}}:{[field]:next}};
  if(online){let ref=matchRef(id);await db.runTransaction(async tx=>{let d=(await tx.get(ref)).data(),u=change(d);if(u){const signal=groupRef.collection("paymentSignals").doc(id+"_"+n+"_"+player);const report=await tx.get(signal),reported=report.exists;if(expected&&(!reported||report.data().price!==expected.b.price||report.data().booker!==uid||report.data().date!==expected.b.date))throw Error("Melding gewijzigd.");if(reported)tx.delete(signal);tx.update(ref,u)}})}else{let u=change(m);if(u)Object.assign(m,u);delete pays12[id+"_"+n+"_"+player]}}
+
+/* per ongeluk bevestigd: de boeker zet de betaling weer open */
+async function onbetaald35(key){
+ const [id,u,part]=key.split("|"),n=Number(part)||1,m=matches[id],b=m&&bookingUnit({...m,id},n);
+ if(!b||b.booker!==uid)throw Error("Alleen de boeker kan dit terugzetten.");
+ if(!confirm("Betaling van "+nameOf(u)+" ("+money(shareCents25(b,u)/100)+") weer openzetten? Doe dit alleen als je per ongeluk op Ontvangen tikte, of als je het geld hebt terugbetaald."))return;
+ const maak=d=>{const c=n===2?d.second:d;if(!c||c.booker!==uid||d.cancelled||!c.paid?.includes(u))throw Error("Deze betaling staat niet meer als ontvangen.");const paid=c.paid.filter(x=>x!==u);return n===2?{second:{...d.second,paid}}:{paid}};
+ if(online)await db.runTransaction(async tx=>{const ref=matchRef(id),d=(await tx.get(ref)).data();tx.update(ref,maak(d))}).catch(e=>{throw e?.code==="permission-denied"?Error("De database staat dit nog niet toe. Zet eerst de nieuwe databaseregels in Firebase."):e});
+ else Object.assign(m,maak(m));
+ expanded16="";notice("De betaling staat weer open.")
+}
 
 function payActions12(x,incoming){
  const b=bookingUnit(x.m,x.n),u=incoming?x.key:uid,k=x.m.id+"|"+u+"|"+x.n,waiting=pending12(b,u);if(off16(b,u)?.state==="ask")return "<small>Verrekening voorgesteld · zie Kosten</small>";
@@ -130,7 +141,7 @@ function isPaid(b,p){return raw16(b,p)||due16(b,p.key)<=0}
 function playerPaymentData(){
  let owe=[],receive=[],history=[];
  for(const b of allBookingUnits())for(const p of debtors25(b)){
- const incoming=b.booker===uid;if(p.key===b.booker||!incoming&&p.key!==uid||b.booker===removedBooker101||incoming&&!p.old&&!people[p.key])continue;
+ const incoming=b.booker===uid;if(p.key===b.booker||!incoming&&p.key!==uid||b.booker===removedBooker101)continue;
  const x={b,m:b.m,n:b.n,key:p.key,name:incoming?p.name:unitName(b),club:b.club,amount:due16(b,p.key),person:incoming?p.key:b.booker,incoming,k:key12(b,b.n,p.key),o:off16(b,p.key),waiting:pending12(b,p.key),old:p.old};
  (isPaid(b,p)?history:incoming?receive:owe).push(x)
  }
@@ -150,7 +161,7 @@ function costs(){
  return '<div class="bill16"><button class="billHead16" data-action="bill16" data-id="'+E(k)+'">'+avatarMarkup(people[person]||{},x.name)+'<span>'+E(x.name)+'<small>'+E(b.club)+(isSecond(b.m)?', baan '+b.n:'')+'</small></span><span>'+money(paid?shareCents25(b,x.key)/100:x.amount)+'<small>'+state+' '+(expanded16===k?"▴":"▾")+'</small></span></button>'+
  (expanded16===k?'<div class="body16"><p>Baan '+b.n+' · '+money(b.price)+' / '+b.seats+' spelers</p>'+
  (o?'<p>'+money(o.credit/100)+(ask?" voorgesteld":" verrekend")+' met '+E(x.name)+' · '+E(dt(matches[offsets16[o.other].match]?.date||b.date))+'</p>':"")+
- (paid?(incoming?"Ontvangst verwerkt":"Betaling verwerkt"):ask?
+ (paid?(incoming?"Ontvangst verwerkt"+(b.paid?.includes(x.key)?B("Toch niet ontvangen","onbetaald35",b.id+"|"+x.key+"|"+b.n,"quiet10"):""):"Betaling verwerkt"):ask?
  ((o.from!==uid||!online?B(online?"Akkoord":"Demo · ander gaat akkoord","agree16",k):"")+B(o.from===uid?"Intrekken":"Afwijzen","reject16",k,"outline")):
  (o?"<p>Maak alleen het restbedrag onderling over. De oorspronkelijke Tikkie geldt hier niet meer.</p>":"")+
  payActions12(x,incoming)+(incoming?B(b.tikkie?"Tikkie wijzigen":"Tikkie toevoegen","book",b.id+"|"+b.n,"quiet10"):"")+
@@ -162,8 +173,14 @@ function costs(){
  return '<h1 class="titel31">Kosten</h1>'+eerst+(rows.length?'<div class="wit31 kosten31"><div class="totals16 seg31" role="group" aria-label="Welke bedragen">'+[["in","Ontvangen",totalReceive],["uit","Betalen",totalOwe]].map(([k,t,n])=>'<button data-kant31="'+k+'" aria-pressed="'+(kant===k)+'">'+t+' <b data-geld="'+k+'">'+money(n)+'</b></button>').join("")+'</div>'+
  (rows.some(x=>x.o?.state==="ask")?"<p>Open een voorstel om de verrekening te bekijken.</p>":owe.some(x=>pair16(x,rows))?"<p>Jullie hebben nog geld van elkaar tegoed. Open de betaling om te verrekenen.</p>":"")+
  '<div class="bills28" data-kant="'+kant+'">'+(kant==="uit"?block("Te betalen",owe):block("Te ontvangen",receive))+((kant==="uit"?owe:receive).length?"":'<p class="leeg31">'+(kant==="uit"?"Je hoeft niets te betalen.":"Je krijgt van niemand geld.")+'</p>')+'</div></div>':"")+(receive.filter(x=>x.waiting).length>1?B("Gemelde ontvangsten bevestigen","batch16","","wide"):"")+
- (!rows.length?'<p class="settled28">'+'<i class="vink32">'+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'+'</i>'+'Alles is afgehandeld.</p>':"")+
+ prijsMist35()+(!rows.length&&!prijsMist35()?'<p class="settled28">'+'<i class="vink32">'+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'+'</i>'+'Alles is afgehandeld.</p>':"")+
  (history.length?'<details class="panel"><summary>Afgerond · '+history.length+'</summary>'+grouped24(history,true)+'</details>':"")
+}
+
+/* gespeeld maar nog geen prijs: dan kan er ook niets verdeeld worden */
+function prijsMist35(){
+ const l=Object.entries(matches).filter(([id,m])=>!m.cancelled&&m.booker&&m.date>=shift(today(),-14)&&matchFinished(m)).flatMap(([id,m])=>bookingUnits({...m,id})).filter(b=>b.booker===uid&&!(b.price>0));
+ return l.length?'<section class="wit31 prijs35"><h3>Nog geen prijs ingevuld</h3>'+l.map(b=>'<div class="mist33"><span><b>'+E(cap13(dt(b.date)))+'</b>'+E(b.club)+'</span>'+B("Invullen","book",b.id+"|"+b.n,"outline")+'</div>').join("")+'</section>':""
 }
 
 async function settle16(a,key){

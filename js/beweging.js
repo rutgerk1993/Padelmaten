@@ -377,6 +377,29 @@ function reveal29(img,rows){
  face.style.transformOrigin="17% 37%";play26(name,[{opacity:0},{opacity:1}],320,t+260);after29(play26(face,[{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"none"}],560,t+130,out29),()=>{img.style.visibility="";box.remove()});setTimeout(buzz14,t+130)
 }
 
+function versie35(tekst){const v=(tekst.match(/version13">PadelMaten ([\d.]+)/)||[])[1];return v?parseInt(v):0}
+
+/* terug in de app: nieuwe dag tonen, en een nieuwe versie openen als je nergens mee bezig bent */
+let dag35=today(),keek35=Date.now(),klok35=0;
+function dagWissel35(){
+ const nu=today();if(nu===dag35||!loaded||booting30)return;const was=dag35;dag35=nu;
+ if(selectedDay&&selectedDay<nu&&selectedDay>=was)selectedDay="";if(guestDay<nu)guestDay="";if(week13<nu)week13="";
+ if(!bezig35())render()
+}
+function bezig35(){return $("modal").open||!!livePage16||busyc>0||!!edit13||!!document.activeElement?.matches?.("input,textarea,select")}
+async function kijkVersie35(){
+ if(!online||!loaded||booting30||document.hidden||geenNet()||Date.now()-keek35<300000)return;keek35=Date.now();
+ try{
+  const t0=Date.now(),r=await fetch(location.pathname,{cache:"no-store"});if(!r.ok)return;const tekst=await r.text(),v=versie35(tekst);
+  const d=Date.parse(r.headers.get("date")||"")+(+r.headers.get("age")||0)*1000,scheef=Math.round((t0-d)/60000);
+  if(Math.abs(scheef)>=10&&!klok35){klok35=1;notice("De klok van je telefoon loopt "+(Math.abs(scheef)>=120?Math.round(Math.abs(scheef)/60)+" uur":Math.abs(scheef)+" minuten")+(scheef>0?" voor":" achter")+". Zet de tijd op automatisch, anders klopt de planning niet.")}
+  if(v>+VERSIE&&!bezig35())location.reload()
+ }catch{}
+}
+setInterval(dagWissel35,20000);setInterval(kijkVersie35,1800000);
+for(const ev of ["pageshow","focus"])window.addEventListener(ev,()=>{dagWissel35();kijkVersie35()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){dagWissel35();kijkVersie35()}});
+
 async function load29(){
  if(!online||window.PM29_DEMO)return new Promise(r=>setTimeout(r,1500));
  const nope="Geen verbinding. Probeer het zo nog eens.",t0=performance.now();
@@ -384,5 +407,5 @@ async function load29(){
   Promise.all([fetch(location.pathname,{cache:"no-store"}).then(r=>r.ok?r.text():""),groupRef.collection("matches").limit(1).get({source:"server"})]).then(([x])=>{clearTimeout(t);ok(x)},()=>{clearTimeout(t);no(Error(nope))})});
  await new Promise(r=>setTimeout(r,Math.max(0,950-performance.now()+t0)));
  /* staat er een nieuwe versie klaar, dan meteen die openen */
- const v=(text.match(/version13">PadelMaten ([\d.]+)/)||[])[1];if(v&&parseInt(v)!==+VERSIE)location.reload()
+ const v=versie35(text);if(v&&v!==+VERSIE)location.reload()
 }
