@@ -46,12 +46,12 @@ function teamNames16(p){return p.map(k=>E(nameOf(k))).join(" &amp; ")}
 function field16(p){return '<div class="field13 gameField16">'+p.map(k=>'<div class="seat13" data-who="'+E(k)+'">'+avatarMarkup(people[k]||{},nameOf(k))+'<span class="tag13">'+E(nameOf(k))+'</span></div>').join("")+'</div>'}
 
 function ticket16(m,b){
- const key=id13(m.id,b.n),back=flip16===key,p=eligible16(b)&&open16(b)?tally16(read16(b)).p:viewOrder13(b),can=eligible16(b),live=open16(b),amount=cents16(b)/100;
+ const key=id13(m.id,b.n),back=flip16===key,p=eligible16(b)&&open16(b)?tally16(read16(b)).p:viewOrder13(b),can=eligible16(b),amount=cents16(b)/100,go=current23(b)?follow29(b):can&&!online?B("Demo, spring naar "+b.time,"simulate16",key,"go16 wide"):"";
+ const route='<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">Route</a>';
  return '<section class="ticket16 '+(back?"turned16":"")+'">'+(back?
- '<div class="reverse16"><div class="row"><strong>Opstelling · Baan '+b.n+'</strong>'+B("Terug ↶","flip16",key,"line16")+'</div>'+field16(p)+'<div class="row"><span>'+E(unitName(b))+' heeft geboekt</span><strong>'+(amount?money(amount)+" p.p.":"")+'</strong></div></div>':
- '<button class="front16" data-action="flip16" data-id="'+E(key)+'"><span class="row"><span class="chip13">'+(live?"Nu op de baan":"Geboekt")+'</span><span>Omdraaien ↻</span></span><strong>'+E(date13(b.date))+'</strong><span>'+E(b.time+" · "+b.club+(isSecond(m)?" · Baan "+b.n:""))+'</span><span class="ticketFaces16">'+b.players.map(p=>avatarMarkup(people[p.key]||{},p.name)).join("")+'</span><small data-clock31="'+E(key)+'" data-key="'+E(key)+'">'+E(matchClock31(b))+'</small>'+ticketScore31(b)+'</button>')+
- '<div class="rip16"></div>'+routes13(b,m)+'<div class="ticketFoot16">'+B("Wedstrijd bekijken","show",m.id,"line16")+(b.price?B(uid===b.booker?"Ontvangsten":isPaid(b,{key:uid})?"✓ Betaald":"Mijn kosten","tab","costs","line16"):"")+'</div>'+
- (current23(b)?follow29(b):can&&!online?B("Demo · spring naar "+b.time,"simulate16",key,"go16 wide"):can?'<small>Stand bijhouden kan vanaf een kwartier voor de start</small>':'<small>Live score met vier spelers per baan</small>')+'</section>'
+ '<button class="reverse16" data-action="flip16" data-id="'+E(key)+'" aria-label="Kaartje terugdraaien"><span class="row"><strong>Opstelling'+(isSecond(m)?", baan "+b.n:"")+'</strong><span>'+(amount?money(amount)+" per speler":"")+'</span></span></button>'+field16(p)+'<p class="door31">'+(b.booker===uid?"Jij hebt":E(unitName(b))+" heeft")+' geboekt</p>':
+ '<button class="front16" data-action="flip16" data-id="'+E(key)+'" aria-label="'+E(cap13(dt(b.date))+", "+b.time+", "+b.club+". Draai om voor de opstelling")+'"><img class="racket31" src="'+IMG26.racket+'" alt=""><span class="zin31" data-clock31="'+E(key)+'">'+E(tijdZin31(b))+'</span><strong>'+E(b.time)+'</strong><span class="plek31">'+E(b.club+(isSecond(m)?", baan "+b.n:""))+'<br>tot '+E(end28(b,m))+'</span><span class="ticketFaces16">'+b.players.map(p=>avatarMarkup(people[p.key]||{},p.name)).join("")+'</span>'+ticketScore31(b)+'</button>')+
+ '<div class="ticketFoot16">'+(go||B("Speelavond bekijken","show",m.id,"go16 wide"))+'<div class="links31"><button data-action="agenda" data-id="'+E(m.id)+'">Agenda</button>'+route+(go?B("Bekijken","show",m.id):"")+'</div></div></section>'
 }
 
 function countdown16(b){const now=clock16(b),to=start16(b),end=until23(b),up=ms=>Math.max(0,Math.ceil(ms/60000));
@@ -131,21 +131,23 @@ function sync23(){
 function liveUI16Stap1(b){
  const s=read16(b),k=livePage16,{a,b:y,p,rounds}=tally16(s),mine=eligible16(b),mode=phase23(b,s),ended=mode==='Eindstand',extra=s.extra||0
  const playing=mode==='Live',keep=mine&&keeper29(b),edit=playing&&keep&&s.log.length<240
- const top='<div class="bar23">'+B('‹ Home','exit16')+'<strong>'+E(b.club)+' · Baan '+b.n+'</strong>'+(document.fullscreenEnabled?B('⛶ Scherm','screen16'):'')+'</div>'
+ const top='<div class="bar23">'+'<button data-action="exit16" data-id="">'+pijl31(true)+'Home</button>'+'<strong>'+E(b.club)+(b.n>1||b.m?.second?.booker?', baan '+b.n:'')+'</strong>'+(document.fullscreenEnabled?B('Heel scherm','screen16'):'')+'</div>'
  const wrap=x=>'<section id="score23"><div class="inside23">'+top+x+'</div></section>'
  if(!mine&&(!Object.hasOwn(seen23,k)||seen23[k]===false))return wrap('<h2>'+(seen23[k]===false?'Stand niet bereikbaar':'Stand ophalen…')+'</h2>')
  const last=rounds.at(-1),z=!playing&&last&&!a&&!y?last:{p,a,b:y}
  const faces=xs=>'<span class="faces23" aria-hidden="true">'+xs.map(u=>avatarMarkup(people[u]||{},nameOf(u))).join('')+'</span>'
- const side=(n,t)=>'<button class="side23" '+(edit?'data-action="point16" data-id="'+(n?'B':'A')+'"':'disabled')+'><span>'+faces(z.p.slice(n,n+2))+teamNames16(z.p.slice(n,n+2))+'</span><strong>'+t+'</strong><small>'+(edit?'＋ Game':ended?'Eindstand':'Team '+(n?'B':'A'))+'</small></button>'
+ const side=(n,t)=>'<button class="side23 '+(t>(n?z.a:z.b)?"voor31":"")+'" '+(edit?'data-action="point16" data-id="'+(n?'B':'A')+'"':'disabled')+'><span>'+faces(z.p.slice(n,n+2))+teamNames16(z.p.slice(n,n+2))+'</span><strong>'+t+'</strong><small>'+(edit?'Tik voor een game':ended?'Eindstand':'Team '+(n?'B':'A'))+'</small></button>'
  const remaining=Math.ceil((until23(b)+extra*60000-clock16(b))/60000)
  return wrap('<div class="net23"><i style="width:'+Math.min(100,Math.max(0,100*remaining/(Number(b.duration)+extra)))+'%"></i></div><div class="line23">'+(playing?'<i></i> ':'')+mode+' · Ronde '+(rounds.length+(z===last?0:1))+(playing?' · '+remaining+' min over':'')+'</div>'+
  (!playing&&!ended&&keep?'<div class="ask23">Spelen jullie nog? '+(extra<60?B('Tot '+new Date(until23(b)+900000*(1+Math.floor((clock16(b)-until23(b))/900000))).toLocaleTimeString('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit'}),'extend16'):'')+B('Uitslag vastleggen','end16')+'<small>Alleen de scoretijd wordt verlengd.</small></div>':'')+
- '<div class="pair23" aria-live="polite">'+side(0,z.a)+side(2,z.b)+'</div>'+
- '<div class="bar23">'+(keep&&playing?(s.log?B('↶ Laatste game','undo16'):'')+B('Afronden','end16'):'')+'<span>'+(ended?'Alleen volledige rondes tellen mee.':!playing?'Wachten op de eindstand':!keep?E(tellerNaam(b))+' houdt de stand bij':s.log.length>=240?'Limiet bereikt · rond af':last&&!a&&!y?'Wissel van partner · '+last.a+' – '+last.b:'Eerste tot 3 · daarna wisselen')+'</span></div>'+
+ '<div class="pair23 '+(ended?"klaar31":"")+'" aria-live="polite">'+side(0,z.a)+side(2,z.b)+'</div>'+
+ '<div class="bar23">'+(keep&&playing?(s.log?B('Terugdraaien','undo16'):'')+B('Afronden','end16'):'')+'<span>'+(ended?'Alleen volledige rondes tellen mee.':!playing?'Wachten op de eindstand':!keep?E(tellerNaam(b))+' houdt de stand bij':s.log.length>=240?'Limiet bereikt · rond af':last&&!a&&!y?'Wissel van partner · '+last.a+' – '+last.b:'Eerste tot 3 · daarna wisselen')+'</span></div>'+
  (!mine&&!s.log&&!ended?'<p>Nog geen games ingevoerd.</p>':'')+
  (ended?results21(s,rounds):mine?scheme34(s):'')+
  rounds.slice().reverse().map((r,i)=>'<div class="bar23"><span>R'+(rounds.length-i)+' · '+teamNames16(r.p.slice(0,2))+'</span><b>'+r.a+' – '+r.b+'</b><span>'+teamNames16(r.p.slice(2))+'</span></div>').join(''))
 }
+
+const k31=b=>id13(b.id,b.n);
 
 function liveUI16Stap2(b){
  let html=liveUI16Stap1(b);const s=read16(b),now=clock16(b),box=teams27(b);
@@ -153,7 +155,8 @@ function liveUI16Stap2(b){
   const text=countdown16(b).replace("Over ","start over ").replace("min resterend","min over").replace("Uitloop","uitloop");
   html=html.replace(/ · -?\d+ min over<\/div>/," · "+text+"</div>").replace(/<i style="width:[^"]*%"><\/i>/,'<i style="width:'+(now<start16(b)?100:now>=until23(b)?0:Math.round(100*(until23(b)-now)/(until23(b)-start16(b))))+'%"></i>')
  }
- return box?html.replace('<div class="pair23"',()=>box+'<div class="pair23"'):html}
+ if(box&&geteld31[k31(b)])html=html.replace(/<div class="bar23">(?=<button[^>]*data-action="end16")/,'<div class="bar23"><button data-teams31="'+E(k31(b))+'">Teams wijzigen</button>');
+ return box&&!geteld31[k31(b)]?html.replace(/<div class="pair23 ?"[\s\S]*$/,()=>box+'</div></section>'):html}
 
 /* kan de boeker het niet doen, dan neemt een ander het over op zijn eigen telefoon */
 function liveUI16(b){
@@ -177,7 +180,7 @@ async function putScore27(b,key,old,s){
 function teams27(b){
  const k=id13(b.id,b.n);if(!eligible16(b)||!keeper29(b)||!open16(b)||valid16(b,sessions16[k]))return "";
  const p=viewOrder13(b);
- return '<section class="teams27"><h3>Wie speelt met wie?</h3><div class="pairs27">'+[0,2].map(n=>'<div><small>Team '+(n?"B":"A")+'</small>'+p.slice(n,n+2).map((u,i)=>'<button data-who29="'+E(u)+'" data-swap27="'+(n+i)+'" aria-pressed="'+(pick27===n+i)+'">'+avatarMarkup(people[u]||{},nameOf(u))+'<b>'+E(nameOf(u))+'</b></button>').join("")+'</div>').join('<i aria-hidden="true">vs</i>')+'</div><button data-draw27>Loot de teams</button><p>'+(pick27<0?"Of tik twee spelers aan om ze te wisselen. Begin met tellen door op een team te tikken.":"Tik nu de speler aan met wie "+E(nameOf(p[pick27]))+" wisselt.")+'</p></section>'
+ return '<section class="teams27"><h3>Wie speelt met wie?</h3><div class="pairs27">'+[0,2].map(n=>'<div><small>Team '+(n?"B":"A")+'</small>'+p.slice(n,n+2).map((u,i)=>'<button data-who29="'+E(u)+'" data-swap27="'+(n+i)+'" aria-pressed="'+(pick27===n+i)+'">'+avatarMarkup(people[u]||{},nameOf(u))+'<b>'+E(nameOf(u))+'</b></button>').join("")+'</div>').join('<i aria-hidden="true">vs</i>')+'</div><p>'+(pick27<0?"Tik twee spelers aan om ze te wisselen.":"Tik nu de speler aan met wie "+E(nameOf(p[pick27]))+" wisselt.")+'</p><button data-draw27>Loot de teams</button><button class="start31" data-start31="'+E(k)+'">Begin met tellen</button></section>'
 }
 
 async function setTeams27(b,order){

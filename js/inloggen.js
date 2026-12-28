@@ -280,10 +280,10 @@ function page27(step){
  if(step!=='repeat')secret27=''
  const oldUser=migrationProfile?.name||'',migrate=!!oldUser||root?.adminUid===uid
  const btn=(label,key,cls='')=>'<button type="button" class="'+cls+'" data-to="'+key+'">'+label+'</button>'
- const next=t=>'<button type="submit" class="go27">'+t+'<span aria-hidden="true">→</span></button>'
+ const next=t=>'<button type="submit" class="go27">'+t+'</button>'
  const nameField=value=>'<label>Naam<input autocomplete="username" required name="name" maxlength="40" value="'+E(value)+'"></label>'
  const index=['name','role','pin','repeat'].indexOf(step)
- let html=step==='welcome'?'':'<div class="step27">'+btn('‹ Terug','back','back27')+'<small>'+(index<0?'PadelMaten':(index+1)+' / 4')+'</small></div>'
+ let html=step==='welcome'?'':'<div class="step27">'+btn(pijl31(true)+'Terug','back','back27')+'<small>'+(index<0?'PadelMaten':(index+1)+' / 4')+'</small></div>'
  if(step==='welcome')html+=btn('Aanmelden','login','go27')+btn('Registreren','guide')
  if(step==='guide')html+='<h1>Zo werkt het</h1>'+[['Kies je avonden','Kies Ik kan in Planning en tik je dagen aan. Je staat direct ingeschreven.'],['Twijfel je nog?','Met Misschien kom je op de reservelijst.'],['Met z’n vieren?','Een speler boekt bij de club en zet de tijd en locatie bij de speelavond.']].map(([t,d])=>'<p class="guide27"><b>'+t+'</b>'+d+'</p>').join('')+btn('Maak mijn profiel','name','go27')
  if(step==='forgot')html+='<h1>Pincode vergeten?</h1><p>Gebruik het e-mailadres van je profiel. Controleer het adres voordat je de link aanvraagt.</p><form id="form27">'+emailField29(email29)+next('Herstellink sturen')+'</form><small>Google gekoppeld? Log daarmee in. Kies in je profiel E-mail en pincode → Nieuwe pincode via Google.</small>'+btn('Inloggen met Google','google','option27')+btn('Oud account zonder e-mail','legacy','back27')
@@ -291,14 +291,14 @@ function page27(step){
  if(step==='name'||step==='login'||step==='legacy'){
  const reg=step==='name',legacy=step==='legacy'
  html+='<h1>'+(reg?'Jouw profiel':legacy?'Oud account':'Welkom terug')+'</h1>'
- if(migrate)html+='<p>Er bestaat al een profiel op dit apparaat. Behoud dit via Get started.</p>'
+ if(migrate)html+='<p>Er staat al een profiel op deze telefoon. '+(reg?'Maak het hier af en je houdt je avonden.':'Kies Nieuw profiel om het te houden.')+'</p>'
  if(legacy)html+='<p>Gebruik je oorspronkelijke loginnaam en pincode. Koppel daarna je e-mailadres in Profiel.</p>'
  html+='<form id="form27">'+(reg||legacy?nameField(name27||(reg?oldUser:rememberedName())):'')+(legacy?'':emailField29(email29))+
  (reg?'':'<label>Pincode<input required type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="current-password"></label>')+next(reg?'Verder':'Aanmelden')+'</form>'
  if(step==='login')html+=btn('Pincode vergeten?','forgot','back27')
  if(!reg||migrate)html+=btn(reg?'Google koppelen':'Inloggen met Google',reg?'link':'google','option27')
  
- if(!legacy)html+=btn(reg?'Ik ben al lid':'Nieuw profiel',reg?'login':'guide')
+ if(!legacy)html+=btn(reg?'Ik ben al lid':'Nieuw profiel',reg?'login':'guide','option27')
  if(step==='login')html+='<details><summary>Oude loginnaam gebruiken</summary>'+btn('Oud account zonder e-mail','legacy','back27')+'</details>'
  }
  if(step==='role')html+='<h1>Hoe speel jij?</h1>'+Object.entries(roles27).map(([k,v])=>'<button type="button" class="option27" data-role="'+k+'" aria-pressed="'+(k===role27)+'">'+k+'<small>'+v+'</small></button>').join('')+'<small>Je speelstijl blijft op dit apparaat.</small>'

@@ -92,9 +92,9 @@ function selectMatch15(d){
 
 function weekRow15(week,d){
  const end=week.at(-1),start=week[0],range=dt(start,{day:"numeric",...(start.slice(0,7)===end.slice(0,7)?{}:{month:"short"})})+" – "+dt(end,{day:"numeric",month:"short"});
- return '<section class="strip13" id="strip15" aria-label="Week kiezen"><div class="head15"><h3>Jouw week</h3><button data-action="prev15" aria-label="Vorige week" '+(!offset15?'disabled':'')+'>‹</button><span>'+E(range)+'</span><button data-action="next15" aria-label="Volgende week" '+((offset15+1)*7>=horizon()?'disabled':'')+'>›</button></div><div class="week13">'+week.map(x=>{
+ return '<section class="strip13" id="strip15" aria-label="Week kiezen"><div class="head15"><h3>Jouw week</h3><button data-action="prev15" aria-label="Vorige week" '+(!offset15?'disabled':'')+'>'+pijl31(true)+'</button><span>'+E(range)+'</span><button data-action="next15" aria-label="Volgende week" '+((offset15+1)*7>=horizon()?'disabled':'')+'>'+pijl31()+'</button></div><div class="week13">'+week.map(x=>{
  const m=selectMatch15(x),r=m&&roster(m),n=r?.players.length||0,mine=m&&personal()&&m.signups?.[uid],maybe=m&&personal()&&m.maybeSignups?.[uid],status=mine?"Ik doe mee":maybe?"Misschien":n+" aangemeld";
- return '<button class="'+(n>=seatCount24(m)?"full25":"")+'" data-action="week13" data-id="'+x+'" aria-pressed="'+(x===d)+'" aria-label="'+E(dt(x)+", "+status)+'" '+(x===today()?'aria-current="date"':'')+'>'+E(dt(x,{weekday:"short"}).slice(0,2))+'<b>'+Number(x.slice(-2))+'</b><span class="marks15">'+(mine?'<span class="check15">✓</span>':maybe?'<span class="maybe15"></span>':Array.from({length:m?.capacity||4},(_,i)=>i<n?"<em></em>":'<em class="free28"></em>').join(""))+'</span></button>'
+ return '<button class="'+(n>=seatCount24(m)?"full25":"")+'" data-action="week13" data-id="'+x+'" aria-pressed="'+(x===d)+'" aria-label="'+E(dt(x)+", "+status)+'" '+(x===today()?'aria-current="date"':'')+'>'+E(dt(x,{weekday:"short"}).slice(0,2))+'<b>'+Number(x.slice(-2))+'</b><span class="marks15">'+(m&&n>=seatCount24(m)?bal31(mine?"":"zacht31"):mine?'<span class="check15"></span>':maybe?'<span class="maybe15"></span>':Array.from({length:m?.capacity||4},(_,i)=>i<n?"<em></em>":'<em class="free28"></em>').join(""))+'</span></button>'
  }).join("")+'</div></section>'
 }
 
@@ -175,15 +175,15 @@ function home20(list,week,d,next,tasks){
  const m=selectMatch15(d),r=m&&roster(m),b=m&&myCourt12(m),n=r?.players.length||0,cap=seatCount24(m),kind=personal()?signupKind(m):"",more=list.filter(x=>x.date===d)
  const mine=personal()?list.filter(x=>signupKind(x)&&!x.booker).sort(listOrder25):[]
  const closed=!m&&(matches["day-"+d]?.cancelled||Object.values(matches).some(x=>x.date===d&&!x.cancelled&&matchFinished(x)))
- const act=m&&!m.booker&&kind==="yes"&&n>=cap&&candidate25(m,uid)?confirmButtons25(m):closed?'<button disabled>Gesloten</button>':!personal()?B("Aanmelden","signin"):kind==="yes"?B(r.players.some(p=>p.key===uid)?(m.booker?"✓ Ik speel mee · afmelden":"Beschikbaar · afmelden"):"Reserve · afmelden","join",m.id,"joined21"):B(n===cap?"Op reserve":"Ik kan ↗","yes15",d)
+ const act=m&&!m.booker&&kind==="yes"&&n>=cap&&candidate25(m,uid)?confirmButtons25(m):closed?'<button disabled>Gesloten</button>':!personal()?B("Aanmelden","signin"):kind==="yes"?B(r.players.some(p=>p.key===uid)?(m.booker?"Je speelt mee, afmelden":"Je doet mee, afmelden"):"Je staat reserve, afmelden","join",m.id,"joined21"):B(n===cap?"Op reserve":"Ik kan","yes15",d)
  const status=kind==="maybe"?"Misschien · reserve":kind==="yes"&&!r.players.some(p=>p.key===uid)?"Op reserve":cap-n===1?"Nog 1 plek":n+" van "+cap
  const faces=Array.from({length:cap},(_,i)=>{const p=r?.players[i];return p?'<span class="person21" data-who="'+E(p.key)+'">'+avatarMarkup(personal()?people[p.key]||{}:{},p.name)+'</span>':vacancy131()}).join("")
  const open=closed?"disabled":'data-action="'+(m?'show':'preview20')+'" data-id="'+E(m?.id||d)+'"'
  return weekRow15(week,d)+'<div class="layout18"><div class="main18">'+(more.length>1?'<select id="choose15" aria-label="Speelavond kiezen">'+more.map((x,i)=>'<option value="'+E(x.id)+'" '+(m?.id===x.id?'selected':'')+'>Avond '+(i+1)+' · '+E(x.booker?x.club+' '+x.time:x.club||'Tijd volgt')+'</option>').join("")+'</select>':"")+
- (b?.booker&&personal()&&bookedFor(m,uid)?'<div id="card15" data-day="'+d+'" data-state="ticket">'+ticket16(m,b)+'<div class="ops28">'+act+'</div></div>':`<section id="card15" data-day="${d}" class="match28" data-state="${b&&open16(b)?'live':b?.booker?'booked':n===cap?'full':n===cap-1?'near':n?'going':'empty'}" aria-live="polite">
- <button class="open28" ${open} aria-label="Bekijk ${E(dt(d))}"><span>↗</span></button>
+ (b?.booker&&personal()&&bookedFor(m,uid)?'<div id="card15" data-day="'+d+'" data-state="ticket">'+ticket16(m,b)+'</div>':`<section id="card15" data-day="${d}" class="match28" data-state="${b&&open16(b)?'live':b?.booker?'booked':n===cap?'full':n===cap-1?'near':n?'going':'empty'}" aria-live="polite">
+ <button class="open28" ${open} aria-label="Bekijk ${E(dt(d))}"><span>${pijl31()}</span></button>
  <div><span class="pill28">${closed?"Gesloten":m&&n?status25(m):"Wie doet er mee?"}</span>
- <h2>${date20(d)}</h2><strong>${b?.booker?E(b.time):'Tijd en plek volgen'}</strong>
+ <h2 class="${dt(d,{day:"numeric",month:"long"}).length>10?"lang31":""}">${E(cap13(dt(d,{weekday:"long"})))}<br>${E(dt(d,{day:"numeric",month:"long"}))}</h2><strong>${b?.booker?E(b.time):'Tijd en plek volgen'}</strong>
  <div class="location28">${b?.booker||place20(m)!=="Locatie volgt"?E(place20(m)):""}</div></div>
  <div class="team28"><div class="faces28">${faces}</div>${kind==="yes"&&r?.wait.some(p=>p.key===uid)?'<span class="reserve21" data-who="'+E(uid)+'">'+avatarMarkup(me())+' Reserve</span>':""}<b>${n} van ${cap} spelers${r?.wait.length?' · '+r.wait.length+' reserve':''}</b></div>
  <div class="ops28">${b?.booker&&current23(b)?follow29(b):""}${act}${!closed&&personal()&&kind!=="yes"?B(kind==="maybe"?"Misschien intrekken":"Misschien",kind==="maybe"?"clear15":"maybe15",d,"outline"):""}</div></section>`)+
@@ -191,20 +191,20 @@ function home20(list,week,d,next,tasks){
  </div><div class="side18">`+
  '<section class="mine25"><div class="mineHead25"><h2>'+ (personal()?'Jouw speelavonden':'Komende speelavonden')+'</h2>'+B("Alle speelavonden","all13","","quiet10")+'</div>'+
  ((personal()?mine:list).length?'<div class="mine18">'+(personal()?mine:list.slice().sort(listOrder25)).slice(0,4).map(line20).join('')+'</div>':B("Kies een speelavond","tab","planning","outline wide"))+'</section>'+
- groupBookings25(list)+(personal()?after34():"")+"</div></div>"
+ groupBookings25(list,b?.booker&&personal()&&bookedFor(m,uid)&&d===today()?m.id:"")+(personal()?after34():"")+"</div></div>"
 }
 
 function banner20Stap1(d,m){
  let seq=list20().filter(x=>!all131||short20(x)),idx=m?seq.findIndex(x=>x.id===m.id):-1;
  let prev=idx>=0?seq[idx-1]:seq.filter(x=>x.date<d).pop(),next=idx>=0?seq[idx+1]:seq.find(x=>x.date>d);
- return `<div class="row"><button class="back20" data-action="detailback">‹ ${all131?'Alle speelavonden':tab==='planning'?'Planning':tab==='me'&&profilePage==='feed'?'Meldingen':tab==='radar'?'Banenkalender':tab==='me'?'Profiel':tab==='costs'?'Kosten':'Home'}</button>${B('Planning ↗','plan20',d,'back20')}</div>
+ return `<div class="row"><button class="back20" data-action="detailback">${pijl31(true)}${all131?'Alle speelavonden':tab==='planning'?'Planning':tab==='me'&&profilePage==='feed'?'Meldingen':tab==='radar'?'Banenkalender':tab==='me'?'Profiel':tab==='costs'?'Kosten':'Home'}</button>${B('In de planning','plan20',d,'back20')}</div>
  <section class="hero20 glassDate25" data-prev25="${E(prev?.id||"")}" data-next25="${E(next?.id||"")}"><img class="dateRacket25" src="assets/racket25.webp" alt=""><div class="dateGlass25"><span>${E(cap13(dt(d,{weekday:"long"})))}</span><h2>${E(dt(d,{day:"numeric",month:"long"}))}</h2></div></section>`
 }
 
 function banner20Stap2(d,m){const html=banner20Stap1(d,m),cut=html.indexOf("<section"),tag=html.slice(cut,html.indexOf(">",cut)),val=k=>(tag.match(new RegExp(k+'="([^"]*)"'))||[])[1]||"";
  return html.slice(0,cut)+'<span class="nav26" hidden data-prev25="'+val("data-prev25")+'" data-next25="'+val("data-next25")+'"></span>'+(m?"":dateHead26(d))}
 
-function banner20(d,m){const h=banner20Stap2(d,m);return m&&/‹ Planning/.test(h)?h.replace(/<button[^>]*>\s*Planning ↗\s*<\/button>/,""):h}
+function banner20(d,m){const h=banner20Stap2(d,m);return m&&/<\/svg>Planning</.test(h)?h.replace(/<button[^>]*>\s*In de planning\s*<\/button>/,""):h}
 
 function detail20(m){
  const d=m.date,kind=personal()&&signupKind(m)
@@ -215,7 +215,7 @@ function vacant20(){
  const d=empty20,m=matchAt(d)
  if(m)return detail20(m)
  if(!days().includes(d)||matches['day-'+d]?.cancelled)return B('Terug','detailback')+'<p>Deze avond is gesloten.</p>'
- return banner20(d,null)+'<section class="panel detailCard25"><div class="progressHead25"><strong>0/4 spelers</strong></div><div class="progress25"><i style="width:0%"></i></div>'+courtScene25(Array.from({length:4},()=>'<button class="seat13" data-action="'+(personal()?'newyes20':'signin')+'" data-id="'+E(d)+'" aria-label="Ik doe mee">'+vacancy131()+'</button>'))+
+ return banner20(d,null)+'<section class="panel detailCard25"><div class="progressHead25"><strong>0/4 spelers</strong></div><div class="progress25"><i style="width:0%"></i></div>'+courtScene25(Array.from({length:4},()=>'<button class="seat13" data-action="'+(personal()?'newyes20':'signin')+'" data-id="'+E(d)+'" aria-label="Ik doe mee">'+vrij31()+'<span class="tag13">Vrij</span></button>'))+
  (personal()?B('Ik doe mee','newyes20',d,'wide')+B('Misschien · op reserve','newmaybe20',d,'outline wide')+B('Baan zoeken','courts20',d,'outline wide'):B('Aanmelden','signin','','wide'))+'</section>'
 }
 
@@ -245,21 +245,13 @@ function home(){if(livePage16){const b=courtBy16(livePage16);if(current23(b)||el
  const list=list20();
  if(all131){
  const visible=list.filter(short20).sort(listOrder25);
- return B("‹ Home","tab","home","quiet10")+'<h2>Alle speelavonden</h2><div class="filters25" role="group" aria-label="Filter speelavonden">'+[["all","Alle"],...(personal()?[["mine","Mijn dagen"]]:[]),["need","Nog 1 nodig"],["ready","Te boeken"],["booked","Geboekt"]].map(([x,t])=>'<button data-action="filter" data-id="'+x+'" aria-pressed="'+(x===filter)+'">'+t+'</button>').join("")+'</div><div class="list25">'+(visible.map(line20).join("")||'<p class="muted">Geen speelavonden voor deze keuze.</p>')+'</div>' 
+ return '<div class="head28"><button data-action="tab" data-id="home" aria-label="Terug">'+ic28("go",20)+'</button><h2>Alle speelavonden</h2></div><div class="filters25" role="group" aria-label="Filter speelavonden">'+[["all","Alle"],...(personal()?[["mine","Mijn dagen"]]:[]),["need","Nog 1 nodig"],["ready","Te boeken"],["booked","Geboekt"]].map(([x,t])=>'<button data-action="filter" data-id="'+x+'" aria-pressed="'+(x===filter)+'">'+t+'</button>').join("")+'</div><div class="list25">'+(visible.map(line20).join("")||'<p class="muted">Geen speelavonden voor deze keuze.</p>')+'</div>' 
  }
  const week=page15(),d=select15(week,list),next=personal()?nextBooking31(list):null,tasks="";
  return robotBalk()+home20(list,week,d,next,tasks)
 }
 
-function summary20(d,m){if(!days().includes(d))return "";const r=m&&roster(m),b=m&&myCourt12(m),cap=seatCount24(m);return '<button class="day20 selectedDay25" data-action="'+(m?'show':'preview20')+'" data-id="'+E(m?.id||d)+'"><span><strong>'+E(cap13(dt(d)))+'</strong>'+(b?.booker?'<small>'+E(b.time+' · '+b.club)+'</small>':"")+'</span><span>'+faces25(r,cap)+'<small>'+(r?.players.length||0)+' van '+cap+'</small></span><span aria-hidden="true">›</span></button>'}
-
-function matchClock31(b){
- const left=start16(b)-clock16(b),sec=Math.ceil(Math.abs(left)/1000),d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24,m=Math.floor(sec/60)%60,s=sec%60
- if(!Number.isFinite(left))return 'Tijd volgt'
- if(left<=0)return left<=-Number(b.duration)*60000?'Afgelopen':'Nu · '+Math.ceil((Number(b.duration)*60000+left)/60000)+' min over'
- const fmt=n=>String(n).padStart(2,'0')
- return d?d+' d '+fmt(h)+' u '+fmt(m)+' min':[fmt(h),fmt(m),fmt(s)].join(':')
-}
+function summary20(d,m){if(!days().includes(d))return "";const r=m&&roster(m),b=m&&myCourt12(m),cap=seatCount24(m);return '<button class="day20 selectedDay25" data-action="'+(m?'show':'preview20')+'" data-id="'+E(m?.id||d)+'"><span><strong>'+E(cap13(dt(d)))+'</strong>'+(b?.booker?'<small>'+E(b.time+' · '+b.club)+'</small>':"")+'</span><span>'+faces25(r,cap)+'<small>'+(r?.players.length||0)+' van '+cap+'</small></span></button>'}
 
 function nextBooking31(list){
  return list.filter(m=>bookedFor(m,uid)).map(m=>({m,b:myCourt12(m)})).filter(({b})=>start16(b)+Number(b.duration)*60000>clock16(b)).sort((a,b)=>start16(a.b)-start16(b.b))[0]?.m
@@ -268,7 +260,8 @@ function nextBooking31(list){
 function ticketScore31(b){
  if(!open16(b))return ''
  const s=read16(b),{a,b:y,rounds}=tally16(s)
- return '<span class="score31">'+(s.done?'Afgerond · '+rounds.length+' rondes':'Ronde '+(rounds.length+1)+' · '+a+' – '+y)+'</span>'
+ if(!s.log)return ''
+ return '<span class="score31">'+(s.done?'Afgerond, '+rounds.length+(rounds.length===1?' ronde':' rondes'):'Ronde '+(rounds.length+1)+', '+a+' – '+y)+'</span>'
 }
 
 function tick31(){
@@ -276,14 +269,14 @@ function tick31(){
  for(const el of document.querySelectorAll('[data-clock31]')){
   const b=courtBy16(el.dataset.clock31)
   if(!b)continue
-  const txt=matchClock31(b)
+  const txt=tijdZin31(b)
   if(el.textContent!==txt)el.textContent=txt
  }
 }
 
 /* ---------- Home: geboekte avonden als kaartjes; ze staan niet meer ook in de lijst erboven ---------- */
-function groupBookings25(list){
- const all=list.filter(m=>m.booker).flatMap(m=>bookingUnits(m).filter(b=>b.booker).map(b=>({m,b}))).slice(0,4);if(!all.length)return"";
+function groupBookings25(list,al=""){
+ const all=list.filter(m=>m.booker&&m.id!==al).flatMap(m=>bookingUnits(m).filter(b=>b.booker).map(b=>({m,b}))).slice(0,4);if(!all.length)return"";
  const gap=({m,b})=>b.seats-b.players.length,open=all.some(x=>gap(x)>0);
  return '<section class="tix29" '+(open?"data-gap":"")+'><h2>Geboekt</h2>'+all.map(x=>{const {m,b}=x,g=gap(x),mine=personal()&&b.players.some(p=>payer25(p)===uid),now=m.date===today(),soon=m.date===shift(today(),1),d=o=>E(dt(m.date,o).replace(".",""));
   return '<article class="tik29 '+(now?"now29":"")+'"><button data-action="show" data-id="'+E(m.id)+'" aria-label="'+E(cap13(dt(m.date))+", "+b.time+", "+b.club+", "+b.players.length+" van "+b.seats+" spelers")+'"><span class="stub29"><small>'+(now?"vandaag":soon?"morgen":d({weekday:"short"}))+'</small><b>'+d({day:"numeric"})+'</b><small>'+d({month:"short"})+'</small></span><span class="info29"><span><b>'+E(b.time)+'</b> tot '+E(end28(b,m))+'</span><strong>'+E(b.club)+(isSecond(m)?', baan '+b.n:'')+'</strong><span class="who29">'+b.players.map(p=>avatarMarkup(personal()?people[p.key]||{}:{},p.name)).join("")+(g>0?'<em>Nog '+g+' nodig</em>':!mine&&personal()?'<em class="not29">Zonder jou</em>':"")+'</span></span></button>'+(mine?'<button class="cal29" data-action="agenda" data-id="'+E(m.id)+'" aria-label="Zet in je agenda">'+ic28("cal",21)+'</button>':"")+'</article>'}).join("")+'</section>'
@@ -295,7 +288,7 @@ function ticket28(b,m){
  return '<section class="tkt28"><div class="top28"><img src="'+IMG26.racket+'" alt=""><small>'+(done||over28?"Gespeeld":"Geboekt")+'</small><p><b>'+E(b.time)+'</b> tot '+E(end28(b,m))+'</p><h3>'+E(b.club)+'</h3></div><div class="rip28" aria-hidden="true"></div><div class="low28"><dl>'+facts.map(([a,v])=>'<div><dt>'+a+'</dt><dd>'+E(v)+'</dd></div>').join("")+'</dl>'+
  (done?'<button class="main28" data-result28="'+E(k)+'">'+ic28("cup")+'Bekijk de uitslag</button>':live?follow29(b,"main28"):"")+
  (pay?'<button class="owe28" data-action="tab" data-id="costs"><span>'+(pay.waiting?"Betaling gemeld":"Nog te betalen")+'<b>'+money(pay.amount)+'</b></span>'+ic28("go",18)+'</button>':"")+
- '<div class="acts28">'+(over28?"":'<button class="wapp28" data-action="share" data-id="'+E(m.id)+'"><i></i>Delen</button>')+(mine?'<button data-action="agenda" data-id="'+E(m.id)+'">'+ic28("cal")+'Agenda</button>':"")+'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">'+ic28("route")+'Route</a>'+(canBook(m,b.n)?'<button data-action="book" data-id="'+E(m.id+"|"+b.n)+'">'+ic28("edit")+'Wijzigen</button>':"")+'</div>'+
+ '<div class="acts28">'+(over28?"":'<button data-action="share" data-id="'+E(m.id)+'">'+ic28("up")+'Delen</button>')+(mine?'<button data-action="agenda" data-id="'+E(m.id)+'">'+ic28("cal")+'Agenda</button>':"")+'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">'+ic28("route")+'Route</a>'+(canBook(m,b.n)?'<button data-action="book" data-id="'+E(m.id+"|"+b.n)+'">'+ic28("edit")+'Wijzigen</button>':"")+'</div>'+
  (b.note&&!nr||b.deadline||b.link&&safeLink(b.link)?'<div class="extra28">'+(b.note&&!nr?'<p>'+E(b.note)+'</p>':"")+(b.deadline?'<p>Gratis annuleren tot '+E(dt(b.deadline.slice(0,10),{weekday:"long",day:"numeric",month:"long"})+" "+b.deadline.slice(11,16))+'</p>':"")+(b.link&&safeLink(b.link)?'<a href="'+E(safeLink(b.link))+'" target="_blank" rel="noopener noreferrer">Bekijk je reservering ↗</a>':"")+'</div>':"")+'</div></section>'
 }
 

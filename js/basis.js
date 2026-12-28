@@ -45,7 +45,7 @@ function failed32(label,e){
  console.error(e);render()
 }
 
-function modal(markup){if($("modal").open)$("modal").close();$("modal").innerHTML=markup;$("modal").showModal()}
+function modal(markup){if($("modal").open)$("modal").close();$("modal").innerHTML=markup;$("modal").showModal();/* niet meteen een ring om het kruisje */$("modal").tabIndex=-1;if(document.activeElement?.dataset?.action==="close")$("modal").focus({preventScroll:true})}
 
 function head(title){return `<div class="row dialoghead"><h2>${E(title)}</h2>${B("×","close","","light")}</div>`}
 
@@ -68,7 +68,7 @@ function mode14(){return "light"}
 function theme13(){
  const dark=mode14()==="dark";
  document.documentElement?.setAttribute("data-theme",dark?"dark":"light");
- document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',dark?"#1e1721":"#fff8ef");
+ document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',dark?"#1e1721":"#f7f3f0");
  const btn=$("toggle14");if(typeof logo20Ready!=="undefined"&&logo20Ready)logo20(3);if(btn)btn.textContent=dark?"Lichte modus":"Donkere modus"
 }
 
@@ -78,8 +78,23 @@ function buzz14(){if(motion14())try{window.navigator?.vibrate?.(12)}catch{}}
 
 function tick13(){const el=$("timer13");if(!el?.dataset?.start)return;const minutes=Math.ceil((Date.parse(el.dataset.start)-Date.now())/60000);el.textContent=minutes>0?"Over "+(minutes>=1440?Math.floor(minutes/1440)+" d ":"")+Math.floor(minutes%1440/60)+" u "+minutes%60+" min":"Nu bezig"}
 
-function dateLabel25(d){return dt(d,{weekday:"short"}).replace(/\./g,"").toUpperCase()+" "+Number(d.slice(-2))+" "+dt(d,{month:"short"}).replace(/\./g,"").toUpperCase()}
+function dateLabel25(d){return cap13(dt(d,{weekday:"long",day:"numeric",month:"short"})).replace(/\./g,"")}
 
-function group13(rows){return '<section class="links13">'+rows.map(([t,i,a,id])=>`<button data-action="${a}" data-id="${E(id)}">${icon13(i)}<span>${E(t)}</span><b>›</b></button>`).join("")+'</section>'}
+/* ---------- 31: de bal uit het logo betekent overal iets goeds: compleet, gewonnen, gekozen ---------- */
+let filter31=false,kant31="",geteld31={};
+const bal31=(cls="")=>'<i class="bal31 '+cls+'" aria-hidden="true"></i>';
+const pijl31=(terug=false)=>'<svg class="pijl31" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(terug?"M15 5l-7 7 7 7":"M9 5l7 7-7 7")+'"/></svg>';
+
+/* zin boven het kaartje op Home; telt vanzelf door */
+function tijdZin31(b){
+ const now=clock16(b),to=start16(b),end=to+Number(b.duration)*60000,min=Math.ceil((to-now)/60000);
+ if(!Number.isFinite(to))return "Geboekt";
+ if(now>=end)return "Afgelopen";
+ if(now>=to)return "Nu bezig, nog "+Math.ceil((end-now)/60000)+" min";
+ if(b.date===today())return "Vandaag, over "+(min<60?min+(min===1?" minuut":" minuten"):Math.floor(min/60)+" uur"+(min%60?" en "+min%60+" min":""));
+ return b.date===shift(today(),1)?"Morgen":cap13(dt(b.date))
+}
+
+function group13(rows){return '<section class="links13">'+rows.map(([t,i,a,id])=>`<button data-action="${a}" data-id="${E(id)}">${ic28(i,24)}<span>${E(t)}</span>${pijl31()}</button>`).join("")+'</section>'}
 
 function short28(u,d){const c=urlPic28.get(u);if(c?.d===d)return c.url;try{const b=atob(d.slice(d.indexOf(",")+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);const url=URL.createObjectURL(new Blob([a],{type:"image/jpeg"}));urlPic28.set(u,{d,url});return url}catch{return d}}

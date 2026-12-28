@@ -11,7 +11,7 @@ function renderStap2(){
  wait29=false;
  clearTimeout(pend26);deck26=null;hold26=0;
  const c0=$("card15"),art0=document.querySelector(".detailCard25"),going=last26.focus!==(focusMatch||""),before={faces:going?faces26():new Map,cells:cells26(),shell:going?box26(art0||c0):null,ball:box26(document.querySelector("#card15:not(.under26) .ball26"))||null,day:c0?.dataset.day||"",state:c0?.dataset.state,tone:c0?getComputedStyle(c0).backgroundColor:"",mine:!!c0?.querySelector('[data-who="'+uid+'"]'),old:card26()?c0:null};
- before.racket=going?box26(document.querySelector("#card15:not(.under26) .racket26")):null;const seen29=look29(),was29={...last26};
+ before.dag=!going&&last26.tab===tab&&tab==="home"?box26(document.querySelector("#strip15 [aria-pressed=true]")):null;before.racket=going?box26(document.querySelector("#card15:not(.under26) .racket26")):null;const seen29=look29(),was29={...last26};
  renderStap1();next26={};if(!loaded||booting30)return;
  const card=card26(),now={tab,focus:focusMatch||"",day:$("card15")?.dataset.day||""},view=$("view"),seat=seat26();
  art26(card);bell26();agree26();
@@ -22,6 +22,7 @@ function renderStap2(){
   else if(card&&seat&&!before.mine&&before.day===now.day)serve26(before.ball||box26(document.querySelector(".headeravatar101")),now.day,card.dataset.state==="full"&&before.state!=="full"?before.tone:"");
   if(before.cells.size&&now.tab===last26.tab)for(const [id,cls] of cells26())if(before.cells.has(id)&&before.cells.get(id)!==cls)play26(document.querySelector('.calendar10 [data-id="'+id+'"]'),[{transform:"scale(.86)"},{transform:"scale(1.06)",offset:.55},{transform:"none"}],240)
  }
+ if(before.dag&&before.day!==now.day)glij31(before.dag,document.querySelector("#strip15 [aria-pressed=true]"));
  if(was29.tab!==null)news29(seen29,was29,now,before);
  last26=now;prepare26()
 }
@@ -35,7 +36,7 @@ function renderStap5(){const r=renderStap4.apply(this,arguments);if(!faceAsked28
 
 function render(){
  if(loaded&&personal()&&tab==="me"){haalOuder().catch(()=>{});if(["activity","feed"].includes(profilePage))volgActiviteit()}
- const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){clock29();if(!calm26()&&!intro29)open29();}return r}
+ const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}return r}
 
 function renderBase21(){if(!loaded)return;if(booting30&&!startupError&&root)return;if(!focusMatch){edit13="";keep13=""}else if(edit13){const b=matches[focusMatch]&&by13(focusMatch,+edit13.slice(-1));if(!b||stamp13(b)!==draftStamp13){edit13="";pick13=-1}}setTimeout(tick13,0);const nav=$("nav"),view=$("view"),top=$("topactions"),ident=$("identity"),mode=$("mode"),headstatus=$("headstatus");nav.innerHTML=[["home","⌂","Home"],["planning","▦","Planning"],["costs","€","Kosten"]].map(([id,s,n])=>`<button class="${tab===id?"active":""}" data-action="tab" data-id="${id}"><span class="symbol" aria-hidden="true">${icon13(id)}</span>${n}</button>`).join("");
  nav.style?.setProperty("--tab34",String(["home","planning","costs"].indexOf(tab)));
@@ -45,7 +46,7 @@ function renderBase21(){if(!loaded)return;if(booting30&&!startupError&&root)retu
   view.innerHTML='<section class="panel" role="status"><h3>'+E(pending32)+'</h3><p class="muted">'+(loadFailure32?'Controleer je verbinding en probeer het opnieuw. Blijft dit gebeuren? Vraag de beheerder om de toegangsrechten te controleren.':'Dit duurt wat langer dan normaal. Je hoeft je naam niet opnieuw in te vullen.')+'</p>'+B("Opnieuw laden","reload","", "outline")+'</section>'
   return
  }
- if(top)top.innerHTML=book121+(personal()?`<button class="headericon101 bell101 ${tab==="me"&&profilePage==="feed"?"current101":""}" data-action="profile" data-id="feed" aria-label="Meldingen" title="Meldingen"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>${Object.values(feed).some(n=>!n.read)?'<span class="dot101"></span>':""}</button><button class="headeravatar101 ${tab==="me"&&profilePage!=="feed"?"current101":""}" data-action="tab" data-id="me" aria-label="Mijn profiel" title="Mijn profiel">${photo131(uid)?'<img alt="" src="'+E(photo131(uid))+'">':E((me()?.name||authUser?.displayName||"Ik").trim().slice(0,2).toUpperCase())}</button>`:B("Aanmelden","signin"));
+ if(top)top.innerHTML=(personal()?`<button class="headericon101 bell101 ${tab==="me"&&profilePage==="feed"?"current101":""}" data-action="profile" data-id="feed" aria-label="Meldingen" title="Meldingen"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>${Object.values(feed).some(n=>!n.read)?'<span class="dot101"></span>':""}</button><button class="headeravatar101 ${tab==="me"&&profilePage!=="feed"?"current101":""}" data-action="tab" data-id="me" aria-label="Mijn profiel" title="Mijn profiel">${photo131(uid)?'<img alt="" src="'+E(photo131(uid))+'">':E((me()?.name||authUser?.displayName||"Ik").trim().slice(0,2).toUpperCase())}</button>`:B("Aanmelden","signin"));
  if(!root&&startupError){mode.textContent="PadelMaten "+VERSIE;ident.innerHTML="";view.innerHTML='<section class="panel"><h2>De planning kon niet laden</h2><p>'+E(startupError)+'</p>'+B("Opnieuw proberen","reload")+'</section>';return}
  if(!root){mode.textContent="PadelMaten "+VERSIE+" · installatie";ident.innerHTML="";view.innerHTML=`<section class="panel"><h2>Groep nog niet geactiveerd</h2><p>De beheerder moet in Firebase eerst de groep koppelen. Gebruik dit apparaat-ID voor de installatie:</p><div class="kbd">${E(uid||"Nog geen apparaat-ID beschikbaar")}</div>${B("Kopieer apparaat-ID","uid","","outline")}<p class="muted">${E(startupError||"Maak de groepsinstellingen aan, vernieuw daarna de pagina.")}</p>${B("Opnieuw laden","reload","","outline")}</section>`;return}
  if(headstatus)headstatus.textContent=online&&personal()&&mirrorError?"Synchronisatie controleren":"";

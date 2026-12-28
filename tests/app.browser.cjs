@@ -121,6 +121,28 @@ test('kwaadaardige tekst wordt nergens uitgevoerd',{timeout:60000},async t=>{
  assert.equal(await o.X(()=>window.PWN||0),0);assert.equal(await o.X(()=>document.querySelectorAll('a[href^="javascript:"],img[src="x"]').length),0);
 });
 
+test('scorebord: eerst teams, dan tellen; de stand komt in de database',{timeout:60000},async t=>{
+ const {datum,tijd}=klok(-2),id='day-'+datum,k=id+'_1',d=groepsdata();d[basis+'matches/'+id]=geboekt(datum,{time:tijd});
+ const o=await start({docs:d});t.after(o.stop);await o.klaar();
+ await o.page.getByRole('button',{name:'Stand bijhouden'}).first().click();await o.page.getByText('Wie speelt met wie?').waitFor();assert.equal(await o.page.locator('.side23').count(),0);
+ await o.page.getByRole('button',{name:'Begin met tellen'}).click();await o.page.locator('.side23').first().click();
+ await tot(o,'NEP.docs["'+basis+'games16/'+k+'"]?.log==="A"');assert.equal(await o.page.locator('.side23.voor31 strong').innerText(),'1');assert.equal(await o.page.getByText('Teams wijzigen').count(),0);
+ await o.page.getByRole('button',{name:'Terugdraaien'}).click();await tot(o,'NEP.docs["'+basis+'games16/'+k+'"]?.log===""');assert.deepEqual(o.fouten,[]);
+});
+
+test('favoriete clubs: een tik is meteen bewaard',{timeout:60000},async t=>{
+ const o=await start({docs:groepsdata()});t.after(o.stop);await o.klaar();await o.X(()=>{tab='me';profilePage='preferences';render()});
+ await o.page.locator('.kies31',{hasText:'T.V. Joure'}).click();await o.page.locator('.kies31',{hasText:'Padelhal Joure'}).click();
+ await tot(o,'NEP.docs["'+basis+'players/u1"].favoriteClubs?.length===2');await wacht(400);assert.equal(await o.page.locator('.kies31 input:checked').count(),2);assert.deepEqual(o.fouten,[]);
+});
+
+test('kosten: twee tabs, met de juiste bedragen',{timeout:60000},async t=>{
+ const d=groepsdata();d[basis+'matches/day-'+dag(-2)]=geboekt(dag(-2));d[basis+'matches/day-'+dag(-4)]=geboekt(dag(-4),{booker:'u2',bookerLabel:'Bo'});
+ const o=await start({docs:d});t.after(o.stop);await o.klaar();await o.page.locator('#nav [data-id="costs"]').click();
+ await o.page.locator('[data-kant31=in]').click();assert.equal(await o.page.locator('.billHead16').count(),3);await o.page.locator('[data-kant31=uit]').click();assert.equal(await o.page.locator('.billHead16').count(),1);
+ assert.match(await o.page.locator('[data-kant31=uit]').innerText(),/9,00/);assert.match(await o.page.locator('[data-kant31=in]').innerText(),/27,00/);assert.deepEqual(o.fouten,[]);
+});
+
 test('alle bestanden horen bij dezelfde versie',()=>{
  const lees=f=>fs.readFileSync(path.join(map,f),'utf8'),h=lees('index.html'),v=h.match(/data-versie="(\d+)"/)[1];
  assert.ok([...h.matchAll(/\?v=(\d+)/g)].every(m=>m[1]===v),'index.html');assert.ok(h.includes('version13">PadelMaten '+v+'.0'));assert.ok(lees('firebase-messaging-sw.js').includes('VERSIE = "'+v+'"'),'achtergrondbestand');

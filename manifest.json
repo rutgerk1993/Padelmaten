@@ -4,8 +4,8 @@
   "lang": "nl",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#fff8ef",
-  "background_color": "#fff8ef",
+  "theme_color": "#f7f3f0",
+  "background_color": "#f7f3f0",
   "icons": [
     {
       "src": "pm200-192.png",

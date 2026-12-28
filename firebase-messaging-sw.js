@@ -1,6 +1,6 @@
 /* Draait op de achtergrond: toont meldingen en bewaart de app, zodat hij ook zonder internet opent.
    Geen geheimen in dit bestand. */
-const VERSIE = "30", KAST = "padelmaten-" + VERSIE;
+const VERSIE = "31", KAST = "padelmaten-" + VERSIE;
 const FIREBASE = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
 
 /* ---------- de app bewaren ---------- */

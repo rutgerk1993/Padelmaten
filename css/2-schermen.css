@@ -279,7 +279,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 */
 
-html[data-theme=light] .topbar,html[data-theme=light] .topbar .topinner{background:#fff8ef!important;color:#321f34}
+html[data-theme=light] .topbar,html[data-theme=light] .topbar .topinner{background:#f7f3f0!important;color:#321f34}
 #view .panel h3{overflow-wrap:anywhere}
 #security29 input,#welcome27 input{font-size:16px}
 #welcome27 #form27 label{display:block;color:#fffbf6}
@@ -326,7 +326,7 @@ html.boot30 body>:not(#welcome27){visibility:hidden!important}
 #view .ticket16 .front16 small{color:white}
 #view .ticket16 .score31{display:inline-block;font-variant-numeric:tabular-nums;border:1px solid #fff4;color:#fff4db;background:#ffffff1a;padding:7px 12px;border-radius:12px}
 #view .draw31{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
-#view .draw31 span{background:#e6d3fc;color:#372346;border-radius:16px;padding:12px;font-size:12px}
+#view .draw31 span{background:#e9dff3;color:#372346;border-radius:16px;padding:12px;font-size:12px}
 #view .draw31 span+span{background:#ffe0cc;color:#452130}
 #view .draw31 b{display:block;font-size:15px;margin-top:4px;line-height:1.28;overflow-wrap:anywhere}
 #view .teamNote31{display:block;margin-bottom:12px;font-size:13px;color:inherit}
@@ -424,7 +424,7 @@ button,#view #br21 a,#view #br21 select,#view #br21 summary{font:inherit;font-we
 details{margin:18px 0;border-top:1px solid var(--edge);padding-top:15px}#view #br21 summary{font-size:14px}#view #br21 label{margin-top:11px;font-size:14px}#view #br21 select{font-size:13px;padding:9px;background:#f6f2ec;max-width:70%}#view #br21 
 h2{font-size:26px;letter-spacing:-1px}#view #br21 #note,#view #br21 article p,#view #br21 dialog p{color:#736662;font-size:14px;line-height:1.5}#view #br21 #note{margin:6px 0 16px}#view #br21 article{margin-bottom:12px;animation:rise21 .42s both;animation-delay:var(--delay)}@keyframes rise21{from{opacity:0;transform:translateY(12px)}}#view #br21 
 .club{gap:13px}#view #br21 .club>svg{width:48px;height:48px;flex-shrink:0;border-radius:15px}#view #br21 .club>div{flex:1}#view #br21 h3{font-size:19px;letter-spacing:-.7px}#view #br21 .price{text-align:right;font-size:17px}#view #br21 .price span{display:block;font:12px "DM Sans"}#view #br21  .slots{flex-wrap:wrap;margin-top:16px;gap:7px}#view #br21 .slots button{background:#f2eee8;font-size:15px;border-radius:12px;padding:11px 17px}#view #br21 .slots .best{background:var(--purple)}#view #br21 .slots button:hover{background:#e3cdfb}#view #br21 .tag{background:#e7f2b8;margin-left:auto}#view #br21 article>a{display:inline-block;margin-top:12px;font-size:14px}#view #br21 article>p{margin-top:10px}#view #br21 
-dialog{color:inherit;width:min(430px,96%);padding:26px;overflow:auto}#view #br21 dialog[open]{animation:rise21 .3s}#view #br21 dialog::backdrop{background:#24182566;backdrop-filter:blur(6px)}#view #br21 form{float:right}#view #br21 form button{font-size:25px;width:34px;background:#f2eee7;border-radius:50%}#view #br21 dialog h2{margin:18px 0 6px}#view #br21 dialog .line{margin:14px 0}#view #br21 dialog p{margin:12px 0}#view #br21 .ticket{border-radius:18px;padding:18px;background:#e6d3fc;margin:18px 0}#view #br21 .ticket b{font:700 40px "Barlow Condensed";display:block}#view #br21 #watch{width:100%;margin-top:14px;padding:10px}#view #br21 .progress{height:7px;border-radius:8px;background:#eee7df;margin:22px 0;overflow:hidden}#view #br21 .progress:after{content:'';display:block;background:#be8df4;height:100%;animation:progress21 1s linear both}@keyframes progress21{from{width:0}to{width:100%}}#view #br21 .busy svg{animation:spin21 1s linear infinite}@keyframes spin21{to{rotate:360deg}}
+dialog{color:inherit;width:min(430px,96%);padding:26px;overflow:auto}#view #br21 dialog[open]{animation:rise21 .3s}#view #br21 dialog::backdrop{background:#24182566;backdrop-filter:blur(6px)}#view #br21 form{float:right}#view #br21 form button{font-size:25px;width:34px;background:#f2eee7;border-radius:50%}#view #br21 dialog h2{margin:18px 0 6px}#view #br21 dialog .line{margin:14px 0}#view #br21 dialog p{margin:12px 0}#view #br21 .ticket{border-radius:18px;padding:18px;background:#e9dff3;margin:18px 0}#view #br21 .ticket b{font:700 40px "Barlow Condensed";display:block}#view #br21 #watch{width:100%;margin-top:14px;padding:10px}#view #br21 .progress{height:7px;border-radius:8px;background:#eee7df;margin:22px 0;overflow:hidden}#view #br21 .progress:after{content:'';display:block;background:#be8df4;height:100%;animation:progress21 1s linear both}@keyframes progress21{from{width:0}to{width:100%}}#view #br21 .busy svg{animation:spin21 1s linear infinite}@keyframes spin21{to{rotate:360deg}}
 @media(max-width:850px){#view #br21 aside,#view #br21 article{padding:15px}#view #br21 .tag{margin-left:0}#view #br21 .seg svg{display:none}}
 @media(max-width:740px){#view #br21 header{height:64px}#view #br21 strong{font-size:21px;gap:3px}#view #br21 small{font-size:11px}#view #br21 aside{position:static;margin-bottom:20px}#view #br21 h1{font-size:clamp(32px,10.3vw,54px)}#view #br21 #dates{margin:6px 0 10px}#view #br21 .seg,#view #br21 details{margin:12px 0}#view #br21 details{padding-top:10px}#view #br21 h2{font-size:22px}#view #br21 h3{font-size:17px}#view #br21 .slots button{padding:10px 12px;font-size:14px}#view #br21 .club{gap:9px}#view #br21 .club>svg{width:40px;height:40px}#view #br21 .price{font-size:15px}#view #br21 dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0}#view #br21 #note{font-size:13px}#view #br21 .seg svg{display:inline}}
 @media(max-width:370px){#view #br21 .seg svg{display:none}#view #br21 aside{padding:11px}#view #br21 #length button{padding:8px}#view #br21 header small{padding:6px}}
@@ -531,7 +531,7 @@ html body dialog .pro34{color:#fff7ed}
 #view #br21 #out21 .line{flex-wrap:wrap}
 @media(min-width:700px){#welcome27.ready:not(.form27){background:radial-gradient(ellipse at 15% 90%,#eacde8,transparent 58%),radial-gradient(ellipse at 87% 14%,#f6d2b1,transparent 60%),#fbebda}#welcome27.ready:not(.form27) .land27{border-radius:42px;mask-image:linear-gradient(transparent,#000 8%,#000 85%,transparent)}}
 
-html,html[data-theme=light] body{background-color:#fff8ef!important}
+html,html[data-theme=light] body{background-color:#f7f3f0!important}
 html[data-theme=dark],html[data-theme=dark] body,html[data-theme=dark] .topbar{background-color:#1e1721!important}
 html .topbar::before{content:"";position:absolute;inset:auto 0 100%;height:env(safe-area-inset-top,0px);background:inherit;pointer-events:none}
 #welcome27.ready.form27{background:#fff4e8!important;color:#302133!important;isolation:isolate}

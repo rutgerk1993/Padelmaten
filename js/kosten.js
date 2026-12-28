@@ -158,10 +158,11 @@ function costs(){
  }
  const grouped24=(items,paid=false)=>[...new Set(items.map(x=>x.b.id))].map(id=>{const group=items.filter(x=>x.b.id===id);return '<div class="billGroup24"><h4>'+E(cap13(dt(group[0].b.date)))+'</h4>'+group.map(x=>row(x,paid)).join("")+'</div>'}).join("");
  const block=(name,items)=>items.length?'<section class="panel"><h3>'+name+'</h3>'+grouped24(items)+'</section>':"";
- return '<h2>Kosten</h2>'+focus33()+'<section class="totals16"><span>Te betalen<b>'+money(totalOwe)+'</b></span><span>Te ontvangen<b>'+money(totalReceive)+'</b></span></section>'+
+ const eerst=focus33(),kant=kant31||(receive.length&&(!owe.length||eerst.includes("Je krijgt nog")&&eerst.indexOf("Je krijgt nog")<(eerst.indexOf("Je betaalt aan")+1||1e9))?"in":"uit");
+ return '<h1 class="titel31">Kosten</h1>'+eerst+(rows.length?'<div class="wit31 kosten31"><div class="totals16 seg31" role="group" aria-label="Welke bedragen">'+[["in","Ontvangen",totalReceive],["uit","Betalen",totalOwe]].map(([k,t,n])=>'<button data-kant31="'+k+'" aria-pressed="'+(kant===k)+'">'+t+' <b data-geld="'+k+'">'+money(n)+'</b></button>').join("")+'</div>'+
  (rows.some(x=>x.o?.state==="ask")?"<p>Open een voorstel om de verrekening te bekijken.</p>":owe.some(x=>pair16(x,rows))?"<p>Jullie hebben nog geld van elkaar tegoed. Open de betaling om te verrekenen.</p>":"")+
- '<div class="bills28">'+block("Te betalen",owe)+block("Te ontvangen",receive)+'</div>'+(receive.filter(x=>x.waiting).length>1?B("Gemelde ontvangsten bevestigen","batch16","","wide"):"")+
- (!rows.length?"<p class=settled28>Alles is afgehandeld.</p>":"")+
+ '<div class="bills28" data-kant="'+kant+'">'+(kant==="uit"?block("Te betalen",owe):block("Te ontvangen",receive))+((kant==="uit"?owe:receive).length?"":'<p class="leeg31">'+(kant==="uit"?"Je hoeft niets te betalen.":"Je krijgt van niemand geld.")+'</p>')+'</div></div>':"")+(receive.filter(x=>x.waiting).length>1?B("Gemelde ontvangsten bevestigen","batch16","","wide"):"")+
+ (!rows.length?'<p class="settled28">'+bal31()+'Alles is afgehandeld.</p>':"")+
  ''+(history.length?'<details class="panel"><summary>Afgerond · '+history.length+'</summary>'+grouped24(history,true)+'</details>':"")+group16()
 }
 
@@ -220,13 +221,13 @@ function setAngle28(input){
 }
 
 function money29(o){
- if(!o.groups)return;
+ if(!o.groups||o.kant!==document.querySelector(".bills28")?.dataset.kant)return;
  for(const b of document.querySelectorAll(".billHead16")){const was=o.state29.get(b.dataset.id),now=b.querySelector("span:last-child small")?.textContent.replace(/[▴▾\s]+$/,"");if(was&&was!==now&&now==="Gemeld"){busy26(900);strike29(b,60,900)}}
  const left=new Set([...document.querySelectorAll(".bills28 .billGroup24")].map(g=>g.querySelector("[data-id]")?.dataset.id));
  for(const [id,g] of o.groups){if(left.has(id)||g.r.bottom<0||g.r.top>innerHeight)continue;
   busy26(980);const e=g.el;e.inert=true;e.classList.add("weg29");e.setAttribute("aria-hidden","true");Object.assign(e.style,{position:"fixed",left:g.r.left+"px",top:g.r.top+"px",width:g.r.width+"px",margin:0,zIndex:6});$("view").append(e);const row=e.querySelector(".billHead16");if(row)strike29(row,0,660);
   after29(play26(e,[{opacity:1},{opacity:1,offset:.6},{opacity:0}],680,0,"linear","both"),()=>e.remove());
-  const p=[...document.querySelectorAll(".bills28>.panel")].find(x=>x.querySelector("h3")?.textContent===g.name);
-  if(p){const h=box26(p).height;p.style.overflow="hidden";after29(play26(p,[{height:g.h+"px"},{height:h+"px"}],420,520,soft29),()=>{p.style.overflow=""});for(const q of p.querySelectorAll(".billGroup24")){const a=o.groups.get(q.querySelector("[data-id]")?.dataset.id)?.r,b=box26(q);if(a&&Math.abs(a.top-b.top)>2)play26(q,[{transform:"translateY("+(a.top-b.top)+"px)"},{transform:"none"}],420,520,soft29)}}
+  const p=[...document.querySelectorAll(".bills28>.panel")].find(x=>x.querySelector("h3")?.textContent===g.name)||document.querySelector(".bills28");play26(document.querySelector(".bills28 .leeg31"),[{opacity:0},{opacity:1}],300,760);
+  if(p){const h=box26(p).height;p.style.overflow="hidden";after29(play26(p,[{height:Math.max(g.h,g.r.bottom-box26(p).top)+"px"},{height:h+"px"}],420,520,soft29),()=>{p.style.overflow=""});for(const q of p.querySelectorAll(".billGroup24")){const a=o.groups.get(q.querySelector("[data-id]")?.dataset.id)?.r,b=box26(q);if(a&&Math.abs(a.top-b.top)>2)play26(q,[{transform:"translateY("+(a.top-b.top)+"px)"},{transform:"none"}],420,520,soft29)}}
   break}
 }

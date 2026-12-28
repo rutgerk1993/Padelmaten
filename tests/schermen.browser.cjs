@@ -90,9 +90,10 @@ test('mobile and desktop 25 release, fictional data only',{timeout:90000},async 
  await page.locator('#town26').fill('Joure');await page.locator('#town26').press('Enter');
  await page.getByRole('heading',{name:/clubs binnen 20 km/}).waitFor();
  const kms=(await page.locator('.dist26').allInnerTexts()).map(x=>parseInt(x)||0);assert.ok(kms.length>5&&kms.every((k,i)=>k<=20&&(!i||k>=kms[i-1])),'Sorted within the radius');
- await page.locator('.find26 label',{hasText:'Buiten'}).click();
+ await page.locator('.zoek31 [data-filter31]').click();
+ await page.locator('.find26 .seg26 label',{hasText:'Buiten'}).click();
  const kinds=await page.locator('.club26 small').allInnerTexts();assert.ok(kinds.length&&kinds.every(x=>x.includes('buiten')),'Outdoor only');
- await page.locator('.find26 label',{hasText:'Allebei'}).click();
+ await page.locator('.find26 .seg26 label',{hasText:'Allebei'}).click();
  await page.locator('[data-club26="2"]').click();await page.locator('.club26.open26').waitFor();
  assert.match(await page.locator('.club26.open26 a').getAttribute('href'),/^https:\/\/playtomic\.com\/clubs\/padelclub-lemmer\?date=\d{4}-\d\d-\d\d$/);await page.waitForTimeout(700);
  if(shotDir)await page.screenshot({path:path.join(shotDir,'03-banenradar.png'),fullPage:true});await overflow();
@@ -103,12 +104,12 @@ test('mobile and desktop 25 release, fictional data only',{timeout:90000},async 
  await page.locator('.filters25').waitFor(); await page.getByRole('button',{name:'Mijn dagen',exact:true}).click();await overflow();
  await page.locator('#nav [data-id="planning"]').click();await page.locator('.calendar10').waitFor();assert.equal(await page.getByText('Beste speeldag',{exact:false}).count(),0);
  if(shotDir)await page.screenshot({path:path.join(shotDir,'04-planning.png'),fullPage:true});
- await page.locator('.headeravatar101').click();await page.locator('.clubCard25').waitFor();await overflow();
+ await page.locator('.headeravatar101').click();await page.locator('.ik31').waitFor();await overflow();
  if(shotDir)await page.screenshot({path:path.join(shotDir,'05-profile.png'),fullPage:true});
  await page.locator('[data-action=profile][data-id=speel25]').evaluate(x=>x.scrollIntoView({block:'center'}));await page.locator('[data-action=profile][data-id=speel25]').click();await page.locator('#prefsForm25').waitFor();assert.equal(await page.locator('input[name="style"]').count(),4);assert.equal(await page.locator('input[name="max"]:checked').getAttribute('value'),'7');await overflow();if(shotDir)await page.screenshot({path:path.join(shotDir,'09-voorkeuren.png'),fullPage:true});
  await page.locator('.headeravatar101').click();await page.locator('[data-action=profile][data-id=account]').evaluate(x=>x.scrollIntoView({block:'center'}));await page.locator('[data-action=profile][data-id=account]').click();assert.equal(await page.locator('#prefsForm25').count(),0);
  await page.locator('#nav [data-id="home"]').click();
- await page.locator('.headeravatar101').click();await page.getByText('Meer opties',{exact:true}).evaluate(x=>x.scrollIntoView({block:'center'}));await page.getByText('Meer opties',{exact:true}).click();assert.equal(await page.locator('#theme13').count(),0);assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');await page.locator('#nav [data-id="home"]').click();await overflow();if(shotDir)await page.screenshot({path:path.join(shotDir,'06-home-dark.png'),fullPage:true});
+ await page.locator('.headeravatar101').click();await page.locator('.ik31').waitFor();for(const x of ['Spelregels','Groepslink delen','Weekoverzicht delen','Banenradar'])assert.equal(await page.locator('.links13').getByText(x,{exact:true}).count(),1);assert.equal(await page.locator('#theme13').count(),0);assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');await page.locator('#nav [data-id="home"]').click();await overflow();if(shotDir)await page.screenshot({path:path.join(shotDir,'06-home-dark.png'),fullPage:true});
  await page.locator('#card15 .open28').click();await page.locator('.courtScene25').waitFor();if(shotDir)await page.screenshot({path:path.join(shotDir,'07-detail-dark.png'),fullPage:true});
  await page.setViewportSize({width:320,height:780});await overflow();await page.setViewportSize({width:1280,height:840});await overflow();if(shotDir)await page.screenshot({path:path.join(shotDir,'08-desktop.png'),fullPage:true});
  assert.deepEqual(errors,[]);
