@@ -60,11 +60,6 @@ async function give34(key){
  $("modal").close();notice(nameOf(u)+" regelt de baan.")
 }
 
-function dots14(r,m){
- if(!r)return '<span class="dots14"></span>';
- return '<span class="dots14" aria-hidden="true">'+('<i></i>'.repeat(r.players.length))+'</span>'+(r.wait.length?'<small>+'+r.wait.length+'</small>':"")
-}
-
 function move14(change){
  const seats=()=>Array.from(document.querySelectorAll?.('[data-action="swap13"]')||[]);
  const prev=seats().map((el,i)=>[draft13[i],el.getBoundingClientRect()]);
@@ -94,7 +89,7 @@ function weekRow15(week,d){
  const end=week.at(-1),start=week[0],range=dt(start,{day:"numeric",...(start.slice(0,7)===end.slice(0,7)?{}:{month:"short"})})+" – "+dt(end,{day:"numeric",month:"short"});
  return '<section class="strip13" id="strip15" aria-label="Week kiezen"><div class="head15"><h3>Jouw week</h3><button data-action="prev15" aria-label="Vorige week" '+(!offset15?'disabled':'')+'>'+pijl31(true)+'</button><span>'+E(range)+'</span><button data-action="next15" aria-label="Volgende week" '+((offset15+1)*7>=horizon()?'disabled':'')+'>'+pijl31()+'</button></div><div class="week13">'+week.map(x=>{
  const m=selectMatch15(x),r=m&&roster(m),n=r?.players.length||0,mine=m&&personal()&&m.signups?.[uid],maybe=m&&personal()&&m.maybeSignups?.[uid],status=mine?"Ik doe mee":maybe?"Misschien":n+" aangemeld";
- return '<button class="'+(n>=seatCount24(m)?"full25":"")+'" data-action="week13" data-id="'+x+'" aria-pressed="'+(x===d)+'" aria-label="'+E(dt(x)+", "+status)+'" '+(x===today()?'aria-current="date"':'')+'>'+E(dt(x,{weekday:"short"}).slice(0,2))+'<b>'+Number(x.slice(-2))+'</b><span class="marks15">'+(m&&n>=seatCount24(m)?bal31(mine?"":"zacht31"):mine?'<span class="check15"></span>':maybe?'<span class="maybe15"></span>':Array.from({length:m?.capacity||4},(_,i)=>i<n?"<em></em>":'<em class="free28"></em>').join(""))+'</span></button>'
+ return '<button class="'+(n>=seatCount24(m)?"full25":"")+'" data-action="week13" data-id="'+x+'" aria-pressed="'+(x===d)+'" aria-label="'+E(dt(x)+", "+status)+'" '+(x===today()?'aria-current="date"':'')+'>'+E(dt(x,{weekday:"short"}).slice(0,2))+'<b>'+Number(x.slice(-2))+'</b><span class="marks15">'+(n?vol32(n,seatCount24(m),mine?"":"ander32"):"")+'</span></button>'
  }).join("")+'</div></section>'
 }
 

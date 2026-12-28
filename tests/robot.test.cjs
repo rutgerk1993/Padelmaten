@@ -55,3 +55,15 @@ test('reservekopie: hooguit veertien, en een beschadigde wordt geweigerd',async(
  assert.equal(Object.keys(n.D).filter(k=>/reservekopie\/[^/]+$/.test(k)).length,14);n.D[basis+'reservekopie/'+dag(-1)].merk='fout';await assert.rejects(kopie.open(root,dag(-1)),/beschadigd/);
  assert.ok(!JSON.stringify(await kopie.lees(root)).includes('tok1'));
 });
+
+test('robot: zet zichzelf klaar, maar nooit zonder pauze en nooit dubbel',async()=>{
+ const {ronde}=require('../automation/ronde.cjs'),nu=Date.parse('2027-01-06T12:00:00Z');
+ const github=(gemaakt,runs)=>{const gestart=[],f=async(u,o={})=>{if(o.method==='POST'){gestart.push(u);return {ok:true,status:204}}return {ok:true,status:200,json:async()=>/\/runs\/7$/.test(u)?{created_at:gemaakt}:{workflow_runs:runs}}};return {f,gestart}};
+ const env={GITHUB_REPOSITORY:'a/b',GITHUB_RUN_ID:'7',GH_TOKEN:'x'},doe=async(soort,g)=>[await ronde(soort,env,g.f,nu),g.gestart.length];
+ const zelf={id:7,status:'in_progress'};
+ assert.deepEqual(await doe('volgende',github('2027-01-06T11:29:00Z',[zelf])),['klaargezet',1]);
+ assert.deepEqual(await doe('volgende',github('2027-01-06T11:59:30Z',[zelf])),['geen pauze',0]);
+ assert.deepEqual(await doe('volgende',github('2027-01-06T11:29:00Z',[zelf,{id:8,status:'waiting'}])),['staat al klaar',0]);
+ assert.deepEqual(await doe('start',github('',[{id:8,status:'waiting'}])),['staat al klaar',0]);
+ assert.deepEqual(await doe('start',github('',[{id:8,status:'completed'}])),['klaargezet',1]);
+});

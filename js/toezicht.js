@@ -2,7 +2,7 @@
 /* Toezicht: draait de robot nog, welke fouten zijn er geweest, en het scherm aan laten tijdens het tellen */
 
 const ROBOT_PAGINA="https://github.com/rutgerk1993/Padelmaten/actions/workflows/padelmeldingen.yml";
-const ROBOT_LAAT=60,ROBOT_STIL=180; /* minuten: eerst een teken bij Beheer, daarna een balk op Home */
+const ROBOT_STIL=720; /* minuten: GitHub slaat soms uren over, pas na een halve dag is er echt iets mis */
 
 function robotMinuten(){const t=stamp(notificationStatus?.lastRun);return t?Math.max(0,Math.floor((Date.now()-t)/60000)):null}
 
@@ -17,12 +17,12 @@ function robotBalk(){
 
 function robotRij(){
  const m=robotMinuten();
- return row28("bell","Robot voor meldingen",m===null?"Nog niet gezien":m>=ROBOT_LAAT?"Let op: laatst gezien "+geleden(m):"Werkt, laatst gezien "+geleden(m),"toezicht","robot")
+ return row28("bell","Robot voor meldingen",m===null?"Nog niet gezien":m>=ROBOT_STIL?"Let op: laatst gezien "+geleden(m):"Werkt, laatst gezien "+geleden(m),"toezicht","robot")
 }
 
 function robotVenster(){
  const m=robotMinuten();
- modal(head("Robot voor meldingen")+'<p>'+(m===null?"De robot is nog niet gezien.":"Laatst gezien: <b>"+E(geleden(m))+"</b>. Normaal is dat minder dan een uur."+(notificationStatus.nacht?"<br>Laatste reservekopie: <b>"+E(notificationStatus.nacht===today()?"vandaag":dt(notificationStatus.nacht))+"</b>.":""))+'</p><p>De robot draait op GitHub. Hij verstuurt meldingen, geeft het scorebord vrij en maakt elke nacht een reservekopie.</p><h3>Staat hij stil?</h3><ol class="stappen30"><li>Open de robot op GitHub en log in.</li><li>Zie je <b>Enable workflow</b>? Klik daarop.</li><li>Klik op <b>Run workflow</b> en nog een keer op <b>Run workflow</b>.</li></ol><a class="biglink" href="'+ROBOT_PAGINA+'" target="_blank" rel="noopener">Robot openen op GitHub</a>')
+ modal(head("Robot voor meldingen")+'<p>'+(m===null?"De robot is nog niet gezien.":"Laatst gezien: <b>"+E(geleden(m))+"</b>. Er kunnen een paar uur tussen twee rondes zitten. Na twaalf uur krijg je een melding op Home."+(notificationStatus.nacht?"<br>Laatste reservekopie: <b>"+E(notificationStatus.nacht===today()?"vandaag":dt(notificationStatus.nacht))+"</b>.":""))+'</p><p>De robot draait op GitHub. Hij verstuurt meldingen, geeft het scorebord vrij en maakt elke nacht een reservekopie.</p><h3>Staat hij stil?</h3><ol class="stappen30"><li>Open de robot op GitHub en log in.</li><li>Zie je <b>Enable workflow</b>? Klik daarop.</li><li>Klik op <b>Run workflow</b> en nog een keer op <b>Run workflow</b>.</li></ol><a class="biglink" href="'+ROBOT_PAGINA+'" target="_blank" rel="noopener">Robot openen op GitHub</a>')
 }
 
 /* ---------- fouten: zonder namen, zonder groepscode ---------- */

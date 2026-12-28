@@ -31,9 +31,11 @@ test('Google-inlog met een bezette naam geeft een gewone uitleg',{timeout:60000}
 });
 
 test('robot staat stil: beheerder ziet het, een speler niet',{timeout:60000},async t=>{
- const d=groepsdata();d[basis+'automationStatus/worker']={lastRun:Date.now()-5*3600000};
+ const d=groepsdata();d[basis+'automationStatus/worker']={lastRun:Date.now()-13*3600000};
  const o=await start({docs:d});t.after(o.stop);await o.klaar();await o.page.getByText('De robot staat stil').waitFor();
  const p=await start({docs:d,wie:'u2'});t.after(p.stop);await p.klaar();await wacht(300);assert.equal(await p.page.getByText('De robot staat stil').count(),0);
+ d[basis+'automationStatus/worker']={lastRun:Date.now()-9*3600000};
+ const q=await start({docs:d});t.after(q.stop);await q.klaar();await wacht(300);assert.equal(await q.page.getByText('De robot staat stil').count(),0,'negen uur pauze is gewoon');
 });
 
 test('stand bijhouden: overnemen geldt voor iedereen',{timeout:60000},async t=>{

@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: padelmaten-meldingen
@@ -17,6 +18,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -26,3 +29,8 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           PADEL_DIRECT_RADAR: 'yes'
           PADEL_GROUP: ${{ secrets.PADEL_GROUP }}
+      # houdt de rondes van elk half uur op gang, zie robot-ronde.yml
+      - if: always()
+        run: node automation/ronde.cjs start
+        env:
+          GH_TOKEN: ${{ github.token }}

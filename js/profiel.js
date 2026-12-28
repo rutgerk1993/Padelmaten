@@ -123,7 +123,7 @@ function player13(u){
 function ballen31(m,u){
  const b=bookingUnits(m).find(b=>keys13(b).includes(u)),s=b&&sessions16[id13(m.id,b.n)],x=counts131(m,u);if(!x||!(x.won+x.lost))return "";
  const auto=valid16(b,s)?tally16(s).rounds.map(r=>r.p.slice(r.win,r.win+2).includes(u)):[],rij=auto.length===x.won+x.lost&&auto.filter(Boolean).length===x.won?auto:[...Array(x.won).fill(true),...Array(x.lost).fill(false)];
- return '<span class="ballen31" role="img" aria-label="'+x.won+" gewonnen, "+x.lost+' verloren">'+rij.slice(-8).map(w=>w?bal31():'<i class="leegbal31"></i>').join("")+'</span>'
+ return '<span class="ballen31" role="img" aria-label="'+x.won+" gewonnen, "+x.lost+' verloren">'+rij.slice(-8).map(w=>'<i class="punt32'+(w?' winst32':'')+'"></i>').join("")+'</span>'
 }
 
 function myGames10(){

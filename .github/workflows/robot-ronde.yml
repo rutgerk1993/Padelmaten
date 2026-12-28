@@ -1,0 +1,35 @@
+# De extra rondes van de robot. GitHub slaat veel geplande taken over, daarom zet elke ronde de volgende klaar.
+# De pauze tussen twee rondes staat bij Settings > Environments > robot > Wait timer (30 minuten).
+# Zonder die pauze stopt dit vanzelf na één ronde. Er draait niets tijdens het wachten.
+name: PadelMaten robot elk half uur
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  ronde:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment:
+      name: robot
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix automation --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node automation/notify.cjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PADEL_DIRECT_RADAR: 'yes'
+          PADEL_GROUP: ${{ secrets.PADEL_GROUP }}
+      - if: always()
+        run: node automation/ronde.cjs volgende
+        env:
+          GH_TOKEN: ${{ github.token }}

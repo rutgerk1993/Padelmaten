@@ -82,7 +82,8 @@ function dateLabel25(d){return cap13(dt(d,{weekday:"long",day:"numeric",month:"s
 
 /* ---------- 31: de bal uit het logo betekent overal iets goeds: compleet, gewonnen, gekozen ---------- */
 let filter31=false,kant31="",geteld31={};
-const bal31=(cls="")=>'<i class="bal31 '+cls+'" aria-hidden="true"></i>';
+/* één streepje: hoe vol is de avond */
+const vol32=(n,cap,cls="")=>'<i class="vol32 '+(n>=cap?"heel32 ":"")+cls+'" style="--n:'+Math.round(Math.min(1,n/cap)*100)+'%" aria-hidden="true"></i>';
 const pijl31=(terug=false)=>'<svg class="pijl31" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(terug?"M15 5l-7 7 7 7":"M9 5l7 7-7 7")+'"/></svg>';
 
 /* zin boven het kaartje op Home; telt vanzelf door */
