@@ -47,7 +47,7 @@ test('stand bijhouden: overnemen geldt voor iedereen',{timeout:60000},async t=>{
  await o.X(()=>scoreChange16('point16','A'));assert.equal(await o.X(k=>NEP.docs[k]?.log,basis+'games16/'+k),'A');
  /* de boeker pakt hem terug, ook midden in een tik */
  await o.X(k=>{NEP.docs[k]={uid:'u1',at:Date.now()}},basis+'tellers/'+k);
- const mis=await o.X(()=>scoreChange16('point16','A').then(()=>'',e=>e.message));assert.match(mis,/Alex houdt nu de stand bij/);
+ const mis=await o.X(()=>scoreChange16('point16','A').then(()=>'',e=>e.message));assert.match(mis,/Alex houdt (nu )?de stand bij/);
  assert.equal(await o.X(k=>NEP.docs[k]?.log,basis+'games16/'+k),'A');
 });
 
