@@ -242,7 +242,7 @@ function open29(){
  if(startPM.open&&!leaving20){startPM.addEventListener("close",()=>setTimeout(open29,60),{once:true});return}
  intro29=true;ready29=performance.now();const card=$("card15");if(!card||scrollY>40||$("modal").open||document.hidden)return;
  busy26(2100);const op=(e,y,t,d=780)=>play26(e,[{opacity:0,transform:"translateY("+y+"px)"},{opacity:1,transform:"none"}],d,t,zacht38);
- op($("nieuws37"),14,240);op(document.querySelector("#strip15 .head15"),14,320);
+ op(document.querySelector("#strip15 .head15"),14,320);
  document.querySelectorAll("#strip15 .week13>button:not([aria-pressed=true])").forEach((b,i)=>op(b,16,390+i*45,720));
  op(card,44,520,1000);op(document.querySelector("#strip15 .lus38"),44,520,1000);op(document.querySelector("#strip15 .week13>button[aria-pressed=true]"),44,520,1000);glans38(card,1900);document.querySelectorAll("#view .side18>*").forEach((e,i)=>op(e,22,980+i*90,700));
  const r=card.querySelector(".racket26,.racket31"),rust=r?getComputedStyle(r).transform.replace("none",""):"";

@@ -50,7 +50,7 @@ function ticket16(m,b){
  const route='<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">Route</a>';
  return '<section class="ticket16 '+(back?"turned16":"")+'">'+(back?
  '<button class="reverse16" data-action="flip16" data-id="'+E(key)+'" aria-label="Kaartje terugdraaien"><span class="row"><strong>Opstelling'+(isSecond(m)?", baan "+b.n:"")+'</strong><span>'+(amount?money(amount)+" per speler":"")+'</span></span></button>'+field16(p)+'<p class="door31">'+(b.booker===uid?"Jij hebt":E(unitName(b))+" heeft")+' geboekt</p>':
- '<button class="front16" data-action="flip16" data-id="'+E(key)+'" aria-label="'+E(cap13(dt(b.date))+", "+b.time+", "+b.club+". Draai om voor de opstelling")+'"><img class="racket31" src="'+IMG26.racket+'" alt=""><span class="zin31" data-clock31="'+E(key)+'">'+E(tijdZin31(b))+'</span><strong>'+E(b.time)+'</strong><span class="plek31">'+E(b.club+(isSecond(m)?", baan "+b.n:""))+'<br>tot '+E(end28(b,m))+'</span><span class="ticketFaces16">'+b.players.map(p=>'<i class="sp38" data-sp38="'+E(p.key)+'">'+avatarMarkup(people[p.key]||{},p.name)+"</i>").join("")+'</span>'+ticketScore31(b)+'</button>')+
+ '<button class="front16" data-action="flip16" data-id="'+E(key)+'" aria-label="'+E(cap13(dt(b.date))+", "+b.time+", "+b.club+". Draai om voor de opstelling")+'"><img class="racket31" src="'+IMG26.racket+'" alt=""><span class="zin31" data-clock31="'+E(key)+'">'+E(tijdZin31(b))+'</span><strong>'+E(b.time)+'</strong><span class="plek31">'+E(b.club+(isSecond(m)?", baan "+b.n:""))+', <u>tot '+E(end28(b,m))+'</u></span><span class="ticketFaces16">'+b.players.map(p=>'<i class="sp38" data-sp38="'+E(p.key)+'">'+avatarMarkup(people[p.key]||{},p.name)+"</i>").join("")+'</span>'+ticketScore31(b)+'</button>')+
  '<div class="ticketFoot16">'+(go||B("Speelavond bekijken","show",m.id,"go16 wide"))+'<div class="links31"><button data-action="agenda" data-id="'+E(m.id)+'">Agenda</button>'+route+(go?B("Bekijken","show",m.id):"")+'</div></div></section>'
 }
 
@@ -192,9 +192,9 @@ function draw28(){const c=crop28;if(!c)return;const s=c.base*c.zoom,w=c.img.natu
 
 async function result28(key){
  const b=courtBy16(key);if(!b||!tally16(read16(b)).rounds.length)return notice("Er is nog geen volledige ronde gespeeld.");
- modal('<div class="sheet28 win28">'+head("De uitslag")+'<div class="shot28" id="shot28"><p>Kaart maken…</p></div><button class="main28 wa28" id="share28" disabled>Deel in WhatsApp</button><p class="lead28" id="tip28"></p></div>');
+ modal('<div class="sheet28 win28">'+head("De uitslag")+'<div class="shot28" id="shot28"><p>Kaart maken…</p></div><button class="main28 wa28" id="share28" disabled>Deel in WhatsApp</button><p class="lead28" id="tip28"></p>'+na39(b)+'</div>');
  const {c,line}=await card28(key),el=$("shot28");if(!el)return;
- const img=new Image;img.alt="Uitslagkaart: "+line;img.src=c.toDataURL("image/png");el.replaceChildren(img);reveal29(img,wins28(read16(b)).length);
+ const img=new Image;img.alt="Uitslagkaart: "+line;img.src=c.toDataURL("image/png");el.replaceChildren(img);reveal29(img,wins28(read16(b)).length);vulNa39(b);
  c.toBlob(x=>{blob28={file:new File([x],"padel-uitslag.png",{type:"image/png"}),line};const s=$("share28");if(s)s.disabled=false},"image/png")
 }
 

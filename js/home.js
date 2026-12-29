@@ -181,7 +181,7 @@ function home20(list,week,d,next,tasks){
  const over38=cap-n,tag38=closed?"Gesloten":b?.booker&&over38<=0?status25(m):b?.booker&&over38>0?(over38===1?'Geboekt, wie sluit aan?':'Geboekt, '+plek37(over38)):bijna||vier?zin:!m||!n?'Wie durft als eerste?':over38>0?cap13(plek37(over38)):rij37.length?n+' van '+cap+' spelers':status25(m)
  const plek38=m&&(b?.booker||place20(m)!=="Locatie volgt")?place20(m):"",waar38=closed?"":[plek38||(b?.booker?"":"Tijd en plek volgen"),b?.booker?b.time:plek38?(over38<=0?"nog boeken":"tijd volgt"):""].filter(Boolean).join(", ")
  const teams=vier&&!b?.booker?B('Bekijk de teams','teams37',m.id,geheim37(m)?'':'outline'):''
- return regel37()+weekRow15(week,d,!closed&&!!m&&!b?.booker&&n===cap&&om37!==m.id)+'<div class="layout18"><div class="main18">'+(more.length>1?'<select id="choose15" aria-label="Speelavond kiezen">'+more.map((x,i)=>'<option value="'+E(x.id)+'" '+(m?.id===x.id?'selected':'')+'>Avond '+(i+1)+' · '+E(x.booker?x.club+' '+x.time:x.club||'Tijd volgt')+'</option>').join("")+'</select>':"")+
+ return weekRow15(week,d,!closed&&!!m&&!b?.booker&&n===cap&&om37!==m.id)+'<div class="layout18"><div class="main18">'+(more.length>1?'<select id="choose15" aria-label="Speelavond kiezen">'+more.map((x,i)=>'<option value="'+E(x.id)+'" '+(m?.id===x.id?'selected':'')+'>Avond '+(i+1)+' · '+E(x.booker?x.club+' '+x.time:x.club||'Tijd volgt')+'</option>').join("")+'</select>':"")+
  (b?.booker&&personal()&&bookedFor(m,uid)?'<div id="card15" data-day="'+d+'" data-state="ticket">'+ticket16(m,b)+'</div>':teams&&om37===m.id&&(draai37||wist37(vier))?teamKaart37(m,vier,d):`<section id="card15" data-day="${d}" class="match28 ${teams?'drie37':''} ${teams&&geheim37(m)?'geheim37':''}" data-state="${b&&open16(b)?'live':bijna?'near':b?.booker?'booked':n===cap?'full':n?'going':'empty'}" aria-live="polite">
  <button class="open28" ${open} aria-label="Bekijk ${E(dt(d))}"><span>${pijl31()}</span></button>
  <div class="kop38"><span class="pill28">${tag38}</span>
@@ -190,10 +190,9 @@ function home20(list,week,d,next,tasks){
  <div class="location28">${E(waar38)}</div></div>
  <div class="team28"><div class="faces28">${faces}</div>${kind==="yes"&&r?.wait.some(p=>p.key===uid)?'<span class="reserve21" data-who="'+E(uid)+'">'+avatarMarkup(me())+' Reserve</span>':""}<b>${n} van ${cap} spelers${r?.wait.length?' · '+r.wait.length+' reserve':''}</b>${wacht36(d)}</div>
  <div class="ops28">${b?.booker&&current23(b)?follow29(b):""}${teams}${act}${!closed&&personal()&&kind!=="yes"?B(kind==="maybe"?"Misschien intrekken":"Misschien",kind==="maybe"?"clear15":"maybe15",d,"outline"):""}</div></section>`)+
- ` ${!closed&&!b?.booker&&!rij37.length?nextAction34(m):""}
- </div><div class="side18">`+
+ `</div><div class="side18">`+
  '<section class="mine25"><div class="mineHead25"><h2>'+ (personal()?'Jouw speelavonden':'Komende speelavonden')+'</h2>'+B("Alle speelavonden","all13","","quiet10")+'</div>'+
- ((personal()?mine:list).length?'<div class="mine18">'+(personal()?mine:list.slice().sort(listOrder25)).slice(0,4).map(line20).join('')+'</div>':B("Kies een speelavond","tab","planning","outline wide"))+'</section>'+
+ ((personal()?mine:list).length?'<div class="mine18">'+(personal()?mine:list.slice().sort(listOrder25)).slice(0,4).map(line20).join('')+'</div>':B("Kies een speelavond","tab","planning","outline wide"))+'</section>'+(!closed&&!b?.booker&&!rij37.length?nextAction34(m):"")+
  groupBookings25(list,b?.booker&&personal()&&bookedFor(m,uid)&&d===today()?m.id:"")+(personal()?after34():"")+"</div></div>"
 }
 

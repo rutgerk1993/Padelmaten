@@ -421,13 +421,6 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 #welcome27 h1:focus{outline:0}
 
 /* ---------- 37: het nieuwsregeltje ---------- */
-#view .nieuws37{display:flex!important;align-items:center;gap:12px;width:100%;min-height:52px!important;margin:4px 0 6px!important;padding:4px 0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:var(--r)!important;text-align:left;color:var(--inkt)!important;font:400 15px/1.3 var(--tekst)!important}
-#view .nieuws37>span:last-child{min-width:0}
-#view .nieuws37 b{display:block;font:700 16px/1.25 var(--tekst)!important;color:var(--inkt)!important}
-#view .nieuws37 small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:1px;font:400 15px/1.3 var(--tekst)!important;color:var(--grijs)!important}
-#view .wie37{display:flex;flex:none}
-#view .wie37 .avatar{width:40px!important;height:40px!important;min-width:40px;box-sizing:border-box;border:2px solid var(--veld)!important;margin:0 0 0 -11px!important;font-size:13px!important}#view .wie37 .avatar:first-child{margin-left:0!important}
-#view .bal37{background:none!important;border:0!important}#view .bal37 img{width:34px;height:34px;object-fit:contain}
 
 /* ---------- 37: de week met vier blokjes per dag ---------- */
 #view #strip15 .week13>button{height:98px!important}
@@ -544,3 +537,54 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 @media(max-width:350px){#view #card15 .zweef38,#view #card15 .racket31{height:290px;width:180.7px;right:-88px}#view #card15.match28 h2{font-size:30px!important}#view #card15.match28 h2.lang38{font-size:26px!important}#view #card15 .ticket16 .front16 strong{font-size:88px!important}}
 /* breed scherm: de week is net zo breed als de kaart, zodat elke dag eraan vastzit */
 @media(min-width:800px){#view:has(.layout18 .mine18) #strip15{width:calc((100% - clamp(16px,2.4vw,32px))*1.42/2.42)}#view:has(.layout18):not(:has(.mine18)) #strip15{max-width:740px;margin-left:auto!important;margin-right:auto!important}}
+
+/* ---------- 39: iedereen een naam ---------- */
+#view .naam39{display:block;width:100%;margin:0 0 24px!important;padding:20px 20px 16px!important;border:0!important;border-radius:28px!important;text-align:left;color:#fff!important;background:radial-gradient(circle at 88% 20%,#9a68ad 0,#6b4380 30%,#4a2b5200 62%),linear-gradient(200deg,#4a2b5200 46%,#2a1730c0),#4a2b52!important;box-shadow:none!important}
+.naam39 .kop39{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.naam39 .kop39>span{min-width:0}.naam39 small{display:block;font:700 15px/1.3 var(--tekst);color:var(--limoen)}.naam39 strong{display:block;font:700 46px/.98 var(--num)!important;margin:6px 0 6px;color:inherit}.naam39 em{display:block;font:400 16px/1.35 var(--tekst);color:#eadff2}
+.naam39 .kop39>b{flex:none;font:700 58px/.9 var(--num);color:inherit}.naam39 .kop39 u{font-size:30px;text-decoration:none;opacity:.6;margin-left:2px}
+.rij39{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:20px 0 14px}.rij39 i{height:22px;border-radius:5px;box-shadow:inset 0 0 0 1.5px #ffffff30}.rij39 .v39{background:#ffffff2e;box-shadow:none}.rij39 .w39{background:var(--limoen);box-shadow:none}
+.naam39 .voet39{display:block;font:400 15px/1.4 var(--tekst);color:#eadff2}.naam39 .alle39{display:flex;align-items:center;gap:6px;margin-top:12px;font:700 15px/1.3 var(--tekst);color:#fff}.naam39 .alle39 svg{width:16px;height:16px}
+#view .naam39 .kop39>b{font-family:var(--num)!important}
+#view .naam39.goat39{color:var(--inkt)!important;background:radial-gradient(circle at 86% 24%,#f3ffc0 0,#e6fb93b0 34%,#d9f56b00 64%),#d9f56b!important}.naam39.goat39 :is(small,em,.voet39,.alle39){color:var(--aub)}.goat39 .rij39 .w39{background:var(--aub)}.goat39 .rij39 .v39{background:#2a17302b}
+#modal .hero29 .zin39{font:400 16px/1.35 var(--tekst)!important;color:var(--aub)!important;margin:8px 0 0!important;max-width:165px}#modal .hero29 small{font:700 26px/1.05 var(--num)!important;margin-bottom:8px!important}
+#modal .namen39 .lead28{margin:0 0 14px}.ladder39{list-style:none;margin:0 -8px;padding:0}.ladder39 li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:18px;min-height:60px}.ladder39 li>b{font:700 32px/1 var(--num);color:var(--aub);text-align:center}
+.ladder39 strong{display:block;font:700 23px/1.05 var(--num);color:var(--inkt)}.ladder39 small{display:block;font:400 14px/1.3 var(--tekst);color:var(--grijs);margin-top:2px}.ladder39 .leeg39>b,.ladder39 .leeg39 strong{opacity:.5}
+.ladder39 .goat39{background:#d9f56b}.ladder39 .goat39 small{color:var(--aub)}.ladder39 .mij39{background:var(--aub)}.ladder39 .mij39 :is(b,strong){color:#fff}.ladder39 .mij39 small{color:#eadff2}
+.wie39{display:flex}#modal .wie39 button{padding:0!important;min-height:0!important;width:38px;height:38px;border:0!important;background:none!important;box-shadow:none!important;border-radius:50%!important;margin-left:-8px}#modal .wie39 .avatar{width:38px!important;height:38px!important;margin:0!important;border:2px solid #fff!important;font-size:13px!important}
+#modal .rest39{margin:14px 2px 0!important}
+.na39{list-style:none;margin:18px 0 0;padding:0}.na39 li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--lijn)}.na39 .avatar{width:40px!important;height:40px!important;margin:0!important;font-size:14px!important}.na39 b{display:block;font:700 16px/1.25 var(--tekst);color:var(--inkt)}.na39 small{display:block;font:400 14px/1.3 var(--tekst);color:var(--grijs)}.na39 i{font:700 24px/1 var(--num);color:var(--inkt);font-style:normal}.na39 .op39 i:before{content:"\2191";color:#5f7f0c;margin-right:4px}.na39 .neer39 i:before{content:"\2193";color:#a03a4a;margin-right:4px}
+@media(max-width:350px){.naam39 strong{font-size:36px!important}.naam39 .kop39>b{font-size:46px}.ladder39 strong{font-size:20px}}
+
+/* ---------- 39: de kaart op Home lager, zodat je ziet dat er meer op de pagina staat ---------- */
+@media(max-width:799px){
+#view{--rh:290px;--cy:88px;--cf:120px}
+#view .head15{margin-bottom:8px!important}#view #strip15 .week13>button{height:96px!important}
+#view #card15.match28{gap:0;padding:18px 20px 18px!important;margin-bottom:0!important}
+#view #card15.match28 .groot38,#view #card15.drie37 .groot38{height:var(--cy);line-height:var(--cy);font-size:var(--cf);margin-top:10px}#view #card15 .groot38 small{font-size:calc(var(--cf)*.44)!important}
+#view #card15.match28 h2{margin:14px 0 2px!important}
+#view #card15.match28 .team28{margin-top:14px!important}#view #card15.match28 .ops28{margin-top:16px!important}#view #card15 .ops28 button{min-height:52px!important}
+#view #card15 .zweef38,#view #card15 .racket31{height:var(--rh);width:calc(var(--rh)*.62315);right:calc(var(--rh)*-.2);top:28px}
+#view #card15 .art26 .ball26{top:50px;right:150px;width:42px;height:42px}
+#view .mine25{margin-top:24px!important}
+#view #card15 .ticket16{padding:18px 20px 8px!important}#view #card15 .ticket16 .front16 strong{font-size:calc(var(--cf)*.84)!important;margin:16px 0 14px -3px!important}
+#view #card15 .ticketFaces16{margin:14px 0 16px!important}#view #card15 .ticketFaces16 .sp38 .avatar{width:44px!important;height:44px!important}#view #card15 .ticket16 .go16{min-height:52px!important}#view #card15 .links31{margin-top:0}
+#view #card15.teams37{padding:18px 20px!important;margin-bottom:0!important}
+}
+#view .plek31 u{text-decoration:none;white-space:nowrap}
+/* alle vier binnen: de knop voor de teams staat naast de spelers */
+@media(min-width:351px) and (max-width:799px){#view #card15.drie37 .ops28{position:relative}#view #card15.drie37 .ops28>[data-action=teams37]{position:absolute;right:0;bottom:calc(100% + 13px);width:auto;min-height:44px!important;padding:0 18px!important;font-size:15px!important;border-radius:22px!important}#view #card15.drie37{--rh:232px}}
+/* lagere schermen, zoals een iPhone in Safari of een SE */
+@media(max-width:799px) and (max-height:820px){#view{--rh:275px;--cy:80px;--cf:110px}#view .mine25{margin-top:18px!important}#view #card15.match28 .team28{margin-top:12px!important}#view #card15.match28 .ops28{margin-top:14px!important}}
+@media(max-width:799px) and (max-height:720px){#view{--rh:246px;--cy:64px;--cf:88px}#view #strip15 .week13>button{height:84px!important;padding-top:5px!important}#view .head15{margin-bottom:2px!important}#view #card15.match28{padding:14px 20px 16px!important}#view #card15.match28 .groot38,#view #card15.drie37 .groot38{margin-top:6px}#view #card15.match28 h2{margin-top:10px!important;font-size:33px!important}#view #card15.match28 h2.lang38{font-size:30px!important}#view .mine25{margin-top:12px!important}#view #card15.match28 .team28{margin-top:10px!important}#view #card15.match28 .ops28{margin-top:12px!important}#view #card15 .ops28 button,#view #card15 .ticket16 .go16{min-height:48px!important}#view #card15 .ticket16{padding-top:14px!important}#view #card15 .ticket16 .front16 strong{margin:12px 0 10px -3px!important}#view #card15 .ticketFaces16{margin:10px 0 12px!important}}
+@media(max-width:385px){#view{--rh:min(262px,34vh)}#view #card15 .ticket16 .front16 strong{font-size:min(calc(var(--cf)*.84),92px)!important}}
+@media(max-width:350px){#view{--rh:250px}#view #card15.match28 h2{font-size:30px!important}#view #card15.match28 h2.lang38{font-size:26px!important}#view #card15 .zweef38,#view #card15 .racket31{right:calc(var(--rh)*-.28)}#view #card15 .art26 .ball26{right:104px}}
+@media(max-width:799px) and (max-height:655px){#view{--rh:232px;--cy:52px;--cf:72px}#view #strip15 .week13>button{height:80px!important}#view .mine25{margin-top:4px!important}#view #card15.match28 .ops28,#view #card15.match28 .team28{margin-top:8px!important}}
+@media(max-width:799px) and (max-height:720px){#view{--rh:226px}#view #strip15 .week13>button{height:88px!important}#view .pp37 u{height:3.5px}#view #card15.drie37{--rh:200px}}
+@media(max-width:799px) and (max-height:655px){#view{--rh:206px}#view #strip15 .week13>button{height:86px!important}#view #card15.drie37{--rh:190px}}
+@media(max-width:385px){#view #card15.drie37 .ops28>[data-action=teams37]{padding:0 14px!important;font-size:14px!important}}
+@media(max-width:374px){#view .mineHead25 h2{font-size:19px!important;white-space:nowrap}#view .mineHead25 button{font-size:14px!important}}
+/* "Jouw speelavonden" staat altijd als eerste onder de kaart */
+@media(max-width:799px){#view .tix29[data-gap]{order:0}}
+/* op de baan hoort de naam vóór het rondje te staan */
+#view #card15 .gameField16 .seat13 .tag13{z-index:4!important}
+@media(max-width:350px){#view .ik31 .racket31{height:96px;top:-14px;right:-10px}}

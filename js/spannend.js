@@ -2,7 +2,7 @@
 /* Wat is er nieuw? Het nieuwsregeltje, spelers die op de kaart landen, en de geheime teams */
 
 /* ---------- sinds je vorige bezoek ---------- */
-let bezoek37Nu=null,rij37=[],klok37=0,stap37=false,weg37=0,gehaald37="",zonder37=0;
+let bezoek37Nu=null,rij37=[],klok37=0,stap37=false,weg37=0,zonder37=0;
 const BEZOEK37=600000,sleutel37=()=>"pm-bezoek37|"+uid;
 /* wie staat waar op de lijst; alleen avonden die nog komen */
 const wie37=()=>Object.fromEntries(allUpcoming().map(m=>[m.id,Object.keys(m.signups||{}).filter(u=>people[u]?.active!==false)]));
@@ -55,79 +55,10 @@ document.addEventListener("visibilitychange",()=>{
 /* de eerste dag in deze week waar iemand nieuw is */
 const nieuwDag37=week=>{const a=(bezoek37Nu?.nieuw||[]).map(x=>matches[x.id]).filter(m=>m&&!m.cancelled&&!matchFinished(m)&&week.includes(m.date)).map(m=>m.date).sort();return a[0]||""};
 
-/* ---------- het nieuwsregeltje boven de week ---------- */
-const dag37=d=>d===today()?"Vandaag":d===shift(today(),1)?"Morgen":cap13(dt(d,d<shift(today(),7)?{weekday:"long"}:{weekday:"long",day:"numeric",month:"long"}));
 const plek37=n=>n===1?"nog één plek":"nog "+(["","","twee","drie","vier","vijf","zes","zeven","acht"][n]||n)+" plekken";
-const week37=()=>Math.floor(dateObj(today())/6048e5);
-const kies37=(a,n=0)=>a[(week37()+n)%a.length];
-const vierde37=m=>seatCount24(m)===4?"een vierde":"nog één speler";
-
-/* de laatste gespeelde avond, met de stand als die er is */
-function laatste37(){
- const m=Object.entries(matches).map(([id,m])=>({...m,id})).filter(m=>m.booker&&!m.cancelled&&m.date>=shift(today(),-7)&&matchFinished(m)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];if(!m)return null;
- const b=myCourt12(m),k=b&&id13(m.id,b.n);if(!b?.booker)return null;
- const s=game29(b,k);
- /* was ik er niet bij, dan haalt de app die ene stand één keer op */
- if(!s&&online&&groupRef&&!zonderNet&&!voorlopig36&&!(k in other29)&&gehaald37!==k&&!keys13(b).includes(uid)){gehaald37=k;groupRef.collection("games16").doc(k).get().then(d=>{other29[k]=d.data()||null;if(other29[k]&&tab==="home")render()},()=>{})}
- if(!s)return null;const n=tally16(s).rounds.length;return n?{m,n,w:wins28(s)}:null
-}
-
-/* één regel, altijd iets wat echt zo is: {wie, kop, sub, dag} */
 /* alleen de voornaam, behalve als er twee zo heten */
 const naam37=u=>kort37({key:u,name:nameOf(u)});
 function kort37(p){const v=String(p.name).trim().split(/\s+/)[0]||p.name;return Object.entries(people).some(([k,x])=>k!==p.key&&x?.active!==false&&String(x?.name||"").trim().split(/\s+/)[0].toLowerCase()===v.toLowerCase())?p.name:v}
-
-function nieuws37(){
- if(!personal()||!active())return null;
- const ik=u=>u===uid,lijst=allUpcoming().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>{const r=zicht37(m),cap=seatCount24(m);return {m,r,p:r.players,cap,over:cap-r.players.length,mij:!!m.signups?.[uid],dag:dag37(m.date)}}),
-  uit=(wie,kop,sub,m)=>({wie:wie.slice(0,3),kop,sub,dag:m?.date||""}),anderen=x=>x.p.filter(p=>!ik(p.key));
- /* 1. er is iemand bij gekomen */
- const nw=(bezoek37Nu?.nieuw||[]).filter(x=>!rij37.includes(x));
- for(const x of lijst){
-  const a=x.p.filter(p=>nw.some(y=>y.id===x.m.id&&y.u===p.key));if(!a.length)continue;
-  return uit(a.map(p=>p.key),a.length>3?a.length+" nieuwe spelers":names26(a.map(kort37))+(a.length>1?" doen mee":" doet mee"),x.dag+(x.over<=0?" is compleet"+(x.mij&&!x.m.booker?". Nu nog een baan":""):x.over===1&&!x.mij?", nog één plek. Pak jij hem?":", "+plek37(x.over)),x.m)
- }
- const net=laatste37(),vers=net&&net.m.date>=shift(today(),-2);
- const stand=()=>{
-  const {m,n,w}=net,top=top28(w),laag=w.at(-1),r=n===1?" ronde":" rondes",jij=top.length===1&&ik(top[0].u);
-  if(top.length===4)return uit(top.map(x=>x.u),"Alles gelijk na "+n+r,"Dat vraagt om een beslissing.",m);
-  if(top.length>1)return uit(top.map(x=>x.u),names26(top.map(x=>ik(x.u)?"Jij":naam37(x.u)))+" wonnen het vaakst","Wie haalt ze van hun plek?",m);
-  if(!jij&&laag.won===0&&!ik(laag.u)&&w.filter(x=>!x.won).length===1&&week37()%2)return uit([laag.u],naam37(laag.u)+" won geen enkele ronde",kies37(["Dat vraagt om revanche.","Tijd om iets recht te zetten."]),m);
-  return uit([top[0].u],(jij?"Jij":naam37(top[0].u))+" won "+top[0].won+" van de "+n+r,jij?kies37(["De rest wil revanche.","Wie haalt jou van je plek?"]):kies37(["Wie houdt "+naam37(top[0].u)+" de volgende keer tegen?","Dat laat je toch niet gebeuren?","Tijd voor revanche."]),m)
- };
- if(vers)return stand();
- /* 2. er ontbreekt nog één speler */
- const een=lijst.find(x=>x.over===1&&!x.mij),mijn=lijst.find(x=>x.over===1&&x.mij);
- if(een){const a=anderen(een);return uit(a.map(p=>p.key),een.dag+" zoekt "+vierde37(een.m),een.cap===4?kies37(["Durf jij het op tegen "+names26(a.map(kort37))+"?",names26(a.map(kort37))+" staan al klaar.","Wie te laat is, kijkt toe."]):"Wie te laat is, kijkt toe.",een.m)}
- /* 3. jouw groep is compleet, de teams zijn nog geheim */
- const geheim=lijst.find(x=>x.mij&&geheim37(x.m));
- if(geheim)return uit(anderen(geheim).map(p=>p.key),geheim.dag+": de teams zijn geloot","Met wie begin jij op de baan?",geheim.m);
- if(mijn)return uit(anderen(mijn).map(p=>p.key),mijn.dag+" zoekt "+vierde37(mijn.m),kies37(["Wie durft het op te nemen tegen jullie?","Wie haal jij erbij?"]),mijn.m);
- if(net)return stand();
- /* 4. de allereerste keer */
- const eerste=lijst.find(x=>x.p.length>1);
- if(eerste&&!vanafDag&&!Object.values(matches).some(m=>m.booker&&!m.cancelled&&matchFinished(m)))return uit(anderen(eerste).map(p=>p.key),"De eerste match komt eraan",eerste.dag+(eerste.over>0?", "+plek37(eerste.over):". Wie pakt de eerste winst?"),eerste.m);
- /* 5. er staan al spelers klaar */
- const open=lijst.find(x=>x.over>0&&anderen(x).length);
- if(open){const a=anderen(open),n=names26(a.map(kort37));return uit(a.map(p=>p.key),a.length>1?n+" zoeken tegenstanders":"Wie durft het op tegen "+n+"?",open.dag+", "+plek37(open.over)+(open.mij?"":kies37([".",". Doe jij mee?"])),open.m)}
- const alleen=lijst.find(x=>x.over>0&&x.mij);if(alleen)return uit([uid],"Jij staat klaar. Nu de rest nog",alleen.dag+", "+plek37(alleen.over),alleen.m);
- if(lijst.some(x=>x.p.length))return null;
- return uit([],kies37(["Wie opent de week?","Wie durft als eerste?"]),"Nog niemand staat op de lijst.",null)
-}
-
-function regel37(){
- const x=nieuws37();if(!x)return "";
- const wie=x.wie.length?'<span class="wie37" aria-hidden="true">'+x.wie.map(u=>avatarMarkup(people[u]||{},nameOf(u))).join("")+'</span>':'<span class="wie37" aria-hidden="true"><span class="avatar bal37"><img src="'+IMG26.ball+'" alt=""></span></span>',t=wie+'<span><b>'+E(x.kop)+'</b><small>'+E(x.sub)+'</small></span>',nu=x.dag>=today();
- return nu?'<button class="nieuws37" id="nieuws37" data-action="nieuws37" data-id="'+E(x.dag)+'">'+t+'</button>':'<div class="nieuws37" id="nieuws37">'+t+'</div>'
-}
-
-/* tik op het nieuws: naar die dag, en staat die er al, dan de avond openen */
-function naarNieuws37(d){
- const card=$("card15"),i=days().indexOf(d);if(i<0)return;
- if(card?.dataset.day===d){const k=card.querySelector(".open28")||document.querySelector('.ticketFoot16 [data-action="show"]');k?.click();return}
- if(page15().includes(d))return dayPick15(d);
- offset15=Math.floor(i/7);week13=d;choice15="";render()
-}
 
 /* ---------- de week: vier blokjes per dag ---------- */
 function blok37(n,cap,mijn){
@@ -192,10 +123,10 @@ function toonBaan37(id){
 }
 
 function doe37(a,id){
- if(a==="nieuws37")naarNieuws37(id);
- else if(a==="teams37")draaiTeams37(id,true);
+ if(a==="teams37")draaiTeams37(id,true);
  else if(a==="terug37")draaiTeams37(id,false);
- else if(a==="baan37")toonBaan37(id)
+ else if(a==="baan37")toonBaan37(id);
+ else if(a==="namen37")namen39()
 }
 
 /* ---------- kleur van de kaart ---------- */
@@ -246,7 +177,7 @@ function grow38(before,opening){
   after29(play26(g,[{transform:"translate3d("+van.left+"px,"+van.top+"px,0) scale("+van.width/naar.width+","+vh/nh+")",opacity:1,easing:"cubic-bezier(.4,0,.15,1)"},{transform:"translate3d("+naar.left+"px,"+naar.top+"px,0)",opacity:1,offset:.62,easing:"linear"},{transform:"translate3d("+naar.left+"px,"+naar.top+"px,0)",opacity:0}],duur,0,"linear","both"),()=>g.remove())
  }
  play26(doel,[{opacity:0},{opacity:1}],1,Math.round(duur*.6),"linear");
- const rest=opening?[...document.querySelectorAll(".day28>*")]:[$("nieuws37"),$("strip15"),...document.querySelectorAll("#view .side18>*")];
+ const rest=opening?[...document.querySelectorAll(".day28>*")]:[$("strip15"),...document.querySelectorAll("#view .side18>*")];
  rest.filter(e=>e&&e!==doel&&!e.contains(doel)).slice(0,10).forEach((e,i)=>play26(e,[{opacity:0,transform:"translateY("+(opening?26:-10)+"px)"},{opacity:1,transform:"none"}],480,(opening?170:120)+i*45,zacht38));
  const naarSp=document.querySelectorAll(opening?".courtScene25 [data-seat-who]":"#card15:not(.under26) :is(.faces28 [data-who],[data-sp38])");let i=0;
  for(const el of naarSp){
