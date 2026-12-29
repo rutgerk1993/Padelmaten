@@ -70,7 +70,7 @@ function viewOrder13(b){
 }
 
 /* ---------- speeldag: dezelfde baan als op de omgedraaide kaart, met grote spelers ---------- */
-function courtScene25(cells){return '<div class="courtScene25 top29" role="group" aria-label="Padelbaan van bovenaf">'+cells.map((c,i)=>'<div class="courtSpot25 spot'+(i+1)+'">'+c+'</div>').join("")+'</div>'}
+function courtScene25(cells){return '<div class="courtScene25 top29" role="group" aria-label="Padelbaan">'+cells.map((c,i)=>'<div class="courtSpot25 spot'+(i+1)+'">'+c+'</div>').join("")+'</div>'}
 
 /* op een vrije plek ligt een bal te wachten */
 function vrij31(){return '<span class="avatar empty space131 vrij31" role="img" aria-label="Vrije plek"><img src="'+IMG26.ball+'" alt=""></span>'}
@@ -82,7 +82,7 @@ function court13(b,m,guest=false,actions=""){
  return `<button class="seat13 ${edit&&pick13===i?"picked13":""}" data-seat-who="${E(p?.key||"")}" aria-label="${E(label)}" title="${E(label)}" ${edit?'draggable="true"':""} ${action?'data-action="'+action+'" data-id="'+E(edit?i:p?u:m.id)+'"':"disabled"}>${p?avatarMarkup(guest?{}:people[u]||{},label):vrij31()}<span class="tag13">${E(label)}${p?.guest?" · Gast":""}</span></button>`});
  let minutes=b.booker?Number(b.time.slice(0,2))*60+Number(b.time.slice(3))+m.duration:0,end=String(Math.floor(minutes/60)%24).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0");
  return `<section class="court13 courtDetail25">${isSecond(m)?'<h3>Baan '+b.n+'</h3>':""}${b.seats===8?courtScene25(cells.slice(0,4))+courtScene25(cells.slice(4)):courtScene25(cells)}${actions}${b.booker?'<div class="bookedInfo25"><strong>✓ Geboekt</strong><h3>'+E(b.club)+'</h3><span>'+E(b.time+" – "+end)+'</span></div>':""}
- ${score?"<p>Links – rechts · "+E(score)+"</p>":""}
+ ${score?"<p>Voor – achter het net · "+E(score)+"</p>":""}
  ${b.booker?'<div class="row"><span>Geboekt door</span><strong>'+E(unitName(b))+'</strong></div>'+(!guest&&b.price?'<div class="row"><span>Kosten per speler</span><strong>'+money(cents16(b)/100)+'</strong></div>':""):""}
  ${ok&&!guest?(edit?teamsLabel31(ids)+'<small class="teamNote31">Tik op twee spelers om te wisselen. De indeling is pas definitief na opslaan.</small><div class="mix13">'+B("Loot teams","random13","","outline")+B("Opslaan","commit13",m.id+"|"+b.n)+B("Annuleren","exit13","","quiet10")+"</div>":""):""}
  ${!guest&&b.booker&&(keys13(b).includes(uid)||!bookedFor(m,uid)&&b.n===1)?routes13(b,m):""}</section>`
@@ -118,7 +118,7 @@ function draw13(){
 }
 
 function teamsLabel31(ids){
- return '<div class="draw31" role="status"><span>Links<b>'+teamNames16(ids.slice(0,2))+'</b></span><span>Rechts<b>'+teamNames16(ids.slice(2,4))+'</b></span></div>'
+ return '<div class="draw31" role="status"><span>Voor het net<b>'+teamNames16(ids.slice(0,2))+'</b></span><span>Achter het net<b>'+teamNames16(ids.slice(2,4))+'</b></span></div>'
 }
 
 function action13(a,id){
@@ -204,15 +204,15 @@ async function card28(key){
  const [id]=key.split(/_(?=\d$)/),b=courtBy16(key),s=read16(b),m=one13(id),{rounds}=tally16(s),w=wins28(s),best=top28(w).map(x=>x.u);
  try{await Promise.all(['700 180px "Barlow Condensed"','600 40px "DM Sans"','700 40px "DM Sans"'].map(f=>document.fonts.load(f)))}catch{}
  const [racket,ball,...faces]=await Promise.all([pic28(IMG26.racket),pic28(IMG26.ball),...w.map(x=>pic28(photo131(x.u)))]);
- const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),ink="#2a1730",sans='"DM Sans",system-ui,sans-serif',tall='"Barlow Condensed","DM Sans",sans-serif';
+ const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),ink="#3a2148",sans='"DM Sans",system-ui,sans-serif',tall='"Barlow Condensed","DM Sans",sans-serif';
  const round=(x,y,a,h,r,f)=>{g.beginPath();g.roundRect(x,y,a,h,r);g.fillStyle=f;g.fill()},text=(t,x,y,font,col=ink,al="left",max)=>{g.font=font;g.fillStyle=col;g.textAlign=al;g.textBaseline="alphabetic";if(max){let n=parseFloat(font.match(/(\d+)px/)[1]);while(g.measureText(t).width>max&&n>24){n-=2;g.font=font.replace(/\d+px/,n+"px")}}g.fillText(t,x,y)};
  const tints=["#e9dff3","#e9dcfb","#fbeec2","#dcefe0","#d9e8f0","#f9dbe0"];
  const face=(u,x,y,r,ring)=>{const i=w.findIndex(z=>z.u===u),im=faces[i];g.save();g.beginPath();g.arc(x,y,r+ring,0,7);g.fillStyle="#fff";g.fill();g.beginPath();g.arc(x,y,r,0,7);g.clip();if(im)g.drawImage(im,x-r,y-r,2*r,2*r);else{g.fillStyle=tints[tint28(u)];g.fill();text(nameOf(u).slice(0,2).toUpperCase(),x,y+r*.26,"700 "+Math.round(r*.7)+"px "+sans,ink,"center")}g.restore()};
  g.fillStyle="#e9dff3";g.fillRect(0,0,W,H);
  g.save();g.globalAlpha=.55;g.strokeStyle="#fff";g.lineWidth=7;g.beginPath();g.moveTo(560,0);g.lineTo(1080,470);g.moveTo(300,0);g.lineTo(1080,705);g.moveTo(1080,120);g.lineTo(700,470);g.stroke();g.restore();
- if(racket){g.save();g.translate(905,300);g.rotate(.32);g.shadowColor="#4a2b5266";g.shadowBlur=50;g.shadowOffsetY=34;const h=640,a=racket.width/racket.height*h;g.drawImage(racket,-a/2,-h/2,a,h);g.restore()}
+ if(racket){g.save();g.translate(905,300);g.rotate(.32);g.shadowColor="#50235966";g.shadowBlur=50;g.shadowOffsetY=34;const h=640,a=racket.width/racket.height*h;g.drawImage(racket,-a/2,-h/2,a,h);g.restore()}
  if(ball)g.drawImage(ball,612,452,96,96*ball.height/ball.width);
- text(cap13(dt(m.date)),72,112,"600 36px "+sans,"#4a2b52");
+ text(cap13(dt(m.date)),72,112,"600 36px "+sans,"#502359");
  text(best.length===1?"WINNAAR":"WINNAARS",66,282,"700 186px "+tall,ink,"left",560);
  const names=best.length>3?"Gelijkspel":names26(best.map(nameOf));text(names,72,352,"700 50px "+sans,ink,"left",520);
  const r=best.length>2?70:best.length===2?98:120;best.forEach((u,i)=>face(u,72+r+i*(r*1.86),505-(best.length===1?10:0),r,9));
@@ -220,7 +220,7 @@ async function card28(key){
  w.forEach((x,i)=>{const y=746+i*110;if(i){g.fillStyle="#e7dde6";g.fillRect(92,y-56,896,2)}face(x.u,130,y,38,0);text(nameOf(x.u),194,y+14,"600 40px "+sans,ink,"left",430);
   for(let k=0;k<Math.min(rounds.length,6);k++){g.beginPath();g.arc(720+k*36-Math.max(0,Math.min(rounds.length,6)-3)*18,y,12,0,7);g.fillStyle=k<x.won?"#c3e64a":"#e7dde6";g.fill()}
   text(String(x.won),978,y+24,"700 72px "+tall,ink,"right")});
- text((rounds.length===1?"1 ronde gespeeld":rounds.length+" rondes gespeeld")+", "+b.club,72,1258,"500 32px "+sans,"#4a2b52","left",640);
+ text((rounds.length===1?"1 ronde gespeeld":rounds.length+" rondes gespeeld")+", "+b.club,72,1258,"500 32px "+sans,"#502359","left",640);
  text("PadelMaten",1002,1258,"700 40px "+sans,ink,"right");g.beginPath();g.arc(1018,1250,8,0,7);g.fillStyle="#c3e64a";g.fill();
  return {c,line:best.length>3?"Gelijkspel vanavond":names26(best.map(nameOf))+(best.length>1?" winnen":" wint")+" de padelavond"}
 }

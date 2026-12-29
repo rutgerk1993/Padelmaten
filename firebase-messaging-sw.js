@@ -1,6 +1,6 @@
 /* Draait op de achtergrond: toont meldingen en bewaart de app, zodat hij ook zonder internet opent.
    Geen geheimen in dit bestand. */
-const VERSIE = "41", KAST = "padelmaten-" + VERSIE;
+const VERSIE = "42", KAST = "padelmaten-" + VERSIE;
 const FIREBASE = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
 
 /* ---------- de app bewaren ---------- */
@@ -14,7 +14,7 @@ self.addEventListener("install", event => {
     await kast.put("./index.html", pagina);
     /* alles wat de pagina zelf noemt */
     const lijst = [...new Set([...tekst.matchAll(/(?:href|src)="([^"#]+)"/g)].map(m => m[1]).filter(u => /\.(css|js|png|webp|json)(\?|$)/.test(u)))];
-    lijst.push("push-config.js?v=10", "assets/racket38.webp", "assets/ball27.webp",
+    lijst.push("push-config.js?v=10", "assets/racket38.webp", "assets/ball27.webp", "assets/baan43p.webp", "assets/baan43l.webp", "assets/racket43p.webp", "assets/racket43l.webp", "assets/dag43.webp",
       "assets/v24-20ccb90498d8ca51.ttf", "assets/v24-3764a2ce62fa9559.ttf", "assets/v24-53550669f93c07de.ttf");
     await Promise.allSettled(lijst.map(async u => {
       const r = await fetch(u, { mode: "cors" });

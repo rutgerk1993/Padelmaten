@@ -417,7 +417,7 @@ const off26=()=>online&&personal()&&active()&&pushStatus==="off"&&!!window.PADEL
 const ios26=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!window.matchMedia?.("(display-mode: standalone)").matches;
 document.addEventListener("click",e=>{if(e.target.closest?.(".bell101")&&off26()){e.preventDefault();e.stopImmediatePropagation();pushSheet26()}},true);
 /* ---------- beweging ---------- */
-const IMG26=window.PM26_ASSETS||{racket:"assets/racket38.webp",ball:"assets/ball27.webp"},EASE26="cubic-bezier(.22,1,.36,1)",TABS26=["home","planning","costs"];
+const IMG26=window.PM26_ASSETS||{racket:"assets/racket38.webp",paars:"assets/racket43p.webp",limoen:"assets/racket43l.webp",ball:"assets/ball27.webp"},EASE26="cubic-bezier(.22,1,.36,1)",TABS26=["home","planning","costs"];
 const calm26=()=>!motion14(),box26=el=>el?.getBoundingClientRect(),card26=()=>{const c=$("card15");return c?.classList?.contains("match28")?c:null};
 const live29=new Set;
 let wait29=false;
@@ -529,7 +529,7 @@ document.addEventListener("click",async e=>{
  const t=$("tip28");if(t)t.textContent="Delen kan hier niet rechtstreeks. Houd de kaart ingedrukt om hem te bewaren."
 });
 /* ---------- banenradar: elke club een eigen kleur en letters ---------- */
-const club28=["PJ","TJ","PL","PS","SH","PDL","PCS","ASC","VB","RA","PF","FR","VP","IB","SU","RH","TP","FF"],hue28=[["#4a2b52","#efdffc"],["#4f7a35","#e8f6cc"],["#1f6178","#d3edf5"],["#b04a2f","#ffe3d6"],["#2f4c8f","#dde6fb"],["#a03a66","#fbdde9"],["#24705f","#d2f0e6"],["#8a5a12","#fcebc4"]],pick28=[0,1,2,3,4,5,6,7,1,4,3,2,5,7,0,6,4,1];
+const club28=["PJ","TJ","PL","PS","SH","PDL","PCS","ASC","VB","RA","PF","FR","VP","IB","SU","RH","TP","FF"],hue28=[["#502359","#efdffc"],["#4f7a35","#e8f6cc"],["#1f6178","#d3edf5"],["#b04a2f","#ffe3d6"],["#2f4c8f","#dde6fb"],["#a03a66","#fbdde9"],["#24705f","#d2f0e6"],["#8a5a12","#fcebc4"]],pick28=[0,1,2,3,4,5,6,7,1,4,3,2,5,7,0,6,4,1];
 const badge28=i=>{const [a,b]=hue28[pick28[i]],t=club28[i];return '<svg class="mini26" viewBox="0 0 58 58" aria-hidden="true"><rect width="58" height="58" fill="'+b+'"/><g fill="none" stroke="'+a+'" stroke-opacity=".17" stroke-width="2"><path d="M-6 44 27 20 66 38 33 64zM10 32 49 51M44 28 11 53"/></g><text x="29" y="37" text-anchor="middle" font-family="DM Sans,system-ui,sans-serif" font-weight="700" font-size="'+(t.length>2?18:23)+'" letter-spacing="-.8" fill="'+a+'">'+t+'</text></svg>'};
 /* ===== PadelMaten 29: elke beweging vertelt wat er gebeurt =====
    Alleen beeld: gegevens en databaseregels blijven gelijk. Eén tik kapt een beweging af. */

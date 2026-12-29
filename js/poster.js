@@ -2,7 +2,7 @@
 /* Posters om in WhatsApp te delen, en het scherm waarop je met één tik antwoord geeft.
    De app maakt de poster op de telefoon zelf; er gaat niets naar een server. */
 
-const KLEUR41={ink:"#2a1730",aub:"#4a2b52",lim:"#d9f56b",wit:"#fff",lila:"#eadff2"},TINT41=["#f9dccf","#e4d4fb","#fbe8b0","#d5eedd","#cfe5f2","#f9d2da"];
+const KLEUR41={ink:"#3a2148",aub:"#502359",lim:"#d9f56b",wit:"#fff",lila:"#eadff2"},TINT41=["#f9dccf","#e4d4fb","#fbe8b0","#d5eedd","#cfe5f2","#f9d2da"];
 const TELW41=["Nul","Eén","Twee","Drie","Vier","Vijf","Zes","Zeven"];
 const laad41=n=>pic28("assets/poster-"+n+".webp");
 const dag41=d=>cap13(dt(d,{weekday:"long",day:"numeric",month:"long"}));

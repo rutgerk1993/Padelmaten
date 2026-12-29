@@ -54,9 +54,8 @@ function openRules121(){
 
 /* de hoofdpagina: jij, je cijfers en een korte lijst */
 function dashboard13(){
- const [w,l]=record13(uid),n=w+l,avonden=partner34(uid).total,foto=hasFace28(uid);
+ const foto=hasFace28(uid);
  return '<div class="dashboard25"><section class="ik31"><img class="racket31" src="'+IMG26.racket+'" alt=""><button class="photo26" data-action="photo13" aria-label="Profielfoto wijzigen">'+avatarMarkup(me()||{},nameOf(uid))+'</button><div><h1 class="titel31">'+E(nameOf(uid))+'</h1><button class="tekst31" data-action="photo13">'+(foto?"Foto wijzigen":"Foto toevoegen")+'</button></div></section>'+kaart39()+
- '<button class="cijfers31" data-action="who13" data-id="'+E(uid)+'" aria-label="Bekijk je spelerskaart"><span><b>'+avonden+'</b>'+(avonden===1?"avond":"avonden")+'</span><span><b>'+w+'</b>gewonnen</span><span><b>'+l+'</b>verloren</span></button>'+
  group13([["Mijn wedstrijden","ball","profile","games"],["Meldingen","bell","profile","feed"],["Profiel en inloggen","edit","profile","account"],["Speelstijl en voorkeuren","people","profile","speel25"],...(admin()?[["Beheer","gear","profile","admin"]]:[])])+
  group13([["Banenradar","find","tab","radar"],["Favoriete clubs","route","profile","preferences"],["Spelregels","book","rules121",""],["Weekoverzicht delen","up","weekshare",""],["Groepslink delen","link","group",""],["Zet alles in je agenda","cal","agenda18",""]])+
  B("Uitloggen","logout","","tekst31 uit31")+'<p class="version13">PadelMaten '+VERSIE+'</p></div>'
@@ -232,7 +231,7 @@ function card29(u){
   row=(t,v,pre="")=>'<div><dt>'+t+'</dt><dd>'+pre+'<span>'+v+'</span></dd></div>',rounds=k=>k===1?"1 ronde":k+" rondes",
   facts=[["Speelhand",{left:"Links",right:"Rechts"}[p.hand]],["Kant op de baan",{left:"Links",right:"Rechts",both:"Beide kanten"}[p.side]]].filter(x=>x[1]);if(style&&style!=="Ik ontdek het nog")facts.unshift(["Speelstijl",E(style)]);
  return '<div class="card29"><div class="hero29 '+(pic?"pic29":"")+'">'+(pic?'<img class="face29" src="'+E(pic)+'" alt="Foto van '+E(name)+'">':'<img class="bat29" src="'+IMG26.racket+'" alt="">')+'<button class="light x29" data-action="close" aria-label="Sluiten">×</button><div>'+'<small>'+(wacht39(o)?'…':E(naam39(u,o).naam))+'</small><h2 style="font-size:'+size+'px">'+E(first)+'</h2><p class="zin39">'+(wacht39(o)?'':E(cap13(naam39(u,o).zin)))+'</p>'+'</div></div>'+
- '<div class="body29">'+(n?'<section class="nums29"><div class="ring29" style="--p:'+pct+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="on29" cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="'+pct+' 100"/></svg><span><b>'+pct+'%</b>'+(o.alle39.length>RONDES39?'laatste '+RONDES39:'winst')+'</span></div><div class="trio29"><div><b>'+o.nights+'</b>'+(o.nights===1?"avond":"avonden")+'</div><div><b>'+o.won+'</b>gewonnen</div><div><b>'+o.lost+'</b>verloren</div></div></section>':
+ '<div class="body29">'+(n?'<section class="nums29"><div class="ring29" style="--p:'+pct+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="on29" cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="'+pct+' 100"/></svg><span><b>'+pct+'%</b>'+'winst'+'</span></div><div class="trio29"><div><b>'+o.nights+'</b>'+(o.nights===1?"avond":"avonden")+'</div><div><b>'+o.won+'</b>gewonnen</div><div><b>'+o.lost+'</b>verloren</div></div></section>':
   '<section class="none29"><b>'+(own?"Je kaart is nog leeg":first+" heeft nog geen uitslagen")+'</b>'+(o.nights?"Er zijn wel "+o.nights+" avonden gespeeld, maar zonder stand.":"Na de eerste speelavond met een stand vullen de cijfers zich vanzelf.")+'</section>')+
  (o.last.length?'<section class="form29"><h3>Laatste tien rondes'+(o.run>1?'<em>'+o.run+' op rij gewonnen</em>':"")+'</h3><div>'+o.last.slice(-10).map(w=>'<i class="'+(w?"w29":"")+'" title="'+(w?"Gewonnen":"Verloren")+'"><span class="sr29">'+(w?"Gewonnen":"Verloren")+'</span>'+(w?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>':"")+'</i>').join("")+'</div></section>':"")+
  '<dl>'+(o.best?row("Sterkste duo",E(nameOf(o.best.v))+'<small>'+o.best.w+' van '+rounds(o.best.n)+' gewonnen</small>',mate(o.best)):"")+(o.most&&o.most.v!==o.best?.v?row("Meest gespeeld met",E(nameOf(o.most.v))+'<small>'+rounds(o.most.n)+' samen</small>',mate(o.most)):"")+
@@ -241,52 +240,53 @@ function card29(u){
  (n&&o.known<o.nights?'<p class="foot29">Van '+o.known+' van de '+o.nights+' avonden is de stand bekend.</p>':"")+(own?'<button class="main28" data-card29="me">Naar mijn profiel</button>':"")+'</div></div>'
 }
 
-/* ---------- 39: iedereen een naam, op basis van het winstpercentage over de laatste twintig rondes ---------- */
+/* ---------- 39: iedereen een naam, op basis van het winstpercentage over al je rondes ---------- */
 const NAMEN39=[["De Bankzitter","warmt de bank op"],["De Luchtschepper","mooie zwaai, geen bal"],["De Hekkenknaller","de bal was in, zegt hij"],["De Waterdrager","loopt veel, wint weinig"],["De Praatjesmaker","grote mond, kleine backhand"],["De Houthakker","raakt alles, soms de bal"],["De Kuitenbijter","laat nooit los"],["Het Kanon","slaat eerst, kijkt daarna waarheen"],["Legend","heeft het er volgend jaar nog over"],["THE GOAT","geeft na afloop handtekeningen"]];
-const RONDES39=20,PROEF39=10;
-/* onder de 30% is trede 0, daarna elke 5% een trede hoger, vanaf 70% trede 9 */
-const trede39=r=>{const w=r.filter(Boolean).length;return Math.max(0,Math.min(9,Math.floor((100*w/r.length-25)/5+1e-9)))};
+/* iedereen begint als De Bankzitter. Vanaf 30% ga je een trede omhoog, daarna elke 5%, tot 70%.
+   Je klimt hooguit één trede per gewonnen ronde: met één gelukje ben je nog geen THE GOAT. */
+const trede39=(w,n)=>n?Math.max(0,Math.min(9,w,Math.floor((100*w/n-25)/5+1e-9))):0;
 function uit39(alle){
- const r=alle.slice(-RONDES39),n=r.length,w=r.filter(Boolean).length,pct=n?Math.round(100*w/n):0;
- if(alle.length<PROEF39)return {i:-1,r,n,w,pct,naam:"Op proef",zin:"nog "+(PROEF39-alle.length)+(PROEF39-alle.length===1?" ronde":" rondes")+" te gaan"};
- const i=trede39(r);let op=0;if(i<9){let a=alle;while(op<12){op++;a=[...a,true];if(trede39(a.slice(-RONDES39))>i)break}}
- return {i,r,n,w,pct,op,naam:NAMEN39[i][0],zin:NAMEN39[i][1]}
+ const n=alle.length,w=alle.filter(Boolean).length,pct=n?Math.round(100*w/n):0,i=trede39(w,n);
+ let op=0;if(i<9)while(op<6){op++;if(trede39(w+op,n+op)>i)break}
+ return {i,n,w,pct,op:i<9&&trede39(w+op,n+op)>i?op:0,naam:NAMEN39[i][0],zin:NAMEN39[i][1]}
 }
 function naam39(u,o=profile29(u)){
- const x=uit39(o.alle39);if(x.i>=0&&o.latest&&o.latest.date<shift(today(),-28))return {...x,spook:true,naam:"De Spookspeler",zin:"al vier weken niet gezien"};return x
+ const x=uit39(o.alle39);if(o.latest&&o.latest.date<shift(today(),-28))return {...x,spook:true,naam:"De Spookspeler",zin:"al vier weken niet gezien"};return x
 }
 const TEL39=["","de volgende ronde","er twee op rij","er drie op rij","er vier op rij","er vijf op rij"];
-const rij39=r=>'<span class="rij39" role="img" aria-label="'+r.filter(Boolean).length+" van "+r.length+' rondes gewonnen">'+Array.from({length:RONDES39},(_,i)=>'<i'+(i<r.length?r[i]?' class="w39"':' class="v39"':"")+'></i>').join("")+'</span>';
 function kaart39(){
- if(!personal())return "";if(kan39()&&!ouderKlaar&&!ouderBezig&&profile29(uid).alle39.length<RONDES39)haalOuder().catch(()=>{});
- const x=naam39(uid),hoog=x.i>=0&&!x.spook&&x.i<9?NAMEN39[x.i+1][0]:"";
- return '<button class="naam39 '+(x.i===9&&!x.spook?"goat39":"")+'" data-action="namen37" aria-label="'+E(x.naam+", bekijk alle namen")+'"><span class="kop39"><span><small>'+(x.i<0?"Jij bent nog":"Jij bent nu")+'</small><strong>'+E(x.naam)+'</strong><em>'+E(cap13(x.zin))+'</em></span>'+(x.n?'<b>'+x.pct+'<u>%</u></b>':"")+'</span>'+rij39(x.r)+
- '<span class="voet39">'+(x.i<0?"Je krijgt een naam na tien rondes met een stand.":x.spook?"Speel weer mee en je krijgt je naam terug.":hoog?"Win "+(TEL39[x.op]||"er "+x.op+" op rij")+" en je bent "+E(hoog)+".":"Hoger kan niet. Nu nog zo blijven.")+'</span><span class="alle39">Wie is wie?'+pijl31()+'</span></button>'
+ if(!personal())return "";if(kan39()&&!ouderKlaar&&!ouderBezig)haalOuder().catch(()=>{});
+ const o=profile29(uid),x=naam39(uid,o),hoog=!x.spook&&x.i<9?NAMEN39[x.i+1][0]:"",cijfer=(n,t)=>'<span><b>'+n+'</b>'+t+'</span>';
+ return '<section class="naam39 '+(x.i===9&&!x.spook?"goat39":"")+'" aria-label="Jouw cijfers"><div class="kop39"><span><small>Jij bent nu</small><strong>'+E(x.naam)+'</strong><em>'+E(cap13(x.zin))+'</em></span>'+
+ '<span class="ring39" role="img" aria-label="'+x.pct+' procent gewonnen"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/>'+(x.pct?'<circle class="aan39" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="'+x.pct+' 100"/>':"")+'</svg><span><b>'+x.pct+'<u>%</u></b>gewonnen</span></span></div>'+
+ '<button class="cijfers42" data-action="who13" data-id="'+E(uid)+'" aria-label="Bekijk je spelerskaart">'+cijfer(o.nights,o.nights===1?"avond":"avonden")+cijfer(x.w,"gewonnen")+cijfer(x.n-x.w,"verloren")+'</button>'+
+ '<button class="klim39" data-action="namen37" aria-label="'+E(x.naam+", bekijk alle namen")+'"><span class="trap39" aria-hidden="true">'+NAMEN39.map((_,i)=>'<i'+(i<=x.i?' class="w39"':"")+'></i>').join("")+'</span><span class="voet39"><span>'+
+ (x.spook?"Speel weer mee en je krijgt je naam terug.":!hoog?"Hoger kan niet. Nu nog zo blijven.":x.op?"Win "+(TEL39[x.op]||"er "+x.op+" op rij")+" en je bent "+E(hoog)+".":"Vanaf "+(30+5*x.i)+"% ben je "+E(hoog)+".")+'</span>'+pijl31()+'</span></button></section>'
 }
 /* standen van avonden waar je zelf niet bij was: één keer ophalen, daarna onthouden */
 const haalStanden39=l=>Promise.all(l.map(k=>groupRef.collection("games16").doc(k).get().then(d=>{other29[k]=d.data()||null},()=>{other29[k]=null})));
 const kan39=()=>online&&!!groupRef&&!zonderNet;
-/* ontbreekt er nog een stand binnen de laatste twintig rondes? */
-const wacht39=o=>kan39()&&o.missing.length>0&&o.alle39.length-o.gat39<RONDES39;
+/* ontbreekt er nog een stand? Het percentage gaat over alle rondes, dus dan nog even wachten */
+const wacht39=o=>kan39()&&o.missing.length>0;
 async function compleet39(spelers){
  if(!kan39())return;
- if(!ouderKlaar&&spelers.some(u=>profile29(u).alle39.length<RONDES39))await haalOuder().catch(()=>{});
- for(let i=0;i<6;i++){const l=[...new Set(spelers.flatMap(u=>{const o=profile29(u);return wacht39(o)?o.missing.slice(-7):[]}))];if(!l.length)return;await haalStanden39(l)}
+ if(!ouderKlaar)await haalOuder().catch(()=>{});
+ for(let i=0;i<40;i++){const l=[...new Set(spelers.flatMap(u=>profile29(u).missing.slice(-12)))];if(!l.length)return;await haalStanden39(l)}
 }
 /* de hele ladder, met wie waar staat */
 const wie39=()=>Object.keys(people).filter(u=>people[u]?.active!==false&&people[u]?.name);
 function ladder39(){
  const laden=[],ik=wie39().map(u=>{const o=profile29(u);if(wacht39(o))laden.push(u);return {u,x:naam39(u,o)}}).filter(z=>!laden.includes(z.u)),rij=(k,naam,zin,a,mij)=>'<li class="'+(mij?"mij39 ":"")+(a.length?"":"leeg39 ")+(k===10?"goat39":"")+'"><b>'+k+'</b><span><strong>'+E(naam)+'</strong><small>'+E(cap13(zin))+'</small></span><span class="wie39">'+a.sort((p,q)=>q.x.pct-p.x.pct).map(z=>'<button data-action="who13" data-id="'+E(z.u)+'" aria-label="'+E(nameOf(z.u))+'">'+avatarMarkup(people[z.u],nameOf(z.u))+'</button>').join("")+'</span></li>';
- const rest=ik.filter(z=>z.x.i<0||z.x.spook);
- return '<ol class="ladder39">'+NAMEN39.map(([naam,zin],i)=>{const a=ik.filter(z=>z.x.i===i&&!z.x.spook);return rij(i+1,naam,zin,a,a.some(z=>z.u===uid))}).reverse().join("")+'</ol>'+(laden.length?'<p class="lead28 rest39">Uitslagen ophalen…</p>':"")+(rest.length?'<p class="lead28 rest39">'+E(rest.map(z=>nameOf(z.u)+(z.x.spook?" is De Spookspeler":" is nog op proef")).join(", "))+'.</p>':"")
+ const rest=ik.filter(z=>z.x.spook);
+ return '<ol class="ladder39">'+NAMEN39.map(([naam,zin],i)=>{const a=ik.filter(z=>z.x.i===i&&!z.x.spook);return rij(i+1,naam,zin,a,a.some(z=>z.u===uid))}).reverse().join("")+'</ol>'+(laden.length?'<p class="lead28 rest39">Uitslagen ophalen…</p>':"")+(rest.length?'<p class="lead28 rest39">'+E(rest.map(z=>nameOf(z.u)+" is De Spookspeler").join(", "))+'.</p>':"")
 }
 function namen39(){
- modal('<div class="sheet28 namen39">'+head("Wie is wie")+'<p class="lead28">Je naam hangt af van hoeveel procent je wint, over je laatste twintig rondes.</p><div id="ladder39">'+ladder39()+'</div></div>');
+ modal('<div class="sheet28 namen39">'+head("Wie is wie")+'<p class="lead28">Iedereen begint als De Bankzitter. Hoe meer procent van je rondes je wint, hoe hoger je klimt.</p><div id="ladder39">'+ladder39()+'</div></div>');
  const e=$("ladder39");compleet39(wie39()).then(()=>{if(e.isConnected)e.innerHTML=ladder39()})
 }
 /* na de uitslag: wie heet er nu anders */
 function na39(b){
  const s=read16(b),{rounds}=tally16(s),m=matches[b.id];if(!m||phase23(b,s)!=="Eindstand"||!rounds.length||!personal())return "";
- return '<ul class="na39">'+s.players.filter(u=>people[u]).map(u=>{const o=profile29(u,{date:m.date,time:m.time}),was=uit39(o.alle39),nu=uit39([...o.alle39,...rounds.map(r=>r.p.slice(r.win,r.win+2).includes(u))]);return {u,nu,was,k:nu.i-was.i,weg:wacht39(o)}}).sort((p,q)=>q.k-p.k||q.nu.i-p.nu.i).map(({u,nu,was,k,weg})=>'<li class="'+(weg||nu.i<0?"":k>0?"op39":k<0?"neer39":"")+'">'+avatarMarkup(people[u],nameOf(u))+'<span><b>'+E(naam37(u))+(weg?"":nu.i<0?" is nog op proef":k?" is nu "+E(nu.naam):" blijft "+E(nu.naam))+'</b><small>'+(weg?"Uitslagen ophalen…":k&&was.i>=0?"Was "+E(was.naam):E(cap13(nu.zin)))+'</small></span>'+(weg||nu.i<0?"":'<i>'+nu.pct+'%</i>')+'</li>').join("")+'</ul>'
+ return '<ul class="na39">'+s.players.filter(u=>people[u]).map(u=>{const o=profile29(u,{date:m.date,time:m.time}),was=uit39(o.alle39),nu=uit39([...o.alle39,...rounds.map(r=>r.p.slice(r.win,r.win+2).includes(u))]);return {u,nu,was,k:nu.i-was.i,weg:wacht39(o)}}).sort((p,q)=>q.k-p.k||q.nu.i-p.nu.i).map(({u,nu,was,k,weg})=>'<li class="'+(weg?"":k>0?"op39":k<0?"neer39":"")+'">'+avatarMarkup(people[u],nameOf(u))+'<span><b>'+E(naam37(u))+(weg?"":k?" is nu "+E(nu.naam):" blijft "+E(nu.naam))+'</b><small>'+(weg?"Uitslagen ophalen…":k?"Was "+E(was.naam):E(cap13(nu.zin)))+'</small></span>'+(weg?"":'<i>'+nu.pct+'%</i>')+'</li>').join("")+'</ul>'
 }
 function vulNa39(b){const e=document.querySelector("#modal .na39");if(e)compleet39(read16(b).players.filter(u=>people[u])).then(()=>{if(e.isConnected)e.outerHTML=na39(b)})}

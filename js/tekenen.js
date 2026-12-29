@@ -27,6 +27,7 @@ function renderStap2(){
  }
  if(before.dag&&before.day!==now.day)glij31(before.dag,document.querySelector("#strip15 [aria-pressed=true]"));
  if(was29.tab!==null&&!draai37)news29(seen29,was29,now,before);
+ if(tab==="home"&&!focusMatch)ringen42(flight26?flight26.day||now.day:"");
  last26=now;prepare26()
 }
 
