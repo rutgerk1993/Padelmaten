@@ -427,7 +427,9 @@ const seat26=()=>document.querySelector('#card15:not(.under26) .faces28 [data-wh
 let flight26=null,deck26=null,last26={tab:null,focus:"",day:""};
 let hold26=0,pend26=0;
 /* tijdens een beweging wacht een tussentijdse verversing even */
-const busy26=ms=>{hold26=Math.max(hold26,performance.now()+ms)};
+let druk40=0;
+/* druk: doorlopende bewegingen wachten tot de overgang klaar is */
+const stil40=ms=>{document.documentElement.classList.add("druk40");clearTimeout(druk40);druk40=setTimeout(()=>document.documentElement.classList.remove("druk40"),ms)},busy26=ms=>{hold26=Math.max(hold26,performance.now()+ms);stil40(ms)};
 /* kaartstapel: vorige en volgende dag liggen al klaar voordat je veegt */
 let next26={},prep26=0;
 document.addEventListener("touchstart",e=>{drop26();if(loopt38&&!calm26()){door38(e);gesture34=null;return}if(!gesture34?.card)return;if(performance.now()<hold26){gesture34=null;return}if(calm26()||flight26||loopt38||!$("card15"))return;const t=e.touches[0];deck26={card:gesture34.card,x0:t.clientX,y0:t.clientY,x:0,axis:"",pts:[[performance.now(),t.clientX]]};gesture34=null},{passive:true});
@@ -536,7 +538,7 @@ const mid29=r=>r?[r.left+r.width/2,r.top+r.height/2]:null,sum29=(a,b,u)=>a+(b-a)
 const top29=()=>livePage16?200020:9999;
 const after29=(a,fn)=>{if(a?.finished)a.finished.then(fn,fn);else fn()};
 document.addEventListener("pointerdown",()=>{if(performance.now()<hold26&&!deck26)skip29()},true);
-const SWING29=[{transform:"rotate(0deg)",easing:"cubic-bezier(.4,0,.3,1)"},{transform:"rotate(28deg)",offset:.24,easing:"cubic-bezier(.7,0,.9,.6)"},{transform:"rotate(-28deg)",offset:.4,easing:"cubic-bezier(.1,.7,.3,1)"},{transform:"rotate(-32deg)",offset:.5,easing:soft29},{transform:"rotate(0deg)"}];
+const SWING29=[{transform:"rotate(0deg)",easing:"cubic-bezier(.45,0,.55,1)"},{transform:"rotate(13deg)",offset:.18,easing:"cubic-bezier(.5,0,.75,.6)"},{transform:"rotate(-17deg)",offset:.33,easing:"cubic-bezier(.2,.6,.35,1)"},{transform:"rotate(-20deg)",offset:.44,easing:"cubic-bezier(.45,0,.3,1)"},{transform:"rotate(2deg)",offset:.8,easing:"ease-in-out"},{transform:"rotate(0deg)"}];
 /* ---------- openen ---------- */
 let intro29=false,ready29=0;
 /* ---------- scorebord ---------- */

@@ -53,7 +53,7 @@ function failed32(label,e){
  console.error(e);render()
 }
 
-function modal(markup){if($("modal").open)$("modal").close();$("modal").innerHTML=markup;$("modal").style.transform="";vuil36=false;$("modal").showModal();/* niet meteen een ring om het kruisje */$("modal").tabIndex=-1;if(document.activeElement?.dataset?.action==="close")$("modal").focus({preventScroll:true})}
+function modal(markup){const wissel=$("modal").open;$("modal").classList.toggle("wissel40",wissel);if(wissel)$("modal").close();$("modal").innerHTML=markup;$("modal").style.transform="";vuil36=false;$("modal").showModal();/* niet meteen een ring om het kruisje */$("modal").tabIndex=-1;if(document.activeElement?.dataset?.action==="close")$("modal").focus({preventScroll:true})}
 
 function head(title){return `<div class="row dialoghead"><h2>${E(title)}</h2>${B("×","close","","light")}</div>`}
 

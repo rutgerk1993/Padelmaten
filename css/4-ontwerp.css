@@ -453,8 +453,8 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 #view #card15.match28:not([data-state=full]) .ops28 :is(.outline,.joined21),#view #card15.match28.nacht37 .ops28 :is(.outline,[data-action]:not(.main28)){color:#fff!important;border-color:#ffffff66!important}
 #view #card15.match28:not([data-state=full]) .reserve21{color:#fff}
 #view #card15.match28:is(.nacht37,.dag37) :is(h2,.groot38,.groot38 small,.location28,.pill28,.open28 span){transition:none!important}
-.gloed38{position:absolute;inset:0;background:radial-gradient(circle at 80% 38%,#b583d0 0,#7d4f92b8 26%,#4a2b5200 60%),linear-gradient(200deg,#4a2b5200 46%,#2a1730c0);opacity:var(--gl);transition:opacity .6s}
-#view #card15.match28[data-state=full] .gloed38{background:radial-gradient(circle at 82% 38%,#f3ffc0 0,#e6fb93b0 30%,#d9f56b00 60%);opacity:1}
+.gloed38{position:absolute;inset:0;background:linear-gradient(#4a2b52 0,#4a2b5200 110px),radial-gradient(circle at 80% 38%,#b583d0 0,#7d4f92b8 26%,#4a2b5200 60%),linear-gradient(200deg,#4a2b5200 46%,#2a1730c0);opacity:var(--gl);transition:opacity .6s}
+#view #card15.match28[data-state=full] .gloed38{background:linear-gradient(#d9f56b 0,#d9f56b00 110px),radial-gradient(circle at 82% 38%,#f3ffc0 0,#e6fb93b0 30%,#d9f56b00 60%);opacity:1}
 #view #card15 .art26 .racket26{height:326px;right:-42px;top:44px;transform:rotate(13deg)}
 #view #card15.match28 .open28 span{top:12px!important;right:14px!important}
 #view #card15 .art26 .ball26{top:66px;right:148px;width:46px;height:46px}
@@ -464,7 +464,7 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 #view #card15 .ticket16 .front16 strong{font-size:108px!important;line-height:.8!important;margin:20px 0 18px -3px!important}
 #view #card15 .racket31{height:330px;right:-56px;top:26px;transform:rotate(13deg)}
 #view #card15 .oud38{position:absolute!important;pointer-events:none;z-index:2!important}
-.wis38{position:absolute!important;inset:0;z-index:0;border-radius:16px;pointer-events:none}#view #card15 .gameField16.kaal38{background:none!important;box-shadow:none!important}
+.wis38{position:absolute!important;inset:0;z-index:0;border-radius:16px;pointer-events:none;background:var(--baan31) center/100% 100% no-repeat;box-shadow:0 0 0 1.5px #8a6b93;will-change:opacity}#view #card15 .gameField16.kaal38{background:none!important;box-shadow:none!important}
 #view #card15.drie37 .groot38{height:96px;font-size:130px;line-height:96px}#view #card15.drie37 .ops28>[data-action=teams37]{grid-column:1/-1}
 #view #card15.drie37.geheim37 .ops28>[data-action=find11]{background:transparent!important;border:1.5px solid var(--kr)!important;color:var(--aub)!important}
 @media(prefers-reduced-motion:no-preference){
@@ -498,7 +498,7 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 #view #strip15 .week13>button{height:104px!important;border-radius:0!important;background:none!important;transition:color .3s}
 #view #strip15 .week13>button[aria-pressed=true]:before{content:none!important;display:none!important}
 #view #strip15 .lus38{display:block!important;position:absolute!important;height:auto!important;margin:0!important;z-index:0;bottom:-1px;top:8px;left:calc(var(--i)*100%/7);width:calc(100%/7);border-radius:20px 20px 0 0!important;color:#4a2b52;background:currentColor!important;pointer-events:none}
-#view .lus38:before,#view .lus38:after{content:"";position:absolute;bottom:0;width:16px;height:16px;transition:opacity .2s;background:radial-gradient(circle at 0 0,transparent 15.5px,currentColor 16px)}
+#view .lus38:before,#view .lus38:after{content:"";position:absolute;bottom:0;width:16px;height:16px;transition:opacity .2s;background:currentColor;-webkit-mask:radial-gradient(circle at 0 0,#0000 15.5px,#000 16px);mask:radial-gradient(circle at 0 0,#0000 15.5px,#000 16px)}
 #view .lus38:before{right:100%}#view .lus38:after{left:100%;transform:scaleX(-1)}
 #view #strip15 .licht38 .lus38{color:#d9f56b}
 #view .eerst38:before,#view .laatst38:after{opacity:0}
@@ -506,7 +506,6 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 #view #strip15 .licht38>button[aria-pressed=true] .pp37 u{background:#2a173024}#view #strip15 .licht38>button[aria-pressed=true] .pp37 .v37{background:var(--aub)!important}
 #view #card15.match28,#view #card15.teams37,#view #card15 .ticket16{border-radius:0 0 28px 28px!important}
 #view #card15.match28 .art26{border-radius:0 0 28px 28px}
-.gloed38{-webkit-mask-image:linear-gradient(#0000 0,#000 110px);mask-image:linear-gradient(#0000 0,#000 110px)}
 #view #card15 .ticket16{background:linear-gradient(#4a2b52 0,#4a2b5200 110px),radial-gradient(circle at 80% 38%,#b583d0 0,#7d4f92 24%,#4a2b52 58%,#341c3b 100%) #4a2b52!important}
 #view #card15.teams37{background:linear-gradient(#4a2b52 0,#4a2b5200 110px),radial-gradient(circle at 50% 40%,#7d4f92 0,#4a2b52 56%,#341c3b 100%) #4a2b52!important}
 #view #card15 .zweef38{position:absolute;height:360.000px;width:224.333px;right:-79px;top:22px;transform-origin:30% 92%}#view #card15 .art26 .zweef38 .racket26{position:absolute;inset:0;height:100%!important;width:100%!important;transform-origin:30% 92%;transform:none}
@@ -522,13 +521,12 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 #view #card15.drie37 .groot38{height:104px;font-size:142px;line-height:104px}
 .wisselt38{position:relative}#view .wisselt38>#card15{border-radius:0 0 28px 28px!important;overflow:hidden;will-change:transform}
 #view #card15.boven38{position:absolute!important;left:0;right:0;z-index:5!important;margin:0!important;pointer-events:none}
-#view #card15.glas38,#view #card15.glas38 .ticket16{background:none!important}#view #card15.glas38 :is(.gloed38,.zweef38,.racket31){display:none!important}
-.glans38{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(../assets/racket38.webp) center/100% 100% no-repeat;mask:url(../assets/racket38.webp) center/100% 100% no-repeat}
+#view #card15.glas38,#view #card15.glas38 .ticket16{background:none!important}#view #card15.glas38 :is(.gloed38,.zweef38,.racket31):not(.grond38 *){display:none!important}
+.glans38{display:none;position:absolute;inset:0;overflow:hidden;-webkit-mask:url(../assets/racket38.webp) center/100% 100% no-repeat;mask:url(../assets/racket38.webp) center/100% 100% no-repeat}
 .glans38>i{position:absolute;top:-20%;bottom:-20%;left:0;width:58%;background:linear-gradient(90deg,#fff0,#ffffff24 25%,#ffffff57 50%,#ffffff24 75%,#fff0);transform:translateX(-130%) rotate(22deg)}
-@media(prefers-reduced-motion:no-preference){#view #card15:not(.under26):not(.boven38) .racket26{animation:zweef38 6.5s ease-in-out infinite}#view #card15[data-state=near]:not(.under26) .gloed38{animation:adem38 5s ease-in-out infinite}}
+@media(prefers-reduced-motion:no-preference){#view #card15:not(.under26):not(.boven38) .racket26{animation:zweef38 6.5s ease-in-out infinite}}
 @keyframes zweef38{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -6px;rotate:-.9deg}}
-@keyframes adem38{0%,100%{opacity:1}50%{opacity:.72}}
-.nagloed38{position:absolute;inset:0;background:radial-gradient(circle at 80% 38%,#b583d0 0,#7d4f92b8 26%,#4a2b5200 60%),linear-gradient(200deg,#4a2b5200 46%,#2a1730c0);-webkit-mask-image:linear-gradient(#0000 0,#000 110px);mask-image:linear-gradient(#0000 0,#000 110px)}
+.nagloed38{position:absolute;inset:0;background:linear-gradient(#4a2b52 0,#4a2b5200 110px),radial-gradient(circle at 80% 38%,#b583d0 0,#7d4f92b8 26%,#4a2b5200 60%),linear-gradient(200deg,#4a2b5200 46%,#2a1730c0)}
 /* de tekst ligt boven de kaart, maar een tik gaat er doorheen naar de speelavond */
 #view #card15 .kop38{pointer-events:none}#view #card15 .team28:not(:has(button)){pointer-events:none}
 /* de datum blijft los van het racket, ook op smalle telefoons en bij lange datums */
@@ -588,3 +586,23 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 /* op de baan hoort de naam vóór het rondje te staan */
 #view #card15 .gameField16 .seat13 .tag13{z-index:4!important}
 @media(max-width:350px){#view .ik31 .racket31{height:96px;top:-14px;right:-10px}}
+
+/* ---------- 40: overgangen zonder sprongen ---------- */
+#view #card15 .grond38{position:absolute!important;z-index:-1!important}
+.grond38{inset:0;border-radius:0 0 28px 28px;overflow:hidden;pointer-events:none}
+.grow26{z-index:16!important}
+#view .spook38{position:fixed;z-index:17;overflow:hidden;border-radius:24px;pointer-events:none}#view .spook38>*{position:absolute!important;inset:0;margin:0!important;height:100%!important;box-sizing:border-box;background:none!important}#view .spook38 .gloed38{display:none!important}
+#view #card15 .spookknop38{position:absolute!important;margin:0!important;z-index:3;pointer-events:none}
+#view #card15.match28 .spookknop38.donker40 button:not(.outline):not(.joined21){background:var(--limoen)!important;color:var(--inkt)!important}#view #card15.match28 .spookknop38.donker40 :is(.outline,.joined21){color:#fff!important;border-color:#ffffff66!important;background:none!important}
+/* venster: schuift omhoog; van venster naar venster blijft het staan en wisselt alleen de inhoud */
+@media(prefers-reduced-motion:no-preference){#modal[open]{animation:blad40 .44s cubic-bezier(.22,.75,.2,1)!important}#modal[open]::backdrop{animation:waas40 .28s ease-out}#modal.wissel40[open],#modal.wissel40[open]::backdrop{animation:none!important}#modal.wissel40[open]>*{animation:waas40 .24s ease-out}}
+@keyframes blad40{from{transform:translateY(100%)}}@keyframes waas40{from{opacity:0}}
+/* tijdens een overgang staan de doorlopende bewegingen even stil: scheelt de telefoon veel werk */
+html.druk40 :is(#view,.topbar) *,html.druk40 #view :before,html.druk40 #view :after,#view .under26 *{animation-play-state:paused!important}
+#view .under26 *{animation:none!important}.bell101.off26 svg{animation-iteration-count:3!important}
+.glans38.aan40{display:block}
+#view #card15#card15.open40,#view #card15#card15.open40 .ticket16{background:none!important}
+.cirkel40{position:absolute;border-radius:50%;will-change:transform}
+/* de kaartsoorten zijn even hoog, dan hoeft er bij een andere dag niets te verschuiven */
+#view{--kh:352px}@media(max-width:799px){#view #card15.match28,#view #card15 .ticket16:not(.turned16){min-height:var(--kh)!important;box-sizing:border-box}}
+@media(max-width:799px) and (max-height:820px){#view{--kh:343px}}@media(max-width:799px) and (max-height:720px){#view{--kh:304px}}@media(max-width:799px) and (max-height:655px){#view{--kh:294px}}
