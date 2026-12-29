@@ -94,8 +94,6 @@ const vet34=t=>E(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
 
 function whatsappPreview(t,title="Delen in WhatsApp",boven="",soort=""){lastWhatsApp=t;modal(head(title)+boven+'<div class="bubble26">'+vet34(t)+'</div><a class="biglink wa26" href="https://wa.me/?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener noreferrer">Open WhatsApp</a><div class="actions9">'+B("Kopiëren","copywa","","outline")+B("Anders delen","nativewa","","outline")+'</div>'+(soort&&admin()?B("Tekst aanpassen","watekst",soort,"quiet10 pas34"):""))}
 
-async function share(id){const m0=matches[id];if(!m0)return;const m={...m0,id};whatsappPreview(shareMessage(m),undefined,mist33(m),m.booker?"geboekt":"open")}
-
 function weekShare(){whatsappPreview(weekMessage34(),"Weekoverzicht delen","","week")}
 
 /* ---------- aanpassen door de beheerder ---------- */

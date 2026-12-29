@@ -278,8 +278,8 @@ html[data-kleur=limoen]:root{--cta27:#dcf27c;--oncta27:#37203e;--card27:#dcf27c;
 #view #strip15 .week13 button[aria-pressed=true]{color:var(--oncta27)}#view #strip15 .week13 .check15{background:#4a2b52;color:#fff}
 .ic28{flex:none;display:block}
 /* gezichten */
-:is(#view,#modal,#score23) .avatar.tint28{color:#2a1730!important}
-:is(#view,#modal,#score23) .avatar.t0{background:#f8dccd!important}:is(#view,#modal,#score23) .avatar.t1{background:#e6d6fb!important}:is(#view,#modal,#score23) .avatar.t2{background:#fbe9b4!important}:is(#view,#modal,#score23) .avatar.t3{background:#d3ecd9!important}:is(#view,#modal,#score23) .avatar.t4{background:#d0e5f0!important}:is(#view,#modal,#score23) .avatar.t5{background:#f9d3da!important}
+:is(#view,#modal,#score23,#antwoord41) .avatar.tint28{color:#2a1730!important}
+:is(#view,#modal,#score23,#antwoord41) .avatar.t0{background:#f8dccd!important}:is(#view,#modal,#score23,#antwoord41) .avatar.t1{background:#e6d6fb!important}:is(#view,#modal,#score23,#antwoord41) .avatar.t2{background:#fbe9b4!important}:is(#view,#modal,#score23,#antwoord41) .avatar.t3{background:#d3ecd9!important}:is(#view,#modal,#score23,#antwoord41) .avatar.t4{background:#d0e5f0!important}:is(#view,#modal,#score23,#antwoord41) .avatar.t5{background:#f9d3da!important}
 :is(#view,#modal) .avatar.forest{background:#2f6b4f!important;color:#fff!important}:is(#view,#modal) .avatar.blue{background:#bcdcf2!important;color:#173a57!important}:is(#view,#modal) .avatar.orange{background:#ffc6a0!important;color:#5a2609!important}:is(#view,#modal) .avatar.purple{background:#4a2b52!important;color:#fff!important}:is(#view,#modal) .avatar:is(.ball,.racket){background:#fff!important}
 :is(#view,#modal,#score23) .avatar.pic28{background:#e7dde6!important;overflow:hidden}
 .avatar.pic28 img,.avatar.ball img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}

@@ -65,7 +65,7 @@ function pushSheet26(){
 /* hooguit één keer per dag uit zichzelf openen */
 function nudge26(){
  if(!off26())return;let seen="";try{seen=localStorage.getItem("pm-push26")||""}catch{}
- if(seen!==today())setTimeout(function vraag(){if(rij37.length||performance.now()<hold26+900)return setTimeout(vraag,1500);if(!off26()||$("modal").open||startPM.open||tab!=="home"||focusMatch)return;try{localStorage.setItem("pm-push26",today())}catch{}pushSheet26()},1600)
+ if(seen!==today())setTimeout(function vraag(){if(rij37.length||performance.now()<hold26+900)return setTimeout(vraag,1500);if(!off26()||wacht41()||$("modal").open||startPM.open||tab!=="home"||focusMatch)return;try{localStorage.setItem("pm-push26",today())}catch{}pushSheet26()},1600)
 }
 
 function notify28(){

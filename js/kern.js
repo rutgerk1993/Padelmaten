@@ -34,7 +34,7 @@ function gate172(){document.documentElement.classList.remove('boot30');
 
 const VERSIE=document.documentElement.dataset.versie;
 if(!online||!validGroup()||params.getAll("groep").length!==1)gate172();
-else for(const naam of ["basis","regels","gegevens","inloggen","home","speeldag","berichten","planning","boeken","kosten","banen","score","profiel","meldingen","beheer","beweging","tekenen","clubs","toezicht","zonder-internet","soepel","spannend","start"]){
+else for(const naam of ["basis","regels","gegevens","inloggen","home","speeldag","berichten","planning","boeken","kosten","banen","score","profiel","meldingen","beheer","beweging","tekenen","clubs","toezicht","zonder-internet","soepel","spannend","poster","start"]){
  const s=document.createElement("script");s.async=false;s.src="js/"+naam+".js?v="+VERSIE;
  s.onerror=()=>laadfout(naam);document.body.append(s);
 }

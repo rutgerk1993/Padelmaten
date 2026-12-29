@@ -42,7 +42,7 @@ function echt36(){
 function wachtEcht36(ms=12000){return nogNiet36()?new Promise(ok=>{wachters36.push(ok);setTimeout(ok,ms)}):Promise.resolve()}
 
 /* bladeren kan altijd; iets wijzigen wacht tot de echte gegevens er zijn, de tik wordt onthouden */
-const VRIJ36=new Set(["tab","profile","detailback","show","selectday","guestday","month","all13","filter","paint","availability","brand20","preview20","plan20","prev15","next15","week13","close","reload","signin","yes15","maybe15","clear15","join","dayjoin","newyes20","newmaybe20","maybe20","unmaybe20","daystatus","ticket31","expand16","teams37","namen37","terug37","baan37"]);
+const VRIJ36=new Set(["tab","profile","detailback","show","selectday","guestday","month","all13","filter","paint","availability","brand20","preview20","plan20","prev15","next15","week13","close","reload","signin","yes15","maybe15","clear15","join","dayjoin","newyes20","newmaybe20","maybe20","unmaybe20","daystatus","ticket31","expand16","teams37","namen37","terug37","baan37","soort41","baan41","tekst41","app41","nee41"]);
 let klikNa36=0;
 function later36(b){
  const {action,id}=b.dataset,nr=++klikNa36;b.classList.add("bezig36");

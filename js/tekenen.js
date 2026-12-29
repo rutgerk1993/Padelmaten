@@ -35,11 +35,11 @@ function renderStap3(){const r=renderStap2.apply(this,arguments);stand27();retur
 function renderStap4(){const r=renderStap3.apply(this,arguments);sendLater27();return r}
 
 /* ---------- opstarten ---------- */
-function renderStap5(){const r=renderStap4.apply(this,arguments);if(!faceAsked28&&loaded&&personal()&&tab==="home"){faceAsked28=true;askFace28()}return r}
+function renderStap5(){const r=renderStap4.apply(this,arguments);if(!faceAsked28&&!wacht41()&&loaded&&personal()&&tab==="home"){faceAsked28=true;askFace28()}return r}
 
 function render(){
  if(loaded&&personal()&&tab==="me"){haalOuder().catch(()=>{});if(["activity","feed"].includes(profilePage))volgActiviteit()}
- echt36();kijk37();const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}na36();na37();return r}
+ echt36();kijk37();const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}na36();na37();antwoord41();return r}
 
 function renderBase21(){if(!loaded)return;if(booting30&&!startupError&&root)return;if(!focusMatch){edit13="";keep13=""}else if(edit13){const b=matches[focusMatch]&&by13(focusMatch,+edit13.slice(-1));if(!b||stamp13(b)!==draftStamp13){edit13="";pick13=-1}}setTimeout(tick13,0);const nav=$("nav"),view=$("view"),top=$("topactions"),ident=$("identity"),mode=$("mode"),headstatus=$("headstatus");nav.innerHTML=[["home","⌂","Home"],["planning","▦","Planning"],["costs","€","Kosten"]].map(([id,s,n])=>`<button class="${tab===id?"active":""}" data-action="tab" data-id="${id}"><span class="symbol" aria-hidden="true">${icon13(id)}</span>${n}</button>`).join("");
  nav.style?.setProperty("--tab34",String(["home","planning","costs"].indexOf(tab)));

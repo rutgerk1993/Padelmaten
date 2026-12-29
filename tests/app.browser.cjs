@@ -163,8 +163,18 @@ test('WhatsApp-tekst: beheerder past aan, een ander krijgt die tekst, een speler
  assert.match(await o.page.locator('#beeld34').innerText(),/^Hoi mannen <b>, \S+ \d+ \S+ op T\.V\. Joure\nBaan 4$/);
  await o.page.getByRole('button',{name:'Opslaan voor de groep'}).click();await tot(o,'!!NEP.docs["'+basis.slice(0,-1)+'"].berichten?.geboekt');await wacht(300);
  const docs=await o.X(()=>JSON.parse(JSON.stringify(NEP.docs)));
- const p=await start({docs,wie:'u2'});t.after(p.stop);await p.klaar();await p.X(id=>share(id),id);
+ const p=await start({docs,wie:'u2'});t.after(p.stop);await p.klaar();await p.X(id=>share(id),id);await p.page.getByRole('button',{name:'Alleen tekst sturen'}).click();
  assert.match(await p.page.locator('.bubble26').innerText(),/^Hoi mannen <b>/);assert.equal(await p.page.locator('[data-action=watekst]').count(),0);
  await o.X(()=>tekstVenster34('geboekt'));await o.page.locator('#terug34').click();await o.page.getByRole('button',{name:'Opslaan voor de groep'}).click();
  await tot(o,'!NEP.docs["'+basis.slice(0,-1)+'"].berichten.geboekt');assert.deepEqual(o.fouten,[]);assert.deepEqual(p.fouten,[]);
+});
+
+test('poster delen: plaatje met één zin en één link, en via die link meteen antwoord geven',{timeout:60000},async t=>{
+ const datum=dag(2),d=groepsdata();d[basis+'matches/day-'+datum]=avond(datum,['u1','u3','u4']);const o=await start({docs:d});t.after(o.stop);await o.klaar();
+ await o.X(id=>{window.GEDEELD=[];navigator.canShare=()=>true;navigator.share=async x=>{GEDEELD.push({tekst:x.text,soort:x.files[0].type,maat:x.files[0].size})};share(id)},'day-'+datum);
+ await tot(o,'!!document.querySelector("#stuur41")&&!document.querySelector("#stuur41").disabled');await o.page.locator('#stuur41').click();await tot(o,'GEDEELD.length===1');
+ const g=(await o.X(()=>GEDEELD))[0];assert.equal(g.soort,'image/jpeg');assert.ok(g.maat>40000);assert.equal(g.tekst.match(/https?:/g).length,1);assert.ok(g.tekst.endsWith('&antwoord='+datum));
+ const docs=await o.X(()=>JSON.parse(JSON.stringify(NEP.docs))),p=await start({docs,wie:'u2'});t.after(p.stop);await p.page.goto(p.adres+'&antwoord='+datum);await p.klaar();
+ await p.page.locator('#antwoord41 .ja41').click();await p.page.locator('#antwoord41').getByText('Laat het de groep weten').waitFor();
+ assert.ok(await p.X(id=>!!matches[id].signups.u2,'day-'+datum));assert.ok(!p.page.url().includes('antwoord='));assert.deepEqual(o.fouten,[]);assert.deepEqual(p.fouten,[]);
 });

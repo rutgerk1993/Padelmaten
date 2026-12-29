@@ -173,8 +173,8 @@ async function confirm25(id,n){await mutate25(id,async(m,p,tx)=>{
 /* op welke geboekte baan is een plek vrij */
 function vrijeBaan35(m){return m?.booker&&(m.bookedRoster25||m.second?.booker)?bookingUnits(m).find(b=>b.booker&&b.players.length<4&&!locked25(b))?.n||0:0}
 
-async function replace25(id){
- let gevraagd=false;
+async function replace25(id,zeker=false){
+ let gevraagd=zeker;
  await mutate25(id,async(m,p)=>{
   const n=vrijeBaan35(m),b=n&&bookingUnit(m,n);
   if(!b||!m.signups?.[uid]||!roster(m).confirmedWait.some(x=>x.key===uid)||!fits25(m,uid))throw Error("Deze reserveplek is niet meer beschikbaar.");
@@ -182,7 +182,7 @@ async function replace25(id){
   const plekken=[...b.players.map(x=>({key:x.key,at:x.at})),{key:uid,at:stamp(m.signups[uid])}],eerste=!m.second?.booker||n===1;
   return {match:{confirmed25:{...(m.confirmed25||{}),[uid]:{...(m.confirmed25?.[uid]||{}),1:specKey25(m,1)}},...(eerste?{bookedRoster25:plekken}:{}),...(m.second?.booker?{second:{...m.second,[n===1?"firstSeeds":"secondSeeds"]:plekken}}:{})},profile:{confirmationLedger25:{...(p.confirmationLedger25||{}),[id]:{date:m.date}}}}
  });
- if(gevraagd)notice("De vrije plek is voor jou.")
+ if(gevraagd&&!zeker)notice("De vrije plek is voor jou.")
 }
 
 function showGuest25(id){modal(head("Gast toevoegen")+'<form id="guestForm25" data-id="'+E(id)+'"><label class="field">Naam gast<input name="name" maxlength="40" required></label><small>Je betaalt ook het aandeel van je gast.</small><button class="wide">Toevoegen</button></form>')}

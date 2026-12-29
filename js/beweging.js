@@ -371,7 +371,7 @@ function dagWissel35(){
  if(selectedDay&&selectedDay<nu&&selectedDay>=was)selectedDay="";if(guestDay<nu)guestDay="";if(week13<nu)week13="";
  if(!bezig35())render()
 }
-function bezig35(){return $("modal").open||!!livePage16||busyc>0||!!edit13||[...wens36.values()].some(w=>!w.klaar&&!w.wacht)||!!document.activeElement?.matches?.("input,textarea,select")}
+function bezig35(){return $("modal").open||wacht41()||!!livePage16||busyc>0||!!edit13||[...wens36.values()].some(w=>!w.klaar&&!w.wacht)||!!document.activeElement?.matches?.("input,textarea,select")}
 async function kijkVersie35(){
  if(!online||!loaded||booting30||document.hidden||geenNet()||Date.now()-keek35<300000)return;keek35=Date.now();
  try{
