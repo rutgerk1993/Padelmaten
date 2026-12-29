@@ -99,7 +99,7 @@ async function reload21(){
 function art26(card){
  if(!card||card.querySelector(".art26"))return;
  tikje36(card);const free=!card.querySelector('.faces28 [data-who="'+uid+'"]')&&card.querySelector(".faces28 .empty"),el=document.createElement("div");
- el.className="art26";el.setAttribute("aria-hidden","true");el.innerHTML=(card.dataset.state==="near"?'<i class="gloed37"></i>':"")+'<img class="racket26" src="'+IMG26.racket+'" alt="">'+(free?'<img class="ball26" src="'+IMG26.ball+'" alt="">':"");card.prepend(el)
+ el.className="art26";el.setAttribute("aria-hidden","true");el.innerHTML='<i class="gloed38"></i><span class="zweef38"><img class="racket26" src="'+IMG26.racket+'" alt=""><i class="glans38"><i></i></i></span>'+(free?'<img class="ball26" src="'+IMG26.ball+'" alt="">':"");card.prepend(el)
 }
 
 function serve26(from,day,tone,was){return land29(seat26(),mid29(from),tone,{day,was})}
@@ -120,7 +120,7 @@ function clear26(el){el.classList.remove("under26","out26","wait26","drag26");el
 
 function prepare26(){
  clearTimeout(prep26);prep26=setTimeout(()=>{
-  const card=card26();if(!card||tab!=="home"||focusMatch||all131||calm26()||deck26||performance.now()<hold26){if(card&&tab==="home")prepare26();return}
+  const card=$("card15");if(!card||tab!=="home"||focusMatch||all131||calm26()||deck26||performance.now()<hold26){if(card&&tab==="home")prepare26();return}
   for(const by of [1,-1]){const d=shift(card.dataset.day,by);if(next26[by]?.d===d&&next26[by].card.isConnected)continue;next26[by]?.card.remove();const n=next26[by]=screen26(d);if(n){place26(n.card,card,"under26");n.card.classList.add("wait26");n.card.querySelectorAll("img").forEach(x=>x.decode?.().catch(()=>{}))}}
  },120)
 }
@@ -137,44 +137,28 @@ function swap26(card,n){
  last26={tab,focus:"",day:n.d};prepare26()
 }
 
-function under26(g,by){
- if(g.by===by)return;if(g.under)g.under.card.classList.add("wait26");g.by=by;const d=shift(g.card.dataset.day,by);
- let n=next26[by];if(n?.d!==d||!n.card.isConnected){n=next26[by]=screen26(d);if(n)place26(n.card,g.card,"under26")}
- g.under=n;n?.card.classList.remove("wait26")
-}
-
+/* de vinger stuurt de wissel: de kaart, het lipje en de inhoud lopen samen mee */
 function drag26(g,dx){
- under26(g,dx<0?1:-1);const x=g.under?dx:dx*.22,p=Math.min(1,Math.abs(x)/190);g.x=x;g.card.classList.add("drag26");
- g.card.style.transform="translate3d("+x+"px,0,0) rotate("+Math.max(-6,Math.min(6,x/34))+"deg)";
- if(g.under){const u=g.under.card.style;u.transform="translate3d(0,"+(10-10*p)+"px,0) scale("+(.95+.05*p)+")"}
+ const by=dx<0?1:-1;
+ if(g.by!==by){g.w?.stop();g.by=by;g.w=maakWissel38(shift(g.card.dataset.day,by),by)}
+ g.x=dx;const b=g.card.offsetWidth*.8;if(g.w)g.w.zet(Math.min(1,Math.abs(dx)/b));else g.card.style.transform="translate3d("+dx*.16+"px,0,0)"
 }
 
-function drop26(){const g=deck26;deck26=null;if(!g)return;cancelAnimationFrame(g.raf);g.under?.card.classList.add("wait26");if(g.card.isConnected){g.card.style.transform="";g.card.classList.remove("drag26")}}
-
-/* 31: het aubergine vlak glijdt mee naar de dag die je kiest */
-function glij31(van,naar){
- if(calm26()||!van||!naar?.animate)return;const b=box26(naar),dx=van.left-b.left;if(!b.width||Math.abs(dx)<4||Math.abs(van.top-b.top)>20)return;
- try{naar.animate([{transform:"translateX("+dx+"px)"},{transform:"none"}],{duration:280,easing:EASE26,pseudoElement:"::before"})}catch{return}
- const c=getComputedStyle(naar.querySelector("b")||naar).color;naar.querySelector("b")?.animate([{color:"#2a1730"},{color:"#2a1730",offset:.3},{color:c}],{duration:220})
-}
-
-function kies31(d){
- const rij=document.querySelector("#strip15 .week13"),nieuw=rij?.querySelector('[data-id="'+d+'"]'),oud=rij?.querySelector("[aria-pressed=true]");if(!nieuw||oud===nieuw)return;
- const van=box26(oud);oud?.setAttribute("aria-pressed","false");nieuw.setAttribute("aria-pressed","true");glij31(van,nieuw)
-}
-
-function throw26(card,n,by,from,ms,veer=""){
- kies31(n.d);
- const w=card.offsetWidth*1.22;busy26(ms+60);
- play26(n.card,[{transform:n.card.style.transform||"translate3d(0,10px,0) scale(.95)"},{transform:"none"}],ms,0,"cubic-bezier(.22,1,.36,1)","both");
- const a=play26(card,[{transform:from||"none"},{transform:"translate3d("+(-by*w)+"px,10px,0) rotate("+(-by*9)+"deg)"}],ms,0,veer||from?veer||"cubic-bezier(.2,.6,.4,1)":"cubic-bezier(.5,0,.6,1)","both"),done=()=>{if($("card15")===card)swap26(card,n)};
- a?a.finished.then(done,done):done()
-}
+function drop26(){const g=deck26;deck26=null;if(!g)return;cancelAnimationFrame(g.raf);g.w?.stop();if(g.card.isConnected)g.card.style.transform=""}
 
 function settle26(g,v){
- const go=g.under&&(Math.abs(g.x)>g.card.offsetWidth*.26||Math.abs(v)>.25&&Math.sign(v)===Math.sign(g.x)),w=g.card.offsetWidth*1.22,now=g.card.style.transform;deck26=null;suppress34=Date.now()+380;
- if(go)return throw26(g.card,g.under,g.by,now,Math.min(340,duur36(w-Math.abs(g.x),v)),veer36(v,w-Math.abs(g.x)));
- busy26(300);g.card.style.transform="";const u=g.under?.card,end=()=>{g.card.classList.remove("drag26");u?.classList.add("wait26")},a=play26(g.card,[{transform:now},{transform:"none"}],duur36(g.x*2.2,v),0,veer36(Math.sign(v)===Math.sign(g.x)?0:v,g.x));a?a.finished.then(end,end):end()
+ deck26=null;suppress34=Date.now()+380;
+ if(!g.w){const nu=g.card.style.transform;g.card.style.transform="";play26(g.card,[{transform:nu},{transform:"none"}],320,0,out29);return}
+ const b=g.card.offsetWidth*.8,p=Math.abs(g.x)/b,snel=-v*g.by*1000/b,door=p>.32&&snel>-.6||snel>.9;
+ if(door)lastSwipe15=Date.now();g.w.speel(door?1:0,snel)
+}
+
+function glij31(van,naar){
+ if(calm26()||!van||!naar?.animate)return;const b=box26(naar),dx=van.left-b.left,lus=naar.parentElement.querySelector(".lus38");if(!b.width||Math.abs(dx)<4||Math.abs(van.top-b.top)>20)return;
+ /* het lipje met de datum glijdt over de bovenrand van de kaart naar de nieuwe dag */
+ play26(lus,[{transform:"translateX("+dx+"px)"},{transform:"none"}],520,0,zacht38);
+ play26(naar,[{color:"#6f6275"},{color:"#6f6275",offset:.35},{}],420,0,"linear");
+ play26(naar.querySelector("b"),[{color:"#2a1730",transform:"none"},{color:"#2a1730",transform:"translateY(-3px)",offset:.45},{transform:"none"}],480,0,"ease-in-out")
 }
 
 /* kaart groeit door tot de speeldag, en krimpt weer terug: alleen schalen en vervagen */
@@ -199,7 +183,7 @@ function grow26(before,opening){
  grow26Stap1(before,opening);const r=before.racket;
  if(opening){if(r){const g=new Image;g.src=IMG26.racket;g.alt="";g.className="fly26";g.style.cssText="width:auto;height:242px;z-index:60;max-width:none";document.body.append(g);const x=r.left+r.width/2,y=r.top+r.height/2,t=(dx,a)=>"translate3d("+(x+dx)+"px,"+y+"px,0) translate(-50%,-50%) rotate("+a+"deg)";after29(play26(g,[{transform:t(0,12),opacity:1},{transform:t(270,46),opacity:.6}],420,0,"cubic-bezier(.5,0,.8,.5)","both"),()=>g.remove())}
   [...document.querySelectorAll(".day28>*")].slice(0,9).forEach((e,i)=>play26(e,[{opacity:0,transform:"translateY(22px)"},{opacity:1,transform:"none"}],420,130+i*45,out29))}
- else play26(card26()?.querySelector(".racket26"),[{transform:"translateX(230px) rotate(46deg)",opacity:.4},{transform:"rotate(12deg)",opacity:1}],520,40,out29)
+ else play26(card26()?.querySelector(".racket26"),[{transform:"translateX(230px) rotate(34deg)",opacity:.4},{transform:"none",opacity:1}],520,40,out29)
 }
 
 function wait27(m,n){return [...new Set(courtCandidates25(m,n).map(payer25).filter(u=>!validConfirm25(m,u,n)))].map(nameOf)}
@@ -217,8 +201,8 @@ function ball29(a,b,{peak=120,dur=600,delay=0,s0=1,s1=.8,spin=-520,fade=true}={}
 /* kleurgolf over de kaart: groeit vanaf een plek, of trekt zich daarheen terug */
 function wave29(card,at,base,tone,dur,delay,back){
  const c=box26(card),x=at[0]-c.left,y=at[1]-c.top,R=Math.hypot(Math.max(x,c.width-x),Math.max(y,c.height-y))+4,w=document.createElement("div");
- w.className="wave26";w.style.background=back?"none":base;w.innerHTML='<i style="background:'+tone+';left:'+(x-R)+'px;top:'+(y-R)+'px;width:'+2*R+'px;height:'+2*R+'px"></i>';card.prepend(w);
- const a=play26(w.firstChild,back?[{transform:"none"},{transform:"scale(.04)"}]:[{transform:"scale(0)"},{transform:"none"}],dur,delay,back?soft29:"cubic-bezier(.4,0,.4,1)","both");after29(a,()=>w.remove());return a
+ w.className="wave26";w.style.background=back?"none":base;w.innerHTML=(back||tone.includes("74, 43, 82")?"":'<span class="nagloed38"></span>')+'<i style="background:'+tone+';left:'+(x-R)+'px;top:'+(y-R)+'px;width:'+2*R+'px;height:'+2*R+'px"></i>';card.prepend(w);
+ const a=play26(w.lastChild,back?[{transform:"none"},{transform:"scale(.04)"}]:[{transform:"scale(0)"},{transform:"none"}],dur,delay,back?soft29:"cubic-bezier(.4,0,.4,1)","both");after29(a,()=>w.remove());return a
 }
 
 function land29(seat,from,tone,{swing=true,peak=140,day="",was=""}={}){
@@ -228,16 +212,16 @@ function land29(seat,from,tone,{swing=true,peak=140,day="",was=""}={}){
  if(swing){const r=new Image;r.src=IMG26.ball;r.alt="";r.className="fly26";document.body.append(r);after29(play26(r,[{transform:"translate3d("+(from[0]-24)+"px,"+(from[1]-24)+"px,0)"},{transform:"translate3d("+(from[0]-24)+"px,"+(from[1]-32)+"px,0)"}],hit,0,"ease-out","both"),()=>r.remove())}
  ball29(from,to,{peak,dur:land-hit,delay:hit,spin:swing?-620:-520});
  play26(seat,[{opacity:0,transform:"scale(.45)"},{opacity:1,transform:"none"}],380,land,out29);
- if(tone){wave29(card,to,tone,getComputedStyle(card).backgroundColor,end-land,land);tekst37(card,was,land+230);play26(card.querySelector(".gloed37"),[{opacity:0},{opacity:1}],700,land+340,"ease-out")}
- const tile=document.querySelector('#strip15 [data-id="'+(day||card.dataset.day)+'"]');play26(tile,[{transform:"none"},{transform:"translateY(-6px)",offset:.45},{transform:"none"}],420,land+120,"ease-in-out");blokje37(day||card.dataset.day,land+60);
- setTimeout(buzz14,hit)
+ if(tone){wave29(card,to,tone,getComputedStyle(card).backgroundColor,end-land,land);tekst37(card,was,land+230);play26(card.querySelector(".gloed38"),[{opacity:0},{opacity:1}],600,land+380,"ease-out")}
+ const tile=document.querySelector('#strip15 [data-id="'+(day||card.dataset.day)+'"]');play26(tile,[{transform:"none"},{transform:"translateY(-6px)",offset:.45},{transform:"none"}],420,land+120,"ease-in-out");blokje37(day||card.dataset.day,land+60);cijfer38(card,Math.max(0,land-120));
+ setTimeout(buzz14,hit);knoppen38(card,tone?land+260:land-60);if(tone&&card.dataset.state==="full")hup38(card,end+40)
 }
 
 function leave29(before){
  const card=card26(),ball=card?.querySelector(".ball26"),spot=mid29(box26(card?.querySelector(".faces28 .empty")));if(!card||!spot)return;
  const wave=golf37(before.state,card.dataset.state),t=wave?520:0,to=mid29(box26(ball));busy26(t+860);
  if(wave){wave29(card,spot,"",before.tone,560,0,true);tekst37(card,before.state,300)}
- if(to){play26(ball,[{opacity:0},{opacity:0}],t+640);ball29(spot,to,{peak:90,dur:640,delay:t,s0:.7,s1:1,spin:420});play26(card.querySelector(".racket26"),[{transform:"rotate(12deg)"},{transform:"rotate(19deg)",offset:.35},{transform:"rotate(12deg)"}],520,t+540,"ease-in-out")}
+ if(to){play26(ball,[{opacity:0},{opacity:0}],t+640);ball29(spot,to,{peak:90,dur:640,delay:t,s0:.7,s1:1,spin:420});play26(card.querySelector(".racket26"),[{transform:"none"},{transform:"rotate(7deg)",offset:.35},{transform:"none"}],520,t+540,"ease-in-out")}
 }
 
 /* cijfers en letters rollen als een scorebord naar hun plek; daarna staat de gewone tekst er weer */
@@ -251,23 +235,22 @@ function roll29(el,delay=0,dur=900){
  after29(last,()=>{el.replaceChildren(...was);el.removeAttribute("aria-label");el.style.height=""})
 }
 
+/* Home komt in één rustige beweging op, terwijl het logo naar zijn plek boven in beeld glijdt */
+const zacht38="cubic-bezier(.22,.75,.2,1)";
 function open29(){
  if(intro29||tab!=="home"||focusMatch||!loaded||booting30)return;
- if(startPM.open){startPM.addEventListener("close",()=>setTimeout(open29,60),{once:true});return}
+ if(startPM.open&&!leaving20){startPM.addEventListener("close",()=>setTimeout(open29,60),{once:true});return}
  intro29=true;ready29=performance.now();const card=$("card15");if(!card||scrollY>40||$("modal").open||document.hidden)return;
- const m=card.classList.contains("match28"),art=card.querySelector(".racket26"),rest=card.querySelector(".ball26");busy26(1750);
- play26(document.querySelector("#strip15 .head15"),[{opacity:0,transform:"translateX(-22px)"},{opacity:1,transform:"none"}],480);
- document.querySelectorAll("#strip15 .week13>button").forEach((b,i)=>play26(b,[{opacity:0,transform:"translateY(12px) scale(.84)"},{opacity:1,transform:"none"}],560,80+i*48,out29));
- play26(card,[{clipPath:"inset(92% 0 0 0 round 28px)",transform:"translateY(46px)",opacity:0},{opacity:1,offset:.25},{clipPath:"inset(-70px -30px -40px -30px round 28px)",transform:"none",opacity:1}],760,220,out29);
- document.querySelectorAll("#view .side18>*").forEach((e,i)=>play26(e,[{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],520,620+i*80,out29));
- if(!m)return;
- roll29(card.querySelector("h2"),420,900);
- card.querySelectorAll(".faces28>*").forEach((e,i)=>play26(e,[{opacity:0,transform:"translateX("+-28*(i+1)+"px)"},{opacity:1,transform:"none"}],560,640+i*60,out29));
- card.querySelectorAll(".ops28 button").forEach((e,i)=>play26(e,[{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"}],460,760+i*70,out29));
- const r=box26(art);if(!r)return;
- play26(art,[{transform:"rotate(104deg)",opacity:0,easing:out29},{opacity:1,offset:.15},{transform:"rotate(34deg)",offset:.48,easing:"cubic-bezier(.6,0,.9,.6)"},{transform:"rotate(-6deg)",offset:.66,easing:"cubic-bezier(.2,.7,.3,1)"},{transform:"rotate(12deg)"}],1200,340);
- const hit=[r.left+r.width*.36,r.top+r.height*.36],t=1090;ball29([-40,hit[1]-90],hit,{peak:60,dur:560,delay:t-560,s1:1,spin:420});
- if(rest){play26(rest,[{opacity:0},{opacity:0}],t+560);ball29(hit,mid29(box26(rest)),{peak:26,dur:560,delay:t,s1:1,spin:-320})}else ball29(hit,[-60,hit[1]-150],{peak:40,dur:560,delay:t,s1:.8})
+ busy26(2100);const op=(e,y,t,d=780)=>play26(e,[{opacity:0,transform:"translateY("+y+"px)"},{opacity:1,transform:"none"}],d,t,zacht38);
+ op($("nieuws37"),14,240);op(document.querySelector("#strip15 .head15"),14,320);
+ document.querySelectorAll("#strip15 .week13>button:not([aria-pressed=true])").forEach((b,i)=>op(b,16,390+i*45,720));
+ op(card,44,520,1000);op(document.querySelector("#strip15 .lus38"),44,520,1000);op(document.querySelector("#strip15 .week13>button[aria-pressed=true]"),44,520,1000);glans38(card,1900);document.querySelectorAll("#view .side18>*").forEach((e,i)=>op(e,22,980+i*90,700));
+ const r=card.querySelector(".racket26,.racket31"),rust=r?getComputedStyle(r).transform.replace("none",""):"";
+ if(r)play26(r,[{transform:"translate(150px,46px) "+rust+" rotate(34deg)",opacity:0},{opacity:1,offset:.35},{transform:rust||"none",opacity:1}],1350,680,zacht38);
+ const g=card.querySelector(".groot38 b"),n=Number(g?.textContent)||0;op(card.querySelector(".groot38,.front16 strong"),26,760,820);
+ if(n)[...Array(n+1).keys()].forEach(i=>setTimeout(()=>{if(g.isConnected)g.textContent=i},i===0?0:900+i*130));
+ card.querySelectorAll(".faces28>*,.ticketFaces16>*").forEach((e,i)=>play26(e,[{opacity:0,transform:"translateX(-18px) scale(.7)"},{opacity:1,transform:"none"}],620,960+i*110,zacht38));
+ play26(card.querySelector(".ball26"),[{opacity:0,transform:"translate(70px,-90px)"},{opacity:1,transform:"translate(0,0)",offset:.62,easing:"ease-out"},{transform:"translate(0,-20px)",offset:.8,easing:"ease-in"},{transform:"none"}],900,1250,"ease-in")
 }
 
 /* ---------- van scherm naar scherm ---------- */

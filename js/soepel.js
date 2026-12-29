@@ -53,7 +53,7 @@ function later36(b){
 /* de opening: de eerste keer in het geheel, daarna kort */
 function opening36(){
  if(!motion14())return 300;
- try{const v=localStorage.getItem("pm-intro36"),nu=today();localStorage.setItem("pm-intro36",nu);return v===null?2000:v===nu?450:1100}catch{return 2000}
+ try{const v=localStorage.getItem("pm-intro36"),nu=today();localStorage.setItem("pm-intro36",nu);return v===null?2200:v===nu?850:1500}catch{return 2000}
 }
 
 /* lege vormen van Home, alleen als er nog niets op de telefoon staat */

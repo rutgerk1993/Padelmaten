@@ -417,7 +417,7 @@ const off26=()=>online&&personal()&&active()&&pushStatus==="off"&&!!window.PADEL
 const ios26=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!window.matchMedia?.("(display-mode: standalone)").matches;
 document.addEventListener("click",e=>{if(e.target.closest?.(".bell101")&&off26()){e.preventDefault();e.stopImmediatePropagation();pushSheet26()}},true);
 /* ---------- beweging ---------- */
-const IMG26=window.PM26_ASSETS||{racket:"assets/racket28.webp",ball:"assets/ball27.webp"},EASE26="cubic-bezier(.22,1,.36,1)",TABS26=["home","planning","costs"];
+const IMG26=window.PM26_ASSETS||{racket:"assets/racket38.webp",ball:"assets/ball27.webp"},EASE26="cubic-bezier(.22,1,.36,1)",TABS26=["home","planning","costs"];
 const calm26=()=>!motion14(),box26=el=>el?.getBoundingClientRect(),card26=()=>{const c=$("card15");return c?.classList?.contains("match28")?c:null};
 const live29=new Set;
 let wait29=false;
@@ -430,7 +430,7 @@ let hold26=0,pend26=0;
 const busy26=ms=>{hold26=Math.max(hold26,performance.now()+ms)};
 /* kaartstapel: vorige en volgende dag liggen al klaar voordat je veegt */
 let next26={},prep26=0;
-document.addEventListener("touchstart",e=>{drop26();if(!gesture34?.card)return;if(performance.now()<hold26){gesture34=null;return}if(calm26()||flight26||!card26())return;const t=e.touches[0];deck26={card:gesture34.card,x0:t.clientX,y0:t.clientY,x:0,axis:"",pts:[[performance.now(),t.clientX]]};gesture34=null},{passive:true});
+document.addEventListener("touchstart",e=>{drop26();if(loopt38&&!calm26()){door38(e);gesture34=null;return}if(!gesture34?.card)return;if(performance.now()<hold26){gesture34=null;return}if(calm26()||flight26||loopt38||!$("card15"))return;const t=e.touches[0];deck26={card:gesture34.card,x0:t.clientX,y0:t.clientY,x:0,axis:"",pts:[[performance.now(),t.clientX]]};gesture34=null},{passive:true});
 document.addEventListener("touchmove",e=>{
  const g=deck26;if(!g)return;if(e.touches.length!==1||!g.card.isConnected)return drop26();
  const t=e.touches[0],dx=t.clientX-g.x0,dy=t.clientY-g.y0;
@@ -440,7 +440,7 @@ document.addEventListener("touchmove",e=>{
 },{passive:true});
 document.addEventListener("touchend",()=>{const g=deck26;if(!g)return;cancelAnimationFrame(g.raf);if(g.axis!=="x")return drop26();drag26(g,g.next||0);const a=g.pts[0],b=g.pts.at(-1),still=performance.now()-b[0]>90;settle26(g,still?0:(b[1]-a[1])/Math.max(1,b[0]-a[0]))},{passive:true});
 document.addEventListener("touchcancel",drop26);
-const faces26=()=>{const map=new Map;for(const el of document.querySelectorAll("#card15 .faces28 [data-who],.courtScene25 [data-seat-who]")){const who=el.dataset.who||el.dataset.seatWho;if(who&&!map.has(who))map.set(who,box26(el.querySelector(".avatar")||el))}return map};
+const faces26=()=>{const map=new Map;for(const el of document.querySelectorAll("#card15:not(.under26) :is(.faces28 [data-who],[data-sp38]),.courtScene25 [data-seat-who]")){const who=el.dataset.sp38||el.dataset.who||el.dataset.seatWho;if(who&&!map.has(who))map.set(who,box26(el.querySelector(".avatar")||el))}return map};
 const cells26=()=>new Map(Array.from(document.querySelectorAll(".calendar10 .datebtn:not(:disabled)"),el=>[el.dataset.id,el.className.replace(/\b(dayselected|today14)\b/g,"").trim()]));
 const WIN27="18:00–20:00",draft27=new Map,clubAt27=n=>CLUBS26.findIndex(c=>c[0]===n);
 document.addEventListener("click",e=>{
@@ -536,7 +536,7 @@ const mid29=r=>r?[r.left+r.width/2,r.top+r.height/2]:null,sum29=(a,b,u)=>a+(b-a)
 const top29=()=>livePage16?200020:9999;
 const after29=(a,fn)=>{if(a?.finished)a.finished.then(fn,fn);else fn()};
 document.addEventListener("pointerdown",()=>{if(performance.now()<hold26&&!deck26)skip29()},true);
-const SWING29=[{transform:"rotate(12deg)",easing:"cubic-bezier(.4,0,.3,1)"},{transform:"rotate(40deg)",offset:.24,easing:"cubic-bezier(.7,0,.9,.6)"},{transform:"rotate(-16deg)",offset:.4,easing:"cubic-bezier(.1,.7,.3,1)"},{transform:"rotate(-20deg)",offset:.5,easing:soft29},{transform:"rotate(12deg)"}];
+const SWING29=[{transform:"rotate(0deg)",easing:"cubic-bezier(.4,0,.3,1)"},{transform:"rotate(28deg)",offset:.24,easing:"cubic-bezier(.7,0,.9,.6)"},{transform:"rotate(-28deg)",offset:.4,easing:"cubic-bezier(.1,.7,.3,1)"},{transform:"rotate(-32deg)",offset:.5,easing:soft29},{transform:"rotate(0deg)"}];
 /* ---------- openen ---------- */
 let intro29=false,ready29=0;
 /* ---------- scorebord ---------- */

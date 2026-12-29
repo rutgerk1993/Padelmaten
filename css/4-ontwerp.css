@@ -438,27 +438,41 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 .pp37.dubbel37{flex-flow:row wrap-reverse;width:25px}.pp37.dubbel37 u{width:11px}
 #view #strip15 [aria-pressed=true] .pp37 u{background:#ffffff30}#view #strip15 [aria-pressed=true] .pp37 .v37{background:#fff}#view #strip15 [aria-pressed=true] .pp37.vol37 .v37{background:var(--limoen)}
 
-/* ---------- 37: nog één plek, dan gaan de lichten aan ---------- */
-#view #card15.match28{--k:var(--inkt);--k2:var(--aub);--kr:var(--rand)}
-#view #card15.match28[data-state=near]{--k:#fff;--k2:#f1e8f7;--kr:#ffffff70;background:#4a2b52!important}
-#view #card15.match28[data-state=full]{background:#d9f56b!important;--kr:#8d9c4a}
-#view #card15.match28.dag37{--k:var(--inkt);--k2:var(--aub);--kr:var(--rand)}
-#view #card15.match28.nacht37{--k:#fff;--k2:#f1e8f7}
-#view #card15.match28 h2{color:var(--k)!important;transition:color .25s}
-#view #card15.match28 :is(strong,.location28,.open28 span,.wacht36){color:var(--k2)!important;transition:color .25s}
-#view #card15.match28 .pill28{color:var(--k2)!important;transition:color .25s}
-#view #card15.match28:is([data-state=near],[data-state=full]) strong{font-weight:700!important}
-#view #card15.match28[data-state=near]:not(.dag37) .pill28{color:var(--limoen)!important}
+/* ---------- 38: Het grote moment ---------- */
+#view #card15.match28{--k:#fff;--k2:#eadff2;--kr:#ffffff66;--gl:.5;background:#4a2b52!important;padding:22px 22px 22px!important}
+#view #card15.match28[data-state=near]{--gl:1}#view #card15.match28[data-state=empty]{--gl:.3}
+#view #card15.match28[data-state=full]{--k:var(--inkt);--k2:var(--aub);--kr:#8d9c4a;background:#d9f56b!important}
+#view #card15.match28.dag37{--k:var(--inkt);--k2:var(--aub);--kr:#8d9c4a}
+#view #card15.match28.nacht37{--k:#fff;--k2:#eadff2;--kr:#ffffff66}
+#view #card15.match28 .art26{overflow:hidden;border-radius:24px}
+#view #card15.match28 .pill28{color:var(--k2)!important;font:700 16px/1.3 var(--tekst)!important;max-width:none;white-space:nowrap;transition:color .25s}
+#view #card15.match28:not([data-state=full]):not(.dag37) .pill28{color:var(--limoen)!important}
+#view .groot38{display:flex;align-items:baseline;height:118px;margin:14px 0 0 -4px;font:700 160px/118px var(--num);color:var(--k);letter-spacing:-.02em;transition:color .25s}
+#view .groot38 b{display:block;font:inherit;color:inherit;min-width:.44em}#view .groot38 small{font:700 72px/1 var(--num)!important;color:var(--k)!important;opacity:.5;margin-left:5px}
+#view #card15.match28 h2{font:700 36px/1 var(--num)!important;margin:18px 0 4px!important;color:var(--k)!important;white-space:nowrap;transition:color .25s}
+#view #card15.match28 :is(.location28,.open28 span,.wacht36){color:var(--k2)!important;transition:color .25s}
+#view #card15.match28 .location28{font:400 17px/1.35 var(--tekst)!important;width:max-content;max-width:min(230px,66vw)!important;min-height:0!important;margin:0!important;padding:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view #card15.match28 .team28{margin:14px 0 0!important;padding:0!important;min-height:0!important}#view #card15.match28 .faces28{margin:0!important;padding:0!important}#view #card15.match28 .faces28>.avatar.empty:first-child,#view #card15.match28 .faces28>:first-child .avatar{margin-left:0!important}#view #card15.match28 .ops28{margin-top:18px!important}
+#view #card15.match28 .faces28 .avatar{border-color:#fff!important}
+#view #card15.match28:not([data-state=full]) .faces28 .avatar.empty{border:2px dashed #cdb9d8!important;color:#eadff2!important}
 #view #card15.match28[data-state=near] .faces28 .avatar.empty{position:relative;overflow:visible;border:2px dashed var(--limoen)!important;color:var(--limoen)!important;opacity:1}
-#view #card15.match28[data-state=near] .faces28 .avatar:not(.empty){border-color:#fff!important}
-#view #card15.match28[data-state=near] .ops28 button:not(.outline):not(.joined21){background:var(--limoen)!important;color:var(--inkt)!important}
-#view #card15.match28[data-state=near] .ops28 :is(.outline,.joined21){color:#fff!important;border-color:#ffffff70!important}
-#view #card15.match28.dag37[data-state=near] .ops28 :is(.outline,.joined21){color:var(--aub)!important;border-color:var(--rand)!important}
-#view #card15.match28.nacht37 .ops28 button.outline,#view #card15.match28.nacht37 .ops28 [data-action]:not(.main28){color:#fff!important;border-color:#ffffff70!important}
-#view #card15.match28[data-state=near] .reserve21{color:#fff}
-.gloed37{position:absolute;inset:0;border-radius:24px;background:radial-gradient(circle at 79% 42%,#c79be0 0,#8a5aa3b8 24%,#4a2b5200 54%),linear-gradient(200deg,#4a2b5200 50%,#2a1730a6)}
-#view #card15[data-state=near] .ball26{top:186px;right:122px}
-#view #card15.drie37 .ops28{margin-top:34px}#view #card15.drie37 .ops28>[data-action=teams37]{grid-column:1/-1}
+#view #card15.match28:not([data-state=full]) .ops28 button:not(.outline):not(.joined21):not(:disabled){background:var(--limoen)!important;color:var(--inkt)!important}
+#view #card15.match28:not([data-state=full]) .ops28 :is(.outline,.joined21),#view #card15.match28.nacht37 .ops28 :is(.outline,[data-action]:not(.main28)){color:#fff!important;border-color:#ffffff66!important}
+#view #card15.match28:not([data-state=full]) .reserve21{color:#fff}
+#view #card15.match28:is(.nacht37,.dag37) :is(h2,.groot38,.groot38 small,.location28,.pill28,.open28 span){transition:none!important}
+.gloed38{position:absolute;inset:0;background:radial-gradient(circle at 80% 38%,#b583d0 0,#7d4f92b8 26%,#4a2b5200 60%),linear-gradient(200deg,#4a2b5200 46%,#2a1730c0);opacity:var(--gl);transition:opacity .6s}
+#view #card15.match28[data-state=full] .gloed38{background:radial-gradient(circle at 82% 38%,#f3ffc0 0,#e6fb93b0 30%,#d9f56b00 60%);opacity:1}
+#view #card15 .art26 .racket26{height:326px;right:-42px;top:44px;transform:rotate(13deg)}
+#view #card15.match28 .open28 span{top:12px!important;right:14px!important}
+#view #card15 .art26 .ball26{top:66px;right:148px;width:46px;height:46px}
+#view .ticket16 .sp38,#view .sp38{display:contents}#view :is(.ticketFaces16,.gameField16) .sp38{display:inline-block;position:relative;z-index:3;line-height:0;font-style:normal}
+#view #card15 .ticketFaces16 .sp38{margin-right:-8px}#view #card15 .ticketFaces16 .sp38 .avatar{margin:0!important;width:48px!important;height:48px!important;border-color:#fff!important}
+#view #card15 .ticket16{background:radial-gradient(circle at 80% 34%,#b583d0 0,#7d4f92 24%,#4a2b52 58%,#341c3b 100%) #4a2b52!important}
+#view #card15 .ticket16 .front16 strong{font-size:108px!important;line-height:.8!important;margin:20px 0 18px -3px!important}
+#view #card15 .racket31{height:330px;right:-56px;top:26px;transform:rotate(13deg)}
+#view #card15 .oud38{position:absolute!important;pointer-events:none;z-index:2!important}
+.wis38{position:absolute!important;inset:0;z-index:0;border-radius:16px;pointer-events:none}#view #card15 .gameField16.kaal38{background:none!important;box-shadow:none!important}
+#view #card15.drie37 .groot38{height:96px;font-size:130px;line-height:96px}#view #card15.drie37 .ops28>[data-action=teams37]{grid-column:1/-1}
 #view #card15.drie37.geheim37 .ops28>[data-action=find11]{background:transparent!important;border:1.5px solid var(--kr)!important;color:var(--aub)!important}
 @media(prefers-reduced-motion:no-preference){
 #view #card15.match28[data-state=near]:not(.under26) .faces28 .avatar.empty:after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--limoen);animation:puls37 2.4s ease-out infinite;pointer-events:none}
@@ -481,5 +495,52 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 #view #card15.teams37 .ops28 button:not(.outline){background:var(--limoen)!important;color:var(--inkt)!important}
 #view #card15.teams37 .ops28 .outline{color:#fff!important;border-color:#ffffff70!important}
 #view .day28 .baan37{margin:0 0 14px!important}
-@media(max-height:700px) and (max-width:699px){#view #strip15 .week13>button{height:88px!important;padding-top:6px!important}#view .pp37 u{height:4px}#view .strip13{margin-bottom:12px!important}#view .head15{margin-bottom:4px!important}#view #card15.match28{padding:18px!important}#view #card15.match28 .ops28{margin-top:26px}}
+@media(max-height:700px) and (max-width:699px){#view #strip15 .week13>button{height:88px!important;padding-top:6px!important}#view .pp37 u{height:4px}#view .strip13{margin-bottom:12px!important}#view .head15{margin-bottom:4px!important}#view #card15.match28{padding:18px!important}#view #card15.match28 .ops28{margin-top:16px!important}#view .groot38{height:96px;font-size:128px;line-height:96px;margin-top:10px}#view .groot38 small{font-size:54px!important}#view #card15.match28 h2{margin-top:14px!important;font-size:36px!important}#view #card15 .art26 .racket26{height:290px;right:-52px}}
+@media(max-width:350px){#view #card15.match28 h2{font-size:33px!important}#view .groot38{font-size:128px;height:98px;line-height:98px}#view .groot38 small{font-size:54px!important}#view #card15 .art26 .racket26{height:280px!important;right:-70px!important}#view #card15 .art26 .ball26{right:92px}#view #card15 .ticket16 .front16 strong{font-size:92px!important}#view #card15 .racket31{height:280px;right:-84px}}
 @media(max-width:350px){.paar37{gap:10px}.sp37{width:104px}}
+
+/* ---------- 38: de gekozen dag zit vast aan de kaart ---------- */
+#view #strip15.strip13{margin-bottom:0!important;position:relative;z-index:3}
+#view #strip15 .week13{position:relative;padding-bottom:0!important;margin-bottom:0!important}
+#view #strip15 .week13>button{height:104px!important;border-radius:0!important;background:none!important;transition:color .3s}
+#view #strip15 .week13>button[aria-pressed=true]:before{content:none!important;display:none!important}
+#view #strip15 .lus38{display:block!important;position:absolute!important;height:auto!important;margin:0!important;z-index:0;bottom:-1px;top:8px;left:calc(var(--i)*100%/7);width:calc(100%/7);border-radius:20px 20px 0 0!important;color:#4a2b52;background:currentColor!important;pointer-events:none}
+#view .lus38:before,#view .lus38:after{content:"";position:absolute;bottom:0;width:16px;height:16px;transition:opacity .2s;background:radial-gradient(circle at 0 0,transparent 15.5px,currentColor 16px)}
+#view .lus38:before{right:100%}#view .lus38:after{left:100%;transform:scaleX(-1)}
+#view #strip15 .licht38 .lus38{color:#d9f56b}
+#view .eerst38:before,#view .laatst38:after{opacity:0}
+#view #strip15 .licht38>button[aria-pressed=true],#view #strip15 .licht38>button[aria-pressed=true] b{color:var(--inkt)!important}
+#view #strip15 .licht38>button[aria-pressed=true] .pp37 u{background:#2a173024}#view #strip15 .licht38>button[aria-pressed=true] .pp37 .v37{background:var(--aub)!important}
+#view #card15.match28,#view #card15.teams37,#view #card15 .ticket16{border-radius:0 0 28px 28px!important}
+#view #card15.match28 .art26{border-radius:0 0 28px 28px}
+.gloed38{-webkit-mask-image:linear-gradient(#0000 0,#000 110px);mask-image:linear-gradient(#0000 0,#000 110px)}
+#view #card15 .ticket16{background:linear-gradient(#4a2b52 0,#4a2b5200 110px),radial-gradient(circle at 80% 38%,#b583d0 0,#7d4f92 24%,#4a2b52 58%,#341c3b 100%) #4a2b52!important}
+#view #card15.teams37{background:linear-gradient(#4a2b52 0,#4a2b5200 110px),radial-gradient(circle at 50% 40%,#7d4f92 0,#4a2b52 56%,#341c3b 100%) #4a2b52!important}
+#view #card15 .zweef38{position:absolute;height:360.000px;width:224.333px;right:-79px;top:22px;transform-origin:30% 92%}#view #card15 .art26 .zweef38 .racket26{position:absolute;inset:0;height:100%!important;width:100%!important;transform-origin:30% 92%;transform:none}
+#view #card15 .racket31{transform:none;height:360.000px;width:224.333px;right:-79px;top:22px;transform-origin:30% 92%}
+#view .vorig38{position:absolute;left:0;right:0;z-index:4;overflow:hidden;border-radius:0 0 28px 28px;pointer-events:none}#view .vorig38>*{margin:0!important}
+#view .tkt28 .top28 img{height:230px!important;right:-44px!important;top:-22px!important;transform:rotate(8deg)!important;filter:none!important}
+@media(max-width:350px){#view #card15 .zweef38,#view #card15 .racket31{height:300px;width:187px;right:-84px}}
+#view #strip15 .nog-donker38>button[aria-pressed=true],#view #strip15 .nog-donker38>button[aria-pressed=true] b{color:#fff!important}#view #strip15 .nog-donker38>button[aria-pressed=true] .pp37 .v37{background:#fff!important}
+#view #strip15 .nog-licht38>button[aria-pressed=true],#view #strip15 .nog-licht38>button[aria-pressed=true] b{color:var(--inkt)!important}
+
+/* ---------- 38: vloeiend ---------- */
+#view .groot38{height:104px;font-size:142px;line-height:104px}#view .groot38 small{font-size:62px!important}
+#view #card15.drie37 .groot38{height:104px;font-size:142px;line-height:104px}
+.wisselt38{position:relative}#view .wisselt38>#card15{border-radius:0 0 28px 28px!important;overflow:hidden;will-change:transform}
+#view #card15.boven38{position:absolute!important;left:0;right:0;z-index:5!important;margin:0!important;pointer-events:none}
+#view #card15.glas38,#view #card15.glas38 .ticket16{background:none!important}#view #card15.glas38 :is(.gloed38,.zweef38,.racket31){display:none!important}
+.glans38{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(../assets/racket38.webp) center/100% 100% no-repeat;mask:url(../assets/racket38.webp) center/100% 100% no-repeat}
+.glans38>i{position:absolute;top:-20%;bottom:-20%;left:0;width:58%;background:linear-gradient(90deg,#fff0,#ffffff24 25%,#ffffff57 50%,#ffffff24 75%,#fff0);transform:translateX(-130%) rotate(22deg)}
+@media(prefers-reduced-motion:no-preference){#view #card15:not(.under26):not(.boven38) .racket26{animation:zweef38 6.5s ease-in-out infinite}#view #card15[data-state=near]:not(.under26) .gloed38{animation:adem38 5s ease-in-out infinite}}
+@keyframes zweef38{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -6px;rotate:-.9deg}}
+@keyframes adem38{0%,100%{opacity:1}50%{opacity:.72}}
+.nagloed38{position:absolute;inset:0;background:radial-gradient(circle at 80% 38%,#b583d0 0,#7d4f92b8 26%,#4a2b5200 60%),linear-gradient(200deg,#4a2b5200 46%,#2a1730c0);-webkit-mask-image:linear-gradient(#0000 0,#000 110px);mask-image:linear-gradient(#0000 0,#000 110px)}
+/* de tekst ligt boven de kaart, maar een tik gaat er doorheen naar de speelavond */
+#view #card15 .kop38{pointer-events:none}#view #card15 .team28:not(:has(button)){pointer-events:none}
+/* de datum blijft los van het racket, ook op smalle telefoons en bij lange datums */
+#view #card15.match28 h2.lang38{font-size:32px!important;line-height:36px!important}
+@media(max-width:385px){#view #card15 .zweef38,#view #card15 .racket31{height:320px;width:199.4px;right:-78px;top:26px}#view #card15.match28 h2{font-size:33px!important;line-height:36px!important}#view #card15.match28 h2.lang38{font-size:29px!important}#view #card15 .ticket16 .front16 strong{font-size:100px!important}}
+@media(max-width:350px){#view #card15 .zweef38,#view #card15 .racket31{height:290px;width:180.7px;right:-88px}#view #card15.match28 h2{font-size:30px!important}#view #card15.match28 h2.lang38{font-size:26px!important}#view #card15 .ticket16 .front16 strong{font-size:88px!important}}
+/* breed scherm: de week is net zo breed als de kaart, zodat elke dag eraan vastzit */
+@media(min-width:800px){#view:has(.layout18 .mine18) #strip15{width:calc((100% - clamp(16px,2.4vw,32px))*1.42/2.42)}#view:has(.layout18):not(:has(.mine18)) #strip15{max-width:740px;margin-left:auto!important;margin-right:auto!important}}

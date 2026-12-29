@@ -252,13 +252,15 @@ async function pmEnter(guest,kort=false){
  if(!startPM.open||leaving20||!loaded||busy27)return
  leaving20=true;choice20=false;dock27.inert=true
  try{
- if(kort&&motion14())await startPM.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out'}).finished.catch(()=>{})
- else if(motion14()&&startPM.animate){
- const from=startPM.querySelector('.mark27'),to=$('brand20').querySelector('canvas'),a=from.getBoundingClientRect(),b=to.getBoundingClientRect()
- if(a.width&&b.width)from.animate([{translate:'0px 0px',scale:1},{translate:(b.left+b.width/2-a.left-a.width/2)+'px '+(b.top+b.height/2-a.top-a.height/2)+'px',scale:b.width/a.width}],{duration:540,easing:'cubic-bezier(.33,0,.2,1)'})
- await startPM.animate([{opacity:1},{opacity:.97,offset:.36},{opacity:0}],{duration:540,easing:'ease-in-out'}).finished.catch(()=>{})
+ if(motion14()&&startPM.animate){
+ const from=startPM.querySelector('.mark27'),knop=$('brand20'),to=knop.querySelector('canvas'),a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),kop=document.querySelector('.topactions'),voet=document.querySelector('footer.bottom')
+ startPM.style.setProperty('background','transparent','important');for(const e of startPM.querySelectorAll('.land27,.dock27'))e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:420,fill:'forwards'})
+ $('progress27').animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});knop.style.visibility='hidden'
+ for(const e of [kop,voet])e?.animate([{opacity:0},{opacity:1}],{duration:700,delay:260,fill:'backwards',easing:'ease-out'})
+ open29()
+ try{if(a.width&&b.width)await from.animate([{translate:'0px 0px',scale:1},{translate:(b.left+b.width/2-a.left-a.width/2)+'px '+(b.top+b.height/2-a.top-a.height/2)+'px',scale:b.width/a.width}],{duration:820,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'}).finished.catch(()=>{})}finally{knop.style.visibility=''}
  }
- }catch{}finally{startPM.close();clear27();dock27.inert=false;leaving20=false}
+ }catch{}finally{startPM.close();startPM.style.removeProperty('background');for(const x of startPM.getAnimations({subtree:true}))x.animationName||x.cancel();clear27();dock27.inert=false;leaving20=false}
  if(motion14())animate15("#card15",0)
 }
 
@@ -355,7 +357,7 @@ async function launch20(){
  if(ms>=duur&&!waiting){waiting=true;screen20(3)}
  if(ms>=Math.max(duur,1500)&&!dataReady&&$('slow27').hidden){panel20.classList.add('wait30');$('slow27').hidden=false}
  if(progress<1){requestAnimationFrame(frame);return}
- done=true;booting30=false;if(duur<1000){intro29=true;ready29=performance.now()}render();clearTimeout(slow);$('slow27').hidden=true
+ done=true;booting30=false;render();clearTimeout(slow);$('slow27').hidden=true
  if(personal()){pmEnter(false,duur<1000).then(()=>{try{if(sessionStorage.getItem('pm-mail-retry')){sessionStorage.removeItem('pm-mail-retry');notice('Bevestigingsmail niet verstuurd. Probeer het opnieuw via Profiel → E-mail en pincode.')}}catch{}});return}
  welkom36=false;startPM.classList.add('ready');choice20=true;dock27.hidden=false;page27('welcome')
  }

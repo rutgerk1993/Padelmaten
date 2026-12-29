@@ -43,14 +43,14 @@ function auto16(m,u){
 
 function teamNames16(p){return p.map(k=>E(nameOf(k))).join(" &amp; ")}
 
-function field16(p){return '<div class="field13 gameField16">'+p.map(k=>'<div class="seat13" data-who="'+E(k)+'">'+avatarMarkup(people[k]||{},nameOf(k))+'<span class="tag13">'+E(nameOf(k))+'</span></div>').join("")+'</div>'}
+function field16(p){return '<div class="field13 gameField16">'+p.map(k=>'<div class="seat13" data-who="'+E(k)+'"><i class="sp38" data-sp38="'+E(k)+'">'+avatarMarkup(people[k]||{},nameOf(k))+'</i><span class="tag13">'+E(nameOf(k))+'</span></div>').join("")+'</div>'}
 
 function ticket16(m,b){
  const key=id13(m.id,b.n),back=flip16===key;if(back&&mijnVier37(m))onthoud37(b);const p=eligible16(b)&&open16(b)?tally16(read16(b)).p:viewOrder13(b),can=eligible16(b),amount=cents16(b)/100,go=current23(b)?follow29(b):can&&!online?B("Demo, spring naar "+b.time,"simulate16",key,"go16 wide"):"";
  const route='<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">Route</a>';
  return '<section class="ticket16 '+(back?"turned16":"")+'">'+(back?
  '<button class="reverse16" data-action="flip16" data-id="'+E(key)+'" aria-label="Kaartje terugdraaien"><span class="row"><strong>Opstelling'+(isSecond(m)?", baan "+b.n:"")+'</strong><span>'+(amount?money(amount)+" per speler":"")+'</span></span></button>'+field16(p)+'<p class="door31">'+(b.booker===uid?"Jij hebt":E(unitName(b))+" heeft")+' geboekt</p>':
- '<button class="front16" data-action="flip16" data-id="'+E(key)+'" aria-label="'+E(cap13(dt(b.date))+", "+b.time+", "+b.club+". Draai om voor de opstelling")+'"><img class="racket31" src="'+IMG26.racket+'" alt=""><span class="zin31" data-clock31="'+E(key)+'">'+E(tijdZin31(b))+'</span><strong>'+E(b.time)+'</strong><span class="plek31">'+E(b.club+(isSecond(m)?", baan "+b.n:""))+'<br>tot '+E(end28(b,m))+'</span><span class="ticketFaces16">'+b.players.map(p=>avatarMarkup(people[p.key]||{},p.name)).join("")+'</span>'+ticketScore31(b)+'</button>')+
+ '<button class="front16" data-action="flip16" data-id="'+E(key)+'" aria-label="'+E(cap13(dt(b.date))+", "+b.time+", "+b.club+". Draai om voor de opstelling")+'"><img class="racket31" src="'+IMG26.racket+'" alt=""><span class="zin31" data-clock31="'+E(key)+'">'+E(tijdZin31(b))+'</span><strong>'+E(b.time)+'</strong><span class="plek31">'+E(b.club+(isSecond(m)?", baan "+b.n:""))+'<br>tot '+E(end28(b,m))+'</span><span class="ticketFaces16">'+b.players.map(p=>'<i class="sp38" data-sp38="'+E(p.key)+'">'+avatarMarkup(people[p.key]||{},p.name)+"</i>").join("")+'</span>'+ticketScore31(b)+'</button>')+
  '<div class="ticketFoot16">'+(go||B("Speelavond bekijken","show",m.id,"go16 wide"))+'<div class="links31"><button data-action="agenda" data-id="'+E(m.id)+'">Agenda</button>'+route+(go?B("Bekijken","show",m.id):"")+'</div></div></section>'
 }
 

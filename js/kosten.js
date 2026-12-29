@@ -211,7 +211,7 @@ function action16(a,id){
  if(confirm("Heb je deze bedragen allemaal op je rekening gecontroleerd?\n"+items.map(x=>x.name+" · "+dt(x.b.date)+" · "+money(x.amount)).join("\n")))for(const x of items)await paid(x.b.id+"|"+x.key+"|"+x.n,x)
  });
  else if(["ask16","agree16","reject16"].includes(a))return actionWork(()=>settle16(a,id));
- else if(a==="flip16")flip16=flip16===id?"":id;
+ else if(a==="flip16"){draaiKaart38(id);return}
  else if(a==="screen16"){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>notice("Draai je telefoon voor breedbeeld."));return}
  else if(a==="exit16"){livePage16="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
  else if(a==="simulate16"||a==="live16"){
