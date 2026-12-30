@@ -12,7 +12,7 @@ function fullMatchCard(m){
  else if(!own){
   hint=left>0?(left===1?"Nog één plek vrij":"Nog "+left+" plekken vrij"):"Vol. Je kunt op de reservelijst.";
   main=B(maybe?"Ik kan toch":left>0?"Ik doe mee":"Zet me op de reservelijst","join",m.id,"main28")+B(maybe?"Toch niet":"Misschien",maybe?"unmaybe20":"maybe20",m.id,"text28")
- }else if(wait)hint=booked?"Je staat reserve. Valt er iemand af, dan kun je hier de vrije plek overnemen.":"Je staat reserve. Valt er iemand af, dan schuif je door.";
+ }else if(wait)hint=booked&&vrijeBaan35(m)&&r.confirmedWait.some(p=>p.key===uid)?"Er is een plek vrij.":booked?"Je staat reserve. Valt er iemand af, dan kun je hier de vrije plek overnemen.":"Je staat reserve. Valt er iemand af, dan schuif je door.";
  else if(left>0){hint=left===1?"Nog één speler nodig":"Nog "+left+" spelers nodig";wa=true;main='<button class="main28 wa28" data-action="share" data-id="'+E(m.id)+'">Vraag je maten</button>'}
  else if(!booked&&pend)main=confirmPanel25(m).match(/<div class="later27">[\s\S]*?<\/div>/)?.[0]||"";
  else if(!booked&&l&&l.actor!==uid)hint=nameOf(l.actor)+" regelt de baan";
@@ -23,14 +23,15 @@ function fullMatchCard(m){
  const mineCourt=myCourt12(m),begun=booked&&valid16(mineCourt,sessions16[id13(m.id,mineCourt.n)]);
  const s=spec25(m,1).time,rows=over||!own?"":'<div class="more28">'+(inFour&&!booked?'<button class="row28" data-action="time25" data-id="'+E(m.id+"|1")+'">'+ic28("clock")+'<span><b>'+E(s==="18:00–20:00"?"Tussen 18:00 en 20:00":"Om "+s)+'</b><small>Starttijd aanpassen</small></span>'+ic28("go",18)+'</button>':"")+(g&&!booked?'<div class="row28">'+ic28("plus")+'<span><b>'+E(g.name)+'</b><small>Jouw gast</small></span>'+B("Verwijderen","removeGuest25",m.id,"text28")+'</div>':"")+quick28(m)+'</div>';
  const lock=!over&&(inFour&&!booked&&!left||extra)?lockUI12(m):"";
- const scene=units.map(b=>{const h=court13(b,m,false,mijnVier37(m)?.n===b.n&&geheim37(m)?B("Bekijk de teams","baan37",m.id,"outline wide baan37"):"");const cut=h.search(/<div class="bookedInfo25">/);return (cut<0?h:h.slice(0,cut)+'</section>').replace(/(<span class="tag13">)([^<]*)/g,(x,a,t)=>a+(t==="Vrije plek"?"Vrij":t.replace(" · Gast","").replace(/^(\S{2,})\s.*$/,"$1")))}).join("");
+ const scene=booked?"":units.map(b=>{const h=court13(b,m,false,mijnVier37(m)?.n===b.n&&geheim37(m)?B("Bekijk de teams","baan37",m.id,"outline wide baan37"):"");const cut=h.search(/<div class="bookedInfo25">/);return (cut<0?h:h.slice(0,cut)+'</section>').replace(/(<span class="tag13">)([^<]*)/g,(x,a,t)=>a+(t==="Vrije plek"?"Vrij":t.replace(" · Gast","").replace(/^(\S{2,})\s.*$/,"$1")))}).join("");
+ const af=own&&!over&&!begun?B(wait?"Van de reservelijst af":booked?"Afmelden":"Afmelden voor deze avond","join",m.id,booked?"af43 off28":"text28 off28"):"",onder={praat:own&&!over,wacht:extra||over?"":reserveList25(r),af};
  return '<article class="card detailCard25 day28 '+(booked?"booked28":"")+'">'+progress25(m,r).replace(/<p class="when26">.*?<\/p>/,"")+
- (booked?units.filter(b=>b.booker).map(b=>ticket28(b,m)).join(""):"")+scene+
+ (booked?units.filter(b=>b.booker).map((b,i,a)=>ticket28(b,m,i===Math.max(0,a.findIndex(x=>x.players.some(p=>p.key===uid)))?onder:null)).join(""):"")+scene+
  (hint||wacht36(m.date)?'<p class="hint28">'+E(hint)+wacht36(m.date)+'</p>':"")+main+swap+
- (tools.length?'<div class="tools28" style="--n:'+tools.length+'">'+tools.join("")+'</div>':"")+rows+
+ (tools.length?'<div class="tools28" style="--n:'+tools.length+'">'+tools.join("")+'</div>':"")+(booked?"":rows)+
  (extra?'<div class="second28"><b>Genoeg spelers voor een tweede baan</b><small>'+E(names26(r.confirmedWait.slice(0,4).map(p=>p.name)))+' staan reserve.</small>'+(booked&&canBook(m,2)?B("Tweede baan boeken","book",m.id+"|2","main28"):"")+'</div>':"")+
- (extra||over?"":reserveList25(r))+(urgency(m)?'<p class="flag">Let op: gratis annuleren kan bijna niet meer.</p>':"")+lock+
- (own&&!over&&!begun?B(wait?"Van de reservelijst af":"Afmelden voor deze avond","join",m.id,"text28 off28"):"")+
+ (booked||extra||over?"":reserveList25(r))+(urgency(m)?'<p class="flag">Let op: gratis annuleren kan bijna niet meer.</p>':"")+lock+
+ (booked?"":af)+
  (admin()?'<details class="admin28"><summary>Beheer</summary>'+(m.legacy||[]).map((n,i)=>B("Oude inschrijving · "+n+" ×","legacyremove",m.id+"|legacy|"+i,"outline")).join("")+(m.legacyWait||[]).map((n,i)=>B("Oude reserve · "+n+" ×","legacyremove",m.id+"|legacyWait|"+i,"outline")).join("")+B("Speelavond verwijderen","cancel",m.id,"danger")+'</details>':"")+'</article>'
 }
 
@@ -135,6 +136,7 @@ function action13(a,id){
  if(a==="openDay13"){tab="planning";selectedDay=guestDay=id;monthCursor=id.slice(0,7);render();window.scrollTo(0,0)}
  if(a==="who13"&&people[id])player13(id);
 
+ if(a==="praat13"){keep13=keep13===id?"":id;render();if(keep13)play26(document.querySelector(".praat43"),[{opacity:0,transform:"translateY(-10px)"},{opacity:1,transform:"none"}],320,0,"cubic-bezier(.2,.7,.2,1)")}
  if(a==="flag13")actionWork(()=>flag13(k,n));
  if(a==="edit13"){const b=by13(k,n);draft13=viewOrder13(b).slice();draftStamp13=stamp13(b);edit13=id13(k,n);pick13=-1;render()}
  if(a==="exit13"){edit13="";render()}

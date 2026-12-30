@@ -65,9 +65,10 @@ const GAT42=6.6;
 /* n van cap spelers; geboekt is een dicht rondje */
 function ring42(n,cap,mijn,boek){
  const L=100/cap,g=cap>4?4.6:GAT42,c='<circle cx="22" cy="22" r="19.6" pathLength="100"';
- return '<span class="ring42 '+(mijn?"mijn42 ":"")+(boek?"boek42":"")+'" aria-hidden="true"><i class="schijf42"></i><svg viewBox="0 0 44 44"><g class="spoor42">'+c+' stroke-dasharray="'+(L-g)+' '+g+'" stroke-dashoffset="'+-g/2+'"/></g>'+Array.from({length:boek?cap:Math.min(n,cap)},(_,i)=>c+' class="deel42" stroke-dasharray="'+(L-g)+' 100" stroke-dashoffset="'+-(i*L+g/2)+'"/>').join("")+'</svg><u class="puls42"></u></span>'
+ return '<span class="ring42 '+(mijn?"mijn42 ":"")+(boek?"boek42":n>=cap?"vol43":"")+'" aria-hidden="true"><i class="schijf42"></i><svg viewBox="0 0 44 44"><g class="spoor42">'+c+' stroke-dasharray="'+(L-g)+' '+g+'" stroke-dashoffset="'+-g/2+'"/></g>'+Array.from({length:boek?cap:Math.min(n,cap)},(_,i)=>c+' class="deel42" stroke-dasharray="'+(L-g)+' 100" stroke-dashoffset="'+-(i*L+g/2)+'"/>').join("")+'</svg><u class="puls42"></u></span>'
 }
-const woord42=(m,b,n,cap)=>n?b?.booker?n<cap?"nog "+(cap-n):b.time:n<cap?"nog "+(cap-n):"boek":"";
+/* alleen een woordje als er iets te doen of te weten is; hoeveel er nog bij moeten zie je aan de ring */
+const woord42=(m,b,n,cap)=>n?b?.booker?b.time:n<cap?"":"boek":"";
 
 /* de ring loopt vol als er iemand bij komt, en tekent zichzelf als je een week voor het eerst ziet */
 let vorig42={};
@@ -157,9 +158,9 @@ function draaiTeams37(id,open){
 /* op de speeldag zelf: de spelers lopen naar hun plek */
 function toonBaan37(id){
  const b=mijnVier37(one13(id));if(!b)return;
- const van=new Map([...document.querySelectorAll(".courtScene25 [data-seat-who]")].map(e=>[e.dataset.seatWho,box26(e)]));
+ const van=new Map([...document.querySelectorAll(":is(.courtScene25,.wie43) [data-seat-who]")].map(e=>[e.dataset.seatWho,box26(e)]));
  onthoud37(b);buzz14();render();if(calm26())return;busy26(800);
- for(const e of document.querySelectorAll(".courtScene25 [data-seat-who]")){const a=van.get(e.dataset.seatWho),n=box26(e);if(a)play26(e,[{translate:(a.left-n.left)+"px "+(a.top-n.top)+"px",scale:"1.06"},{translate:"0 0",scale:"1"}],700,0,soft29)}
+ for(const e of document.querySelectorAll(":is(.courtScene25,.wie43) [data-seat-who]")){const a=van.get(e.dataset.seatWho),n=box26(e);if(a)play26(e,[{translate:(a.left-n.left)+"px "+(a.top-n.top)+"px",scale:"1.06"},{translate:"0 0",scale:"1"}],700,0,soft29)}
 }
 
 function doe37(a,id){
@@ -227,7 +228,7 @@ function grow38(before,opening){
  }
  const rest=opening?[...document.querySelectorAll("#view .row:has(>.back20)"),...document.querySelectorAll(".day28>*"),...doel.parentElement.matches(".day28")?[]:[...doel.parentElement.children]]:[$("strip15"),...document.querySelectorAll("#view .side18>*")];
  rest.filter(e=>e&&e!==doel&&!e.contains(doel)).slice(0,10).forEach((e,i)=>play26(e,[{opacity:0,transform:"translateY("+(opening?18:-8)+"px)"},{opacity:1,transform:"none"}],420,90+i*40,zacht38));
- const naarSp=document.querySelectorAll(opening?".courtScene25 [data-seat-who]":"#card15:not(.under26):not(.spookkaart38) :is(.faces28 [data-who],[data-sp38])");let i=0;
+ const naarSp=document.querySelectorAll(opening?":is(.courtScene25,.wie43) [data-seat-who]":"#card15:not(.under26):not(.spookkaart38) :is(.faces28 [data-who],[data-sp38])");let i=0;
  for(const el of naarSp){
   const who=el.dataset.seatWho||el.dataset.sp38||el.dataset.who,a=before.faces.get(who),av=el.querySelector(".avatar")||el;if(!who||!a)continue;
   for(const x of [el,...document.querySelectorAll(".courtScene25")])x.getAnimations().forEach(y=>y.animationName||y.cancel());

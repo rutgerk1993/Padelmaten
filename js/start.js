@@ -442,7 +442,7 @@ document.addEventListener("touchmove",e=>{
 },{passive:true});
 document.addEventListener("touchend",()=>{const g=deck26;if(!g)return;cancelAnimationFrame(g.raf);if(g.axis!=="x")return drop26();drag26(g,g.next||0);const a=g.pts[0],b=g.pts.at(-1),still=performance.now()-b[0]>90;settle26(g,still?0:(b[1]-a[1])/Math.max(1,b[0]-a[0]))},{passive:true});
 document.addEventListener("touchcancel",drop26);
-const faces26=()=>{const map=new Map;for(const el of document.querySelectorAll("#card15:not(.under26) :is(.faces28 [data-who],[data-sp38]),.courtScene25 [data-seat-who]")){const who=el.dataset.sp38||el.dataset.who||el.dataset.seatWho;if(who&&!map.has(who))map.set(who,box26(el.querySelector(".avatar")||el))}return map};
+const faces26=()=>{const map=new Map;for(const el of document.querySelectorAll("#card15:not(.under26) :is(.faces28 [data-who],[data-sp38]),:is(.courtScene25,.wie43) [data-seat-who]")){const who=el.dataset.sp38||el.dataset.who||el.dataset.seatWho;if(who&&!map.has(who))map.set(who,box26(el.querySelector(".avatar")||el))}return map};
 const cells26=()=>new Map(Array.from(document.querySelectorAll(".calendar10 .datebtn:not(:disabled)"),el=>[el.dataset.id,el.className.replace(/\b(dayselected|today14)\b/g,"").trim()]));
 const WIN27="18:00–20:00",draft27=new Map,clubAt27=n=>CLUBS26.findIndex(c=>c[0]===n);
 document.addEventListener("click",e=>{

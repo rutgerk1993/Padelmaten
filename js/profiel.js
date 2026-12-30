@@ -54,8 +54,7 @@ function openRules121(){
 
 /* de hoofdpagina: jij, je cijfers en een korte lijst */
 function dashboard13(){
- const foto=hasFace28(uid);
- return '<div class="dashboard25"><section class="ik31"><img class="racket31" src="'+IMG26.racket+'" alt=""><button class="photo26" data-action="photo13" aria-label="Profielfoto wijzigen">'+avatarMarkup(me()||{},nameOf(uid))+'</button><div><h1 class="titel31">'+E(nameOf(uid))+'</h1><button class="tekst31" data-action="photo13">'+(foto?"Foto wijzigen":"Foto toevoegen")+'</button></div></section>'+kaart39()+
+ return '<div class="dashboard25">'+(kaart39()||'<h1 class="titel31">'+E(nameOf(uid))+'</h1>')+
  group13([["Mijn wedstrijden","ball","profile","games"],["Meldingen","bell","profile","feed"],["Profiel en inloggen","edit","profile","account"],["Speelstijl en voorkeuren","people","profile","speel25"],...(admin()?[["Beheer","gear","profile","admin"]]:[])])+
  group13([["Banenradar","find","tab","radar"],["Favoriete clubs","route","profile","preferences"],["Spelregels","book","rules121",""],["Weekoverzicht delen","up","weekshare",""],["Groepslink delen","link","group",""],["Zet alles in je agenda","cal","agenda18",""]])+
  B("Uitloggen","logout","","tekst31 uit31")+'<p class="version13">PadelMaten '+VERSIE+'</p></div>'
@@ -257,11 +256,13 @@ const TEL39=["","de volgende ronde","er twee op rij","er drie op rij","er vier o
 function kaart39(){
  if(!personal())return "";if(kan39()&&!ouderKlaar&&!ouderBezig)haalOuder().catch(()=>{});
  const o=profile29(uid),x=naam39(uid,o),hoog=!x.spook&&x.i<9?NAMEN39[x.i+1][0]:"",cijfer=(n,t)=>'<span><b>'+n+'</b>'+t+'</span>';
- return '<section class="naam39 '+(x.i===9&&!x.spook?"goat39":"")+'" aria-label="Jouw cijfers"><div class="kop39"><span><small>Jij bent nu</small><strong>'+E(x.naam)+'</strong><em>'+E(cap13(x.zin))+'</em></span>'+
- '<span class="ring39" role="img" aria-label="'+x.pct+' procent gewonnen"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/>'+(x.pct?'<circle class="aan39" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="'+x.pct+' 100"/>':"")+'</svg><span><b>'+x.pct+'<u>%</u></b>gewonnen</span></span></div>'+
- '<button class="cijfers42" data-action="who13" data-id="'+E(uid)+'" aria-label="Bekijk je spelerskaart">'+cijfer(o.nights,o.nights===1?"avond":"avonden")+cijfer(x.w,"gewonnen")+cijfer(x.n-x.w,"verloren")+'</button>'+
- '<button class="klim39" data-action="namen37" aria-label="'+E(x.naam+", bekijk alle namen")+'"><span class="trap39" aria-hidden="true">'+NAMEN39.map((_,i)=>'<i'+(i<=x.i?' class="w39"':"")+'></i>').join("")+'</span><span class="voet39"><span>'+
- (x.spook?"Speel weer mee en je krijgt je naam terug.":!hoog?"Hoger kan niet. Nu nog zo blijven.":x.op?"Win "+(TEL39[x.op]||"er "+x.op+" op rij")+" en je bent "+E(hoog)+".":"Vanaf "+(30+5*x.i)+"% ben je "+E(hoog)+".")+'</span>'+pijl31()+'</span></button></section>'
+ const doel=x.spook?"Speel weer mee en je krijgt je naam terug":!hoog?"Hoger kan niet. Nu nog zo blijven":x.op?"Win "+(TEL39[x.op]||"er "+x.op+" op rij"):"Vanaf "+(30+5*x.i)+"% gewonnen";
+ const vorm=o.alle39.slice(-16),p=me()||{},foto=hasFace28(uid);
+ return '<section class="naam39 acc43 '+(x.i===9&&!x.spook?"goat39":"")+'" aria-label="Jouw cijfers"><div class="kop43"><button class="foto43" data-action="photo13" aria-label="Profielfoto '+(foto?"wijzigen":"toevoegen")+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/>'+(x.pct?'<circle class="aan39" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="'+x.pct+' 100"/>':"")+'</svg>'+avatarMarkup(p,nameOf(uid))+'<i>'+ic28("cam",16)+'</i></button>'+
+ '<div><h1>'+E(nameOf(uid))+'</h1><strong>'+E(x.naam)+'</strong><em>'+E(cap13(x.zin))+'</em></div></div>'+
+ '<button class="cijfers42" data-action="who13" data-id="'+E(uid)+'" aria-label="Bekijk je spelerskaart, '+x.pct+' procent gewonnen"><span class="pct43"><b>'+x.pct+'<u>%</u></b>winst</span>'+cijfer(o.nights,o.nights===1?"avond":"avonden")+cijfer(x.w,"gewonnen")+cijfer(x.n-x.w,"verloren")+'</button>'+
+ (vorm.length?'<div class="vorm43" role="img" aria-label="Laatste '+vorm.length+' rondes: '+vorm.filter(Boolean).length+' gewonnen"><span>'+vorm.map(w=>'<i'+(w?' class="w43"':"")+'></i>').join("")+'</span><small>Laatste '+vorm.length+(vorm.length===1?" ronde":" rondes")+'</small></div>':"")+
+ '<button class="klim39" data-action="namen37" aria-label="'+E(x.naam+", bekijk alle namen")+'"><span class="hierna43">'+(hoog?'<small>Hierna</small><b>'+E(hoog)+'</b>':"")+'<span>'+E(doel)+'</span></span>'+pijl31()+'<span class="trap39" aria-hidden="true">'+NAMEN39.map((_,i)=>'<i'+(i<=x.i&&!x.spook?' class="w39"':"")+'></i>').join("")+'</span></button></section>'
 }
 /* standen van avonden waar je zelf niet bij was: één keer ophalen, daarna onthouden */
 const haalStanden39=l=>Promise.all(l.map(k=>groupRef.collection("games16").doc(k).get().then(d=>{other29[k]=d.data()||null},()=>{other29[k]=null})));
@@ -276,7 +277,7 @@ async function compleet39(spelers){
 /* de hele ladder, met wie waar staat */
 const wie39=()=>Object.keys(people).filter(u=>people[u]?.active!==false&&people[u]?.name);
 function ladder39(){
- const laden=[],ik=wie39().map(u=>{const o=profile29(u);if(wacht39(o))laden.push(u);return {u,x:naam39(u,o)}}).filter(z=>!laden.includes(z.u)),rij=(k,naam,zin,a,mij)=>'<li class="'+(mij?"mij39 ":"")+(a.length?"":"leeg39 ")+(k===10?"goat39":"")+'"><b>'+k+'</b><span><strong>'+E(naam)+'</strong><small>'+E(cap13(zin))+'</small></span><span class="wie39">'+a.sort((p,q)=>q.x.pct-p.x.pct).map(z=>'<button data-action="who13" data-id="'+E(z.u)+'" aria-label="'+E(nameOf(z.u))+'">'+avatarMarkup(people[z.u],nameOf(z.u))+'</button>').join("")+'</span></li>';
+ const laden=[],ik=wie39().map(u=>{const o=profile29(u);if(wacht39(o))laden.push(u);return {u,x:naam39(u,o)}}).filter(z=>!laden.includes(z.u)),rij=(k,naam,zin,a,mij)=>'<li class="'+(mij?"mij39 ":"")+(a.length?"":"leeg39 ")+(k===10?"goat39":"")+'"><b>'+k+'</b><span><strong>'+E(naam)+'</strong><small>'+E(cap13(zin))+'</small></span>'+(a.length?'<span class="wie39">':"")+a.sort((p,q)=>q.x.pct-p.x.pct).map(z=>'<button data-action="who13" data-id="'+E(z.u)+'" aria-label="'+E(nameOf(z.u))+'">'+avatarMarkup(people[z.u],nameOf(z.u))+'<span>'+E(z.u===uid?"Jij":nameOf(z.u).split(" ")[0])+'</span></button>').join("")+(a.length?'</span>':"")+'</li>';
  const rest=ik.filter(z=>z.x.spook);
  return '<ol class="ladder39">'+NAMEN39.map(([naam,zin],i)=>{const a=ik.filter(z=>z.x.i===i&&!z.x.spook);return rij(i+1,naam,zin,a,a.some(z=>z.u===uid))}).reverse().join("")+'</ol>'+(laden.length?'<p class="lead28 rest39">Uitslagen ophalen…</p>':"")+(rest.length?'<p class="lead28 rest39">'+E(rest.map(z=>nameOf(z.u)+" is De Spookspeler").join(", "))+'.</p>':"")
 }
