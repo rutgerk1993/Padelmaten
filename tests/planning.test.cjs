@@ -94,7 +94,7 @@ test('WhatsApp week overview uses date, names and status but never exposes the g
 test('WhatsApp na het boeken: tijd, baan, spelers, reserve en kosten, zonder link',async t=>{
  const a=await build(t);
  const msg=a.evaluate(`m25=fake25('a',d25,['demo1','demo2','demo3','demo4']);Object.assign(m25,{booker:'demo2',time:'19:00',club:'Padelclub Lemmer',price:36,note:'baan 3',tikkie:'https://tikkie.me/pay/abc'});shareMessage({...m25,id:'a'})`);
- for(const x of [/19:00 tot 20:30/,/Padelclub Lemmer, baan 3/,/Alex, Bo, Chris en Dani/,/9,00 p\.p\. aan Bo, Tikkie staat in de app/,/nog geen reserve/,/regel een vervanger/])assert.match(msg,x);
+ for(const x of [/19:00 tot 20:30/,/Padelclub Lemmer, baan 3/,/Alex, Bo, Chris en Dani/,/9,00 p\.p\. aan Bo, betaalverzoek staat in de app/,/nog geen reserve/,/regel een vervanger/])assert.match(msg,x);
  assert.doesNotMatch(msg,/https?:|groep=/);
  const kaal=a.evaluate(`Object.assign(m25,{price:0,note:'',tikkie:''});shareMessage({...m25,id:'a'})`);
  assert.match(kaal,/baannummer volgt/);assert.match(kaal,/kosten volgen/);

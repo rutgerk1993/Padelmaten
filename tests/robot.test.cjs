@@ -10,7 +10,7 @@ function nep(docs){
  const doc=p=>({id:p.split('/').at(-1),path:p,collection:c=>col(p+'/'+c),get:async()=>{gelezen++;return {id:p.split('/').at(-1),ref:doc(p),exists:!!D[p],data:()=>D[p]&&{...D[p]}}},set:async(d,o)=>{D[p]=o?.merge?{...D[p],...vast(d,D[p])}:vast(d)},update:async d=>{if(!D[p])throw Error('weg');D[p]={...D[p],...vast(d,D[p])}},create:async d=>{if(D[p])throw Object.assign(Error('al'),{code:6});D[p]=vast(d)},delete:async()=>{delete D[p]},
   listCollections:async()=>[...new Set(Object.keys(D).filter(k=>k.startsWith(p+'/')).map(k=>k.slice(p.length+1).split('/')[0]))].map(c=>col(p+'/'+c))});
  const col=(p,q=[])=>({id:p.split('/').at(-1),doc:id=>doc(p+'/'+(id||Math.random().toString(36).slice(2))),listDocuments:async()=>[...new Set(Object.keys(D).filter(k=>k.startsWith(p+'/')).map(k=>k.slice(p.length+1).split('/')[0]))].map(i=>doc(p+'/'+i)),
-  where:(k,o,v)=>col(p,[...q,a=>a.filter(([,d])=>{const x=get(d[k]),w=get(v);return x!==undefined&&(o==='>='?x>=w:o==='>'?x>w:o==='<'?x<w:x===w)})]),orderBy:k=>col(p,[...q,a=>a.sort((x,y)=>get(x[1][k])-get(y[1][k]))]),limit:n=>col(p,[...q,a=>a.slice(0,n)]),
+  where:(k,o,v)=>col(p,[...q,a=>a.filter(([,d])=>{const x=get(d[k]),w=get(v);return x!==undefined&&(o==='>='?x>=w:o==='>'?x>w:o==='<'?x<w:o==='array-contains'?Array.isArray(d[k])&&d[k].includes(v):x===w)})]),orderBy:k=>col(p,[...q,a=>a.sort((x,y)=>get(x[1][k])-get(y[1][k]))]),limit:n=>col(p,[...q,a=>a.slice(0,n)]),
   get:async()=>{let a=Object.entries(D).filter(([k])=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/'));for(const f of q)a=f(a);gelezen+=a.length;return {size:a.length,docs:a.map(([k,d])=>({id:k.split('/').at(-1),ref:doc(k),exists:true,data:()=>({...d})}))}}});
  return {D,lezen:()=>gelezen,db:{collection:col,runTransaction:async f=>{const w=[];const r=await f({get:r=>r.get(),set:(r,d,o)=>w.push(()=>r.set(d,o)),create:(r,d)=>w.push(()=>r.create(d)),update:(r,d)=>w.push(()=>r.update(d)),delete:r=>w.push(()=>r.delete())});for(const x of w)await x();return r}}}
 }
@@ -71,4 +71,43 @@ test('robot: zet zichzelf klaar, maar nooit zonder pauze en nooit dubbel',async(
 test('robot: de poort van het scorebord is precies de speeltijd, anders weigert de database elk punt',async()=>{
  const d=vol(),id='day-'+dag(1),m=avond(dag(1),['u1','u2','u3','u4'],{booker:'u1',price:36});m.bookedRoster25=Object.entries(m.signups).map(([key,at])=>({key,at}));d[basis+'matches/'+id]=m;
  const n=await ronde(12,d),p=n.D[basis+'courtAccess16/'+id+'_1'];assert.equal(p.end-p.start,m.duration*60000);
+});
+
+test('vaste dagen: twee weken vooruit ingepland, een eigen keuze wint altijd',async()=>{
+ const wd=d=>new Date(d+'T12:00:00Z').getUTCDay(),d=groepsdata(),w=wd(dag(3)),k=n=>basis+'matches/day-'+dag(n);
+ d[basis+'players/u1'].preferredDays=[w];d[basis+'players/u2'].preferredDays=[w];d[basis+'players/u2'].availability={[dag(3)]:'no'};d[basis+'players/u3']={...d[basis+'players/u3'],preferredDays:[w],active:false};
+ d[k(10)]=avond(dag(10),['u4','u5'],{confirmed25:{}});
+ const n=await ronde(12,d);assert.deepEqual(Object.keys(n.D[k(3)].signups),['u1']);assert.deepEqual(Object.keys(n.D[k(10)].signups).sort(),['u1','u2','u4','u5']);assert.equal(n.D[basis+'players/u1'].availability[dag(3)],'yes');assert.ok(n.D[k(3)].confirmed25.u1,'telt meteen mee');
+ assert.ok(!n.D[k(17)],'niet verder dan twee weken');
+ /* afgemeld blijft afgemeld */
+ delete n.D[k(3)].signups.u1;n.D[basis+'players/u1'].availability[dag(3)]='no';await ronde(13,n);assert.deepEqual(Object.keys(n.D[k(3)].signups),[]);
+});
+test('vaste dagen: niet op een geboekte of verwijderde avond',async()=>{
+ const d=groepsdata(),w=new Date(dag(3)+'T12:00:00Z').getUTCDay();d[basis+'players/u5'].preferredDays=[w];d[basis+'matches/day-'+dag(3)]=avond(dag(3),['u1','u2','u3','u4'],{booker:'u1',price:36,confirmed25:{}});d[basis+'matches/day-'+dag(10)]=avond(dag(10),['u1'],{cancelled:true,confirmed25:{}});
+ const n=await ronde(12,d);assert.ok(!n.D[basis+'matches/day-'+dag(3)].signups.u5);assert.ok(!n.D[basis+'matches/day-'+dag(10)].signups.u5);
+});
+test('nieuwe speler: de beheerder krijgt één keer bericht, ook als het nacht was',async()=>{
+ verstuurd.length=0;const d=vol();d[basis+'aanvragen/x']={naam:'Fem',at:1,stand:'wacht'};d[basis+'aanvragen/y']={naam:'Nee',at:1,stand:'nee'};
+ const n=await ronde(5,d);assert.equal(verstuurd.length,0,'niet midden in de nacht');await ronde(9,n);await ronde(10,n);const m=verstuurd.filter(m=>/Nieuwe speler/.test(m.data.title));assert.equal(m.length,1);assert.match(m[0].data.body,/Fem/);assert.match(m[0].data.url,/open=leden45/);
+});
+test('draait de robot bij Google, dan doet GitHub niets; valt Google stil, dan neemt hij het over',async()=>{
+ const d=vol(),s=basis+'automationStatus/worker';d[s]={plek:'google',lastRun:new Date(dag(0)+'T11:30:00+01:00').getTime()};const n=nep(d);await ronde(12,n);assert.equal(n.D[s].plek,'google');assert.ok(!Object.keys(n.D[basis+'matches/day-'+dag(3)].confirmed25).length);
+ n.D[s].lastRun=new Date(dag(0)+'T08:00:00+01:00').getTime();await ronde(12,n);assert.equal(n.D[s].plek,'github');
+});
+test('account verwijderen: alles weg, gespeelde avonden blijven kloppen voor de rest',async()=>{
+ const d=vol();for(const k in d)if(d[k].booker==='u1')d[k].paid=['u2'];const oud=basis+'matches/day-'+dag(-3),straks=basis+'matches/day-'+dag(3);
+ d[oud]=avond(dag(-3),['u1','u2','u3','u4'],{booker:'u2',bookerLabel:'Bo',price:36,paid:['u1'],confirmed25:{},guests25:{},bookedRoster25:['u1','u2','u3','u4'].map((key,i)=>({key,at:1700000000000+i}))});
+ Object.assign(d,{[basis+'verwijderen/u2']:{at:1},[basis+'cards13/u2']:{image:''},[basis+'push/u2/devices/a']:{token:'tok2'},[basis+'notificationFeed/u2/items/a']:{title:'x'},[basis+'rounds131/r']:{actor:'u2',match:'x'},[basis+'teams13/a']:{match:'day-'+dag(-3),players:['u1','u2','u3','u4']},[basis+'teams13/b']:{match:'day-'+dag(3),players:['u1','u2','u3','u4']},[basis+'publicPlayers/u2']:{name:'Bo',active:true}});
+ const n=await ronde(12,d),over=Object.entries(n.D).filter(([k,v])=>!/notification(Outbox24|State|Feed\/u1)|reservekopie/.test(k)&&(k.includes('/u2')||JSON.stringify(v).includes('"Bo"'))).map(x=>x[0]);
+ assert.deepEqual(over,[basis+'removedPlayers/u2']);assert.ok(!n.D[straks].signups.u2);assert.ok(n.D[oud].signups.u2!==undefined,'plek blijft');assert.equal(n.D[oud].bookerLabel,'Oud-speler');assert.deepEqual([...n.D[oud].paid].sort(),['u1','u3','u4']);assert.ok(n.D[basis+'teams13/a']);assert.ok(!n.D[basis+'teams13/b']);assert.ok(!n.D[basis+'verwijderen/u2']);
+});
+test('account verwijderen wacht op een open betaling of een baan die nog komt, en nooit voor de beheerder',async()=>{
+ const maak=(n,m)=>{const d=groepsdata();d[basis+'matches/day-'+dag(n)]=avond(dag(n),['u1','u2','u3','u4'],{price:36,confirmed25:{},guests25:{},bookedRoster25:['u1','u2','u3','u4'].map((key,i)=>({key,at:1700000000000+i})),...m});return d};
+ const a=maak(-3,{booker:'u1'});a[basis+'verwijderen/u2']={at:1};let n=await ronde(12,a);assert.ok(n.D[basis+'players/u2']);n.D[basis+'matches/day-'+dag(-3)].paid=['u2'];await ronde(13,n);assert.ok(!n.D[basis+'players/u2']);
+ const b=maak(3,{booker:'u2'});b[basis+'verwijderen/u2']={at:1};n=await ronde(12,b);assert.ok(n.D[basis+'players/u2']);
+ const c=groepsdata();c[basis+'verwijderen/u1']={at:1};n=await ronde(12,c);assert.ok(n.D[basis+'players/u1']);
+});
+test('vervanger: op de dag zelf hoort iedereen het meteen',async()=>{
+ verstuurd.length=0;const d=groepsdata(),k=basis+'matches/day-'+dag(1);d[basis+'push/u5/devices/a']={token:'t5'};d[k]=avond(dag(1),['u1','u2','u3','u4'],{booker:'u1',price:36,confirmed25:{},guests25:{},maybeSignups:{},bookedRoster25:['u1','u2','u3','u4'].map((key,i)=>({key,at:1700000000000+i}))});
+ const n=await ronde(12,d);delete n.D[k].signups.u2;await ronde(12,n);assert.ok(verstuurd.some(m=>/Vervanger gezocht/.test(m.data.title)&&m.token==='t5'));
 });

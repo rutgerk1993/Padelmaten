@@ -12,7 +12,7 @@ async function submit13(form){
  if(!m||m.cancelled||!matchFinished(m)||!bookedFor(m,uid)||m.attendance?.[uid]===false)throw Error("Deze avond is niet meer beschikbaar.");
  if(![won,lost].every(v=>Number.isInteger(v)&&v>=0&&v<=99))throw Error("Kies 0 tot 99.");
  const x={actor:uid,match:id,won,lost};
- if(online)await groupRef.collection("rounds131").doc(key).set(x);else totals131[key]=x;
+ if(online){await groupRef.collection("rounds131").doc(key).set(x);totals131[key]=x;if(oudeRondes45[key]||m.date<vanafDag)oudeRondes45[key]=x;wisOud45(id)}else totals131[key]=x;
  $("modal").close();notice(won+lost?"Rondes opgeslagen":"Telling gewist")
 }
 

@@ -61,11 +61,17 @@ function allBookingUnits(){return Object.entries(matches).map(([id,m])=>({...m,i
 
 function historyMatches(){return Object.entries(matches).map(([id,m])=>({...m,id})).filter(m=>m.booker&&!m.cancelled&&matchFinished(m)&&bookedFor(m,uid)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))}
 
-function validPay(x){return typeof x==="string"&&x.length<=500&&/^https:\/\/tikkie[.]me\/pay\/[A-Za-z0-9_-]+$/.test(x)}
+/* dezelfde lijst als in de databaseregels: alleen adressen van de bank zelf */
+const BANKEN45=[[/^https:\/\/(www[.])?tikkie[.]me\/pay\/[A-Za-z0-9_-]+$/,()=>"Tikkie"],
+ [/^https:\/\/([a-z0-9-]+[.])*(ing|rabobank|asnbank|sns|snsbank|regiobank|abnamro|knab|triodos)[.]nl\/[A-Za-z0-9/?=&%._~#+:,;@!-]+$/,m=>({ing:"ING",rabobank:"Rabobank",asnbank:"ASN Bank",sns:"ASN Bank",snsbank:"ASN Bank",regiobank:"RegioBank",abnamro:"ABN AMRO",knab:"Knab",triodos:"Triodos"})[m[2]]],
+ [/^https:\/\/(bunq[.]me|revolut[.]me|paypal[.]me|pay[.]ideal[.]nl)\/[A-Za-z0-9/?=&%._~#+:,;@!-]+$/,m=>({"bunq.me":"bunq","revolut.me":"Revolut","paypal.me":"PayPal","pay.ideal.nl":"iDEAL"})[m[1]]]];
+function bank45(x){if(typeof x==="string"&&x.length<=500)for(const [re,naam] of BANKEN45){const m=re.exec(x);if(m)return naam(m)}return ""}
+function validPay(x){return !!bank45(x)}
 
-function pay11(b){if(shareCents25(b,uid)!==cents16(b))return "<small>Je betaalt meerdere aandelen of een afrondingsverschil. Maak "+money(due16(b,uid))+" rechtstreeks over aan de boeker; gebruik niet één standaard-Tikkie.</small>";return validPay(b?.tikkie)?`<a data-tik="${E(key12(b,b.n,uid))}" class="pay11" target="_blank" rel="noopener noreferrer" href="${E(b.tikkie)}">Betaal ${money(due16(b,uid))} via Tikkie ↗</a>`:'<small>Nog geen Tikkie</small>'}
+function pay11(b){if(shareCents25(b,uid)!==cents16(b))return "<small>Je betaalt meerdere aandelen of een afrondingsverschil. Maak "+money(due16(b,uid))+" rechtstreeks over aan de boeker; gebruik niet het gewone betaalverzoek.</small>";return validPay(b?.tikkie)?`<a data-tik="${E(key12(b,b.n,uid))}" class="pay11" target="_blank" rel="noopener noreferrer" href="${E(b.tikkie)}">Betaal ${money(due16(b,uid))} via ${E(bank45(b.tikkie))} ↗</a>`:'<small>Nog geen betaalverzoek</small>'}
 
-function validateBooking(f){let tikkie=(f.tikkie||"").trim();if(tikkie&&(!validPay(tikkie)||!(Number(f.price)>0)))throw Error("Gebruik een originele https://tikkie.me/pay/… link en vul de huur in.");const price=Number(f.price)||0;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(f.time)||price<0||price>10000||!f.club?.trim()||!Number.isFinite(price)||!Number.isFinite(f.price))throw Error("Controleer tijd, club en prijs.");return {tikkie,time:f.time,club:f.club.trim().slice(0,150),price,deadline:f.deadline||"",link:safeLink(f.link).slice(0,1000),note:f.note||""}}
+const FOUTE_LINK45="Deze link herken ik niet als betaalverzoek van een Nederlandse bank. Plak het hele bericht uit je bankapp of Tikkie.";
+function validateBooking(f){let tikkie=(f.tikkie||"").trim();if(tikkie&&(!validPay(tikkie)||!(Number(f.price)>0)))throw Error(validPay(tikkie)?"Vul ook de baanhuur in, dan weet iedereen wat hij betaalt.":FOUTE_LINK45);const price=Number(f.price)||0;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(f.time)||price<0||price>10000||!f.club?.trim()||!Number.isFinite(price)||!Number.isFinite(f.price))throw Error("Controleer tijd, club en prijs.");return {tikkie,time:f.time,club:f.club.trim().slice(0,150),price,deadline:f.deadline||"",link:safeLink(f.link).slice(0,1000),note:f.note||""}}
 
 function availabilityTarget(m){return {phase:m.booker?"second":"first",courts:m.booker?1:(secondReady(m)?2:m.capacity/4)}}
 

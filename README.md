@@ -8,18 +8,25 @@ Padelplanner voor een vriendengroep. Site: https://rutgerk1993.github.io/Padelma
 |---|---|
 | `index.html` | Het begin van de app. Hier staat ook het versienummer. |
 | `js/` | De app, één bestand per scherm. `kern.js` laadt als eerste, `start.js` als laatste. |
-| `css/` | De opmaak. De volgorde van de drie bestanden is belangrijk. |
+| `css/` | De opmaak. De volgorde van de vier bestanden is belangrijk. |
 | `assets/` | Foto's, racket, bal en lettertypes. |
-| `automation/` | De robot die elk kwartier meldingen verstuurt en elke nacht een reservekopie maakt. |
+| `automation/` | De robot die meldingen verstuurt en elke nacht een reservekopie maakt. `installeer.sh` zet hem bij Google. |
 | `tests/` | De controles die bij elke upload draaien. |
-| `firestore24/` | Hulpbestanden voor de databaseregels. |
 | `.github/workflows/` | De taken die GitHub uitvoert. |
 
 ## Nieuwe versie maken
 
 1. Pas het versienummer aan in `index.html` (overal) en in `firebase-messaging-sw.js`.
-2. Upload de bestanden. De taak "controle en live zetten" draait vanzelf.
-3. Een groen vinkje betekent dat alles klopt.
+2. Zet de bestanden op de tak `klaar`. De controles draaien vanzelf.
+3. Pas bij een groen vinkje gaat dezelfde versie naar `main`. Zo komt een versie met een fout niet live.
+
+Zet bij Settings, Pages de bron op "GitHub Actions". Dan houdt GitHub zelf ook elke versie tegen die niet door de controles komt.
+
+## De robot
+
+De robot draait bij Google, naast de banenradar. Hij kijkt meteen als iemand in de app iets wijzigt, overdag ook elk kwartier en 's nachts elk uur. Staat hij stil, dan neemt de taak "PadelMaten meldingen" op GitHub het na een paar uur over.
+
+Is er iets in `automation/` veranderd? Voer dan `automation/installeer.sh` opnieuw uit in Google Cloud Shell. In de app staat bij Beheer, Robot voor meldingen hoe dat gaat.
 
 ## Reservekopie terugzetten
 

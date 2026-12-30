@@ -28,7 +28,7 @@ function bewaarStraks(){
  },Math.max(2500,bewaardOp+20000-Date.now()))
 }
 
-function wisStand(){return kluis("readwrite",s=>{s.delete(rijSleutel36());return s.delete(group)}).catch(()=>{})}
+function wisStand(){return kluis("readwrite",s=>{s.delete(rijSleutel36());s.delete(oudSleutel45());s.delete(spelSleutel45());return s.delete(group)}).catch(()=>{})}
 
 /* geeft true als er een bewaarde planning is om te tonen */
 async function toonBewaard(){
@@ -67,13 +67,13 @@ function bewaarApp(){
 }
 
 /* ---------- oudere avonden: pas ophalen als iemand ernaar vraagt ---------- */
-let vanafDag="",oudereAvonden={},ouderKlaar=false,ouderBezig=null;
+let vanafDag="",oudereAvonden={},oudeTeams45={},oudeRondes45={},ouderKlaar=false,ouderBezig=null;
 const RECENT=92;
 
 /* een avond met een open betaling blijft altijd meegeladen, hoe oud hij ook is */
 function kiesVanaf(){
  let open=null;try{const v=JSON.parse(localStorage.getItem("pm-open30")||"null");if(v?.uid===uid)open=v.d}catch{}
- ouderKlaar=false;ouderBezig=null;oudereAvonden={};
+ ouderKlaar=false;ouderBezig=null;oudereAvonden={};oudeTeams45={};oudeRondes45={};
  const recent=shift(today(),-RECENT);
  vanafDag=open===null?"":open<recent?open:recent;if(!vanafDag)ouderKlaar=true;
  return vanafDag
@@ -85,7 +85,28 @@ function onthoudOpen(){
  try{const v=JSON.stringify({uid,d});if(localStorage.getItem("pm-open30")!==v)localStorage.setItem("pm-open30",v)}catch{}
 }
 
+/* teams en rondes horen bij een avond en laden net zo ver terug */
+const recent45=naam=>vanafDag?groupRef.collection(naam).where("match",">=","day-"+vanafDag):groupRef.collection(naam);
+
+/* oude avonden veranderen niet meer. Ze blijven een maand op de telefoon staan, zodat ze niet elke keer opnieuw worden opgehaald. */
+const oudSleutel45=()=>group+"|oud45";
+async function leesOud45(){try{const c=await kluis("readonly",s=>s.get(oudSleutel45()));return c?.v===1&&c.uid===uid&&Date.now()-c.at<30*86400000?c:null}catch{return null}}
+function wisOud45(id){if(matches[id]?.date<vanafDag||!vanafDag)kluis("readwrite",s=>s.delete(oudSleutel45())).catch(()=>{})}
+
+async function haalOuderStap45(){
+ const grens=vanafDag,c=await leesOud45();let avonden=c?.avonden||{},teams=c?.teams||{},rondes=c?.rondes||{};
+ if(!c||c.tot<grens){
+  const vraag=(naam,veld,voor)=>{const q=groupRef.collection(naam).where(veld,"<",voor+grens);return (c?q.where(veld,">=",voor+c.tot):q).get()};
+  const [ms,ts,rs]=await Promise.all([vraag("matches","date",""),vraag("teams13","match","day-"),vraag("rounds131","match","day-")]);
+  avonden={...avonden,...mapSnapshot(ms)};teams={...teams,...mapSnapshot(ts)};rondes={...rondes,...mapSnapshot(rs)};
+  kluis("readwrite",s=>s.put(platteStand({v:1,uid,at:c?.at||Date.now(),tot:grens,avonden,teams,rondes}),oudSleutel45())).catch(()=>{})
+ }
+ oudereAvonden=avonden;oudeTeams45=teams;oudeRondes45=rondes;ouderKlaar=true;
+ teams13={...teams,...teams13};totals131={...rondes,...totals131};echteMatches36({...avonden,...(bron36||matches)});
+ if(Object.keys(avonden).length)render()
+}
+
 function haalOuder(){
  if(!online||ouderKlaar||!vanafDag||!groupRef||zonderNet||!active())return Promise.resolve();
- return ouderBezig??=groupRef.collection("matches").where("date","<",vanafDag).get().then(s=>{oudereAvonden=mapSnapshot(s);ouderKlaar=true;echteMatches36({...oudereAvonden,...(bron36||matches)});if(s.size)render()},e=>{ouderBezig=null;throw e})
+ return ouderBezig??=haalOuderStap45().catch(e=>{ouderBezig=null;throw e})
 }

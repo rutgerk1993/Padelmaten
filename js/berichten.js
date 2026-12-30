@@ -53,7 +53,7 @@ function baan33(b,m,res=[]){
  const nr=court28(b),over=b.seats-b.players.length;
  return {tijd:b.time+" tot "+end28(b,m),club:b.club,baan:nr?"baan "+nr:b.note?"":"baannummer volgt",opmerking:nr?"":(b.note||"").trim(),spelers:names26(b.players.map(naam33)),boeker:unitName(b),
   "nog nodig":over>0?"*Nog "+over+(over===1?" speler":" spelers")+" nodig.* "+(res.length?"Reserve? Neem de plek over in de app.":"Wie doet er mee?"):"",
-  kosten:b.price>0?money(cents16(b)/100)+" p.p. aan "+unitName(b)+", Tikkie "+(b.tikkie?"staat in de app":"volgt"):"Geboekt door "+unitName(b)+", kosten volgen"}
+  kosten:b.price>0?money(cents16(b)/100)+" p.p. aan "+unitName(b)+", betaalverzoek "+(b.tikkie?"staat in de app":"volgt"):"Geboekt door "+unitName(b)+", kosten volgen"}
 }
 
 function shareMessage(m,eigen){return bookingUnits(m).some(b=>b.booker)?bookedMessage33(m,eigen):openMessage33(m,eigen)}
@@ -104,7 +104,7 @@ function voorbeeld34(soort,tekst){
  if(soort==="week")return weekMessage34(tekst);
  const lijst=allUpcoming().sort((a,b)=>a.date.localeCompare(b.date)),m=lijst.find(m=>!!m.booker===(soort==="geboekt")&&(soort==="geboekt"||roster(m).players.length));
  if(m)return shareMessage(m,tekst);
- const w={datum:dt(shift(today(),3)),tijd:"19:00 tot 20:30",club:"Padelclub Lemmer",baan:"baan 3",opmerking:"",spelers:"Anna, Bram, Carla en Daan",boeker:"Anna","nog nodig":soort==="open"?"Nog 1 plek. Wie doet er mee?":"",aantal:"3 van 4",kosten:"€ 9,00 p.p. aan Anna, Tikkie volgt",reserve:"Eva",ballen:"",rijden:"",afmelden:"Meld je op tijd af in de app, dan kan Eva meedoen.","afmelden tot":dt(shift(today(),2))+" om 19:00"};
+ const w={datum:dt(shift(today(),3)),tijd:"19:00 tot 20:30",club:"Padelclub Lemmer",baan:"baan 3",opmerking:"",spelers:"Anna, Bram, Carla en Daan",boeker:"Anna","nog nodig":soort==="open"?"Nog 1 plek. Wie doet er mee?":"",aantal:"3 van 4",kosten:"€ 9,00 p.p. aan Anna, betaalverzoek volgt",reserve:"Eva",ballen:"",rijden:"",afmelden:"Meld je op tijd af in de app, dan kan Eva meedoen.","afmelden tot":dt(shift(today(),2))+" om 19:00"};
  if(soort==="open")w.spelers="Anna, Bram en Carla";
  return net34(regels34(tekst.split("\n"),w))
 }

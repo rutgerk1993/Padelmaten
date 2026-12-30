@@ -24,13 +24,14 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix automation --omit=dev --ignore-scripts --no-audit --no-fund
-      - run: node automation/notify.cjs
+      - id: robot
+        run: node automation/notify.cjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           PADEL_DIRECT_RADAR: 'yes'
           PADEL_GROUP: ${{ secrets.PADEL_GROUP }}
       # houdt de rondes van elk half uur op gang, zie robot-ronde.yml
-      - if: always()
+      - if: always() && steps.robot.outputs.google != 'ja'
         run: node automation/ronde.cjs start
         env:
           GH_TOKEN: ${{ github.token }}

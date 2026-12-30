@@ -249,7 +249,7 @@ function home(){if(livePage16){const b=courtBy16(livePage16);if(current23(b)||el
  return '<div class="head28"><button data-action="tab" data-id="home" aria-label="Terug">'+ic28("go",20)+'</button><h2>Alle speelavonden</h2></div><div class="filters25" role="group" aria-label="Filter speelavonden">'+[["all","Alle"],...(personal()?[["mine","Mijn dagen"]]:[]),["need","Nog 1 nodig"],["ready","Te boeken"],["booked","Geboekt"]].map(([x,t])=>'<button data-action="filter" data-id="'+x+'" aria-pressed="'+(x===filter)+'">'+t+'</button>').join("")+'</div><div class="list25">'+(visible.map(line20).join("")||'<p class="muted">Geen speelavonden voor deze keuze.</p>')+'</div>' 
  }
  const week=page15(),d=select15(week,list),next=personal()?nextBooking31(list):null,tasks="";
- return robotBalk()+home20(list,week,d,next,tasks)
+ return robotBalk()+aanvraagBalk45()+home20(list,week,d,next,tasks)
 }
 
 function summary20(d,m){if(!days().includes(d))return "";const r=m&&roster(m),b=m&&myCourt12(m),cap=seatCount24(m);return '<button class="day20 selectedDay25" data-action="'+(m?'show':'preview20')+'" data-id="'+E(m?.id||d)+'"><span><strong>'+E(cap13(dt(d)))+'</strong>'+(b?.booker?'<small>'+E(b.time+' · '+b.club)+'</small>':"")+'</span><span>'+faces25(r,cap)+'<small>'+(r?.players.length||0)+' van '+cap+'</small></span></button>'}

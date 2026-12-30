@@ -4,7 +4,7 @@ const hash=x=>createHash("sha256").update(String(x)).digest("hex").slice(0,32);
 const stamp=t=>typeof t==="number"?t:t?.toMillis?.()??(t?.seconds||0)*1000;
 const dateShift=(s,n)=>{const d=new Date(s+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 function localParts(now){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));return {date:p.year+"-"+p.month+"-"+p.day,hour:Number(p.hour),minute:Number(p.minute),weekday:p.weekday}}
-const plan25=require("./planning25.cjs"),kopie=require("./reservekopie.cjs");
+const plan25=require("./planning25.cjs"),kopie=require("./reservekopie.cjs"),leden=require("./leden.cjs");
 /* zoveel dagen terug kijkt de robot: genoeg voor de laatste betaalherinnering */
 const TERUG=9;
 const {rosters}=plan25;
@@ -107,10 +107,11 @@ const names26=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" en "+a[a.lengt
 const fullDay26=d=>{const t=new Date(d+"T12:00:00Z").toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});return t[0].toUpperCase()+t.slice(1)};
 /* "Ik kan" telt meteen mee, ook als iemand de app niet meer opent. */
 /* geeft de spelers en avonden terug, zodat ze niet nog een keer gelezen hoeven te worden */
-async function autoConfirm26(db,root){
+async function autoConfirm26(db,root,FieldValue){
  const today=localParts(new Date()).date,vraag=()=>root.collection("matches").where("date",">=",dateShift(today,-TERUG)).get();
- const [ps,ms]=await Promise.all([root.collection("players").get(),vraag()]);
- const people=Object.fromEntries(ps.docs.map(d=>[d.id,d.data()])),all=Object.fromEntries(ms.docs.map(d=>[d.id,d.data()]));
+ let [ps,ms]=await Promise.all([root.collection("players").get(),vraag()]);
+ const lees=x=>Object.fromEntries(x.docs.map(d=>[d.id,d.data()]));let people=lees(ps),all=lees(ms);
+ if(await leden.vasteDagen(db,root,all,people,today,FieldValue)){[ps,ms]=await Promise.all([root.collection("players").get(),vraag()]);people=lees(ps);all=lees(ms)}
  const byMatch=new Map;for(const {id,u} of plan25.autoConfirms(all,people,today))byMatch.set(id,[...(byMatch.get(id)||[]),u]);
  for(const [id,users] of byMatch){const ref=root.collection("matches").doc(id);
   await db.runTransaction(async tx=>{const m=(await tx.get(ref)).data();if(!m||m.cancelled)return;const c={...(m.confirmed25||{})};let n=0;
@@ -128,16 +129,36 @@ async function nachtwerk(root,today,hour,FieldValue){
   await ref.set({dag:today,at:FieldValue.serverTimestamp()});return today
  }catch{console.log("::warning::De reservekopie is niet gelukt. De volgende ronde probeert het opnieuw.");return was.dag||""}
 }
+/* een account dat iemand zelf verwijderde; kan het nog niet, dan probeert elke ronde het opnieuw */
+async function opruimen45(db,root,FieldValue,today){
+ const wie=(await root.collection("verwijderen").get()).docs.map(d=>d.id),uit={weg:[],wacht:[]};if(!wie.length)return uit;
+ const lees=async k=>Object.fromEntries((await root.collection(k).get()).docs.map(d=>[d.id,d.data()])),[people,all,offsets]=await Promise.all(["players","matches","offsets16"].map(lees)),baas=(await root.get()).data()?.adminUid;
+ for(const u of wie){
+  if(u===baas)continue;const naam=people[u]?.name||"Een speler",reden=people[u]?leden.houdtTegen(u,all,people,today,offsets):"";
+  if(reden)uit.wacht.push({u,naam,reden});else{await leden.verwijder(db,root,u,all,FieldValue,today);uit.weg.push({u,naam})}
+ }
+ return uit
+}
 async function main(){
  const env=process.env;if(!env.FIREBASE_SERVICE_ACCOUNT||!env.PADEL_GROUP){console.log("Meldingen nog niet geconfigureerd: voeg de twee GitHub Secrets toe.");return}
  if(!/^[a-f0-9]{32,64}$/.test(env.PADEL_GROUP))throw Error("Invalid group");
  const {initializeApp,cert}=require("firebase-admin/app"),{getFirestore,FieldValue}=require("firebase-admin/firestore"),{getMessaging}=require("firebase-admin/messaging");
  const credentials=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);if(credentials.project_id!=="padelmaten")throw Error("Wrong Firebase project");
- initializeApp({credential:cert(credentials)});const db=getFirestore(),messaging=getMessaging(),root=db.collection("padelV6").doc(env.PADEL_GROUP);
+ initializeApp({credential:cert(credentials)});
+ const uit=await ronde({db:getFirestore(),messaging:getMessaging(),FieldValue,env,plek:"github"});
+ /* draait de robot al bij Google, dan zet deze ronde geen volgende klaar */
+ if(uit==="google"&&env.GITHUB_OUTPUT)require("node:fs").appendFileSync(env.GITHUB_OUTPUT,"google=ja\n");
+ return uit
+}
+/* Eén ronde. Draait bij Google (automation/server.cjs) en als reserve op GitHub. */
+async function ronde({db,messaging,FieldValue,env,plek,adres=""}){
+ const root=db.collection("padelV6").doc(env.PADEL_GROUP);
+ if(plek==="github"){const w=(await root.collection("automationStatus").doc("worker").get()).data();if(w?.plek==="google"&&Date.now()-stamp(w.lastRun)<150*60000){console.log("De robot draait bij Google. Hier is niets te doen.");return "google"}}
  const lease=root.collection("automationStatus").doc("lease24"),owner=require("node:crypto").randomUUID();
- const locked=await db.runTransaction(async tx=>{const d=(await tx.get(lease)).data();if(d?.until>Date.now())return false;tx.set(lease,{owner,until:Date.now()+8*60000});return true});if(!locked)return;
+ const locked=await db.runTransaction(async tx=>{const d=(await tx.get(lease)).data();if(d?.until>Date.now())return false;tx.set(lease,{owner,until:Date.now()+8*60000});return true});if(!locked)return "bezet";
  try{
- const [playersSnap,matchesSnap]=await autoConfirm26(db,root);
+ const gestopt=await opruimen45(db,root,FieldValue,localParts(new Date()).date);
+ const [playersSnap,matchesSnap]=await autoConfirm26(db,root,FieldValue);
  const [settingsSnap,gp,gm,requests]=await Promise.all([root.get(),root.collection("publicPlayers").get(),root.collection("publicMatches").where("date",">=",localParts(new Date()).date).get(),root.collection("notificationRequests").get()]);
  if(!settingsSnap.exists)throw Error("Group not found");
  const settings=settingsSnap.data(),people=Object.fromEntries(playersSnap.docs.map(p=>[p.id,p.data()])),active=Object.keys(people).filter(u=>people[u]?.active===true),now=new Date(),{date:today,hour,minute,weekday}=localParts(now);
@@ -159,10 +180,12 @@ async function main(){
  const byId=new Map(matchesSnap.docs.map(d=>[d.id,d.data()]));
 
  async function sendEvent(ref,key,recipients,title,body,kind="booking",radar20=null){
-  if(quiet&&kind!=="test")return;
+  if(quiet&&!["test","beheer"].includes(kind))return;
   const target=new URL(url),item=byId.get(ref.id);
   if(radar20){target.searchParams.set("open","radar20");if(radar20.spec)target.searchParams.set("zoek",radar20.spec);target.searchParams.set("keuze",[radar20.date,radar20.duration,radar20.period,radar20.courts].join("_"))}
   else if(kind==="payments")target.searchParams.set("open","kosten");
+  else if(kind==="vast")target.searchParams.set("open","week45");
+  else if(kind==="beheer")target.searchParams.set("open","leden45");
   else if(ref.id==="weekly")target.searchParams.set("open","planning");
   else if(item){target.searchParams.set("dag",item.date);target.searchParams.set("wedstrijd",ref.id)}
   if(item&&kind!=="test"&&kind!=="payments")recipients=recipients.filter(u=>!prefs.get(u)?.mine||item.signups?.[u]||item.maybeSignups?.[u]||item.booker===u||item.second?.booker===u);
@@ -260,7 +283,10 @@ async function main(){
    if(!passed)await sendEvent(ref,"leave|"+edition+"|"+round,attendees.filter(u=>!promoted.includes(u)),"Padelplanning gewijzigd",sp+" · Bekijk de nieuwe bezetting.","places");
   }
   if(!passed&&remaining>0&&may.length)await sendEvent(ref,"confirm-maybe|"+edition+"|"+round+"|"+hash(may.join(",")),may,remaining===1?"🎾 Maak jij het viertal compleet?":"🎾 Er is plek vrij",sp+" · Je staat op misschien. Bevestig ‘Ik kan’ als je mee wilt doen.","places");
-  if(vacancy&&(!may.length||now.getTime()-vacancySince>=30*60000))await sendEvent(ref,"replace|"+vacancySince,interested.filter(u=>!may.includes(u)&&!prev.departed?.includes(u)&&!prev.roster?.includes(u)),"🎾 Vervanger gezocht",sp+" · Er is een plek vrij op een geboekte baan.","places");
+  /* wie al reserve staat hoort het als eerste, dan de rest; morgen of vandaag hoort iedereen het tegelijk */
+  const reserves45=r.reserves.filter(p=>!p.old&&!p.guest).map(p=>p.key);
+  if(vacancy&&reserves45.length)await sendEvent(ref,"plek45|"+vacancySince,reserves45,"🎾 Er is een plek voor jou",when+" · Open de avond en neem de vrije plek. Wie het eerst is, speelt mee.","places");
+  if(vacancy&&(!may.length&&!reserves45.length||m.date<=dateShift(today,1)||now.getTime()-vacancySince>=15*60000))await sendEvent(ref,"replace|"+vacancySince,interested.filter(u=>!may.includes(u)&&!prev.departed?.includes(u)&&!prev.roster?.includes(u)),"🎾 Vervanger gezocht",sp+" · Er is een plek vrij op een geboekte baan.","places");
     if(!passed&&alCompleet&&prev.joureOpen===false&&((full&&!booked)||extra)&&joureOpen)await sendEvent(ref,"window|"+edition+"|"+(booked?"second":"first"),(booked?secondPlan:firstPlan)?.recipients||[],"Boekingsvenster Padelhal Joure open",sp+" · Controleer zelf of een baan vrij is.","reminders");
   if(checked&&live?.state==="verified"&&live.slots.length&&prev.liveCount===0)await sendEvent(ref,"slots|"+edition+"|"+round,(booked?secondPlan:firstPlan)?.recipients||[],"🎾 Baanopties gevonden",sp+" · Open de banenkalender.","booking");
   const book1=m.booker?[m.booker,m.time,m.club,m.price].join("|"):"",book2=m.second?.booker?[m.second.booker,m.second.time,m.second.club,m.second.price].join("|"):"";
@@ -312,7 +338,7 @@ async function main(){
      complete=false;
      if(valid&&o.state==="ask")continue;
      if(!valid&&!b.tikkie&&!pending(doc.id,b,p.key,m)&&age>=0){
-       await sendEvent(ref,"missing-link20|"+b.n+"|"+b.booker,[b.booker],"Nog een Tikkie toevoegen?",shortDate(m.date)+" · Koppel een verzoek in Kosten als spelers nog moeten betalen.","payments");
+       await sendEvent(ref,"missing-link20|"+b.n+"|"+b.booker,[b.booker],"Nog een betaalverzoek toevoegen?",shortDate(m.date)+" · Koppel een verzoek in Kosten als spelers nog moeten betalen.","payments");
        continue
      }
      if(pending(doc.id,b,p.key,m)){
@@ -321,17 +347,28 @@ async function main(){
      }else if(age>=48*3600000){
       const stage=age>=7*86400000?"due7":"due2";
       await sendEvent(root.collection("notificationState").doc("payment-reminders"),stage+"|"+doc.id+"|"+b.n+"|"+p.key,[p.key],"Padelbetaling staat nog open",shortDate(m.date)+" · baan "+b.n+" · "+formatMoney(due)+" nog te betalen. Bekijk je kostenoverzicht.","payments")
-     }else if(!valid&&b.tikkie)await sendEvent(ref,"tikkie|"+b.n+"|"+hash(b.tikkie)+"|"+p.key,[p.key],"Tikkie beschikbaar",shortDate(m.date)+(p.shares25>1?" · Je betaalt ook het gastdeel. Bekijk het totaal in Kosten.":" · Open Kosten voor je betaalverzoek."),"payments");
+     }else if(!valid&&b.tikkie)await sendEvent(ref,"tikkie|"+b.n+"|"+hash(b.tikkie)+"|"+p.key,[p.key],"Betaalverzoek staat klaar",shortDate(m.date)+(p.shares25>1?" · Je betaalt ook het gastdeel. Bekijk het totaal in Kosten.":" · Open Kosten voor je betaalverzoek."),"payments");
     }
     if(complete&&age<8*86400000)await sendEvent(ref,"settled16|"+b.n+"|"+b.booker,[b.booker],"Alles is betaald",shortDate(m.date)+" · Baan "+b.n+" is helemaal afgehandeld.","payments")
    }
  }
  for(const k of gates16.keys())await root.collection("courtAccess16").doc(k).delete();
  if(weekday==="Sun"&&hour>=18){
-  await sendEvent(weekRef,"week|"+today,active.filter(u=>!prefs.get(u)?.mine&&!matchesSnap.docs.some(doc=>{const m=doc.data();return !m.cancelled&&m.date>today&&m.date<=dateShift(today,7)&&(m.signups?.[u]||m.maybeSignups?.[u])})),"🎾 Nieuwe padelweek","Vul je dagen voor de komende twee weken in.","reminders");
+  /* wie vaste dagen heeft, krijgt elke week de vraag of het nog klopt; die melding kan niet uit */
+  const dagNaam=d=>new Date(d+"T12:00:00Z").toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}),vaste=active.filter(u=>leden.vast(people[u]).length);
+  for(const u of vaste){const mijn=matchesSnap.docs.map(doc=>doc.data()).filter(m=>!m.cancelled&&m.date>today&&m.date<=dateShift(today,7)&&m.signups?.[u]).map(m=>m.date).sort();
+   await sendEvent(weekRef,"vast|"+today+"|"+u,[u],"Klopt je week nog?",mijn.length?"Je staat op "+names26([...new Set(mijn)].map(dagNaam))+". Kun je niet? Meld je dan nu af.":"Je staat komende week nergens op. Klopt dat? Kijk het even na.","vast")}
+  await sendEvent(weekRef,"week|"+today,active.filter(u=>!vaste.includes(u)&&!prefs.get(u)?.mine&&!matchesSnap.docs.some(doc=>{const m=doc.data();return !m.cancelled&&m.date>today&&m.date<=dateShift(today,7)&&(m.signups?.[u]||m.maybeSignups?.[u])})),"🎾 Nieuwe padelweek","Vul je dagen voor de komende twee weken in.","reminders");
 
  }
  for(const doc of requests.docs){const u=doc.id,t=stamp(doc.data().requestedAt);if(active.includes(u)&&t&&now.getTime()-t<7*86400000)await sendEvent(root.collection("notificationState").doc("test"),"test|"+u+"|"+t,[u],"🎾 PadelMaten testmelding","De meldingsdienst heeft je aanvraag verwerkt.","test")}
+ /* de beheerder hoort het als iemand wil meedoen of is gestopt */
+ if(active.includes(settings.adminUid)){
+  const ref=root.collection("notificationState").doc("leden"),baas=[settings.adminUid];
+  for(const d of (await root.collection("aanvragen").where("stand","==","wacht").get()).docs){const a=d.data();await sendEvent(ref,"vraag|"+d.id+"|"+a.naam,baas,"Nieuwe speler",a.naam+" wil meedoen. Laat je diegene toe?","beheer")}
+  for(const x of gestopt.weg)await sendEvent(ref,"weg|"+x.u,baas,"Een speler is gestopt",x.naam+" heeft het account verwijderd.","beheer");
+  for(const x of gestopt.wacht)await sendEvent(ref,"wacht|"+x.u+"|"+x.reden,baas,x.naam+" wil stoppen",x.reden==="baan"?"Er is nog een baan geboekt. Daarna wordt het account vanzelf verwijderd.":"Er staat nog een betaling open. Is die klaar, dan wordt het account vanzelf verwijderd.","beheer")
+ }
  /* de beheerder krijgt hooguit één keer per dag bericht over nieuwe fouten */
  if(!quiet&&active.includes(settings.adminUid)){
   const ref=root.collection("notificationState").doc("fouten"),was=(await ref.get()).data()||{};
@@ -340,7 +377,7 @@ async function main(){
  }
  await drainOutbox24();
  const nacht=await nachtwerk(root,today,hour,FieldValue);
- await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors,noDevice,retryPending,nacht,noPush:active.filter(u=>!devices.get(u)?.length)});
+ await root.collection("automationStatus").doc("worker").set({lastRun:FieldValue.serverTimestamp(),sent:notifications,failed:errors,noDevice,retryPending,nacht,plek,adres,noPush:active.filter(u=>!devices.get(u)?.length)});
  if(env.PADEL_DIRECT_RADAR!=="yes")try{
  const auto=matchesSnap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>!quiet&&!m.cancelled&&m.date>=today&&m.date<dateShift(today,settings.horizon||28)&&!m.booker&&m.capacity===4&&plan25.ready(m,rosters(m,people,today,allMatches),1)&&rosters(m,people,today,allMatches).all.length<8).sort((a,b)=>a.date.localeCompare(b.date))
  const found=await require('./radar.cjs').run(root,today,active,auto)
@@ -352,6 +389,7 @@ async function main(){
  }
  }catch{console.log('::warning::Banenradar kon niet draaien. Controleer installatie en rechten.')}
  console.log("Controle afgerond. Verzonden: "+notifications+"; mislukte pogingen: "+errors+".");
+ return "klaar"
  }finally{await db.runTransaction(async tx=>{const x=(await tx.get(lease)).data();if(x?.owner===owner)tx.delete(lease)})}
 }
 const cities21=["Alle","Joure","Lemmer","Sneek","Heerenveen"],surfaces21=["Alle","Binnen","Buiten"];
@@ -381,5 +419,5 @@ function hits21(pref,r,city,now){
  return out
 }
 function matchesWatch20(p,r,city,now){return !!hits21(p,r,city,now).length}
-module.exports={main,deliverDevices24,matchVersion24,matchEventCurrent24,eventRecipientCurrent24,matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts};
+module.exports={main,ronde,deliverDevices24,matchVersion24,matchEventCurrent24,eventRecipientCurrent24,matchesWatch20,rosters,roster,localParts,checkAvailability,bookingWindows,dateShift,pubMatch,availabilityTarget,dueAmounts};
 if(require.main===module)main().catch(()=>{console.error("Controle mislukt. Controleer Firebase-rechten, configuratie en Secrets; er worden geen gevoelige gegevens gelogd.");process.exitCode=1});

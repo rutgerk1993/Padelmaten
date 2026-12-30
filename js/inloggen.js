@@ -287,7 +287,7 @@ function page27(step){
  const nameField=value=>'<label>Naam<input autocomplete="username" required name="name" maxlength="40" value="'+E(value)+'"></label>'
  const index=['name','role','pin','repeat'].indexOf(step)
  let html=step==='welcome'?'':'<div class="step27">'+btn(pijl31(true)+'Terug','back','back27')+'<small>'+(index<0?'PadelMaten':(index+1)+' / 4')+'</small></div>'
- if(step==='welcome')html+=(ios26()?btn('Zet op je beginscherm','scherm','go27')+'<p class="hint36">Doe dit eerst. Daarna log je maar één keer in.</p>'+btn('Aanmelden','login'):btn('Aanmelden','login','go27'))+btn('Registreren','guide')
+ if(step==='welcome')html+=wegZin45()+(ios26()?btn('Zet op je beginscherm','scherm','go27')+'<p class="hint36">Doe dit eerst. Daarna log je maar één keer in.</p>'+btn('Aanmelden','login'):btn('Aanmelden','login','go27'))+btn('Registreren','guide')
  if(step==='scherm')html+='<h1>Op je beginscherm</h1>'+stappen36()+'<p>Daarna open je PadelMaten via het nieuwe icoon en log je daar in.</p>'+btn('Doorgaan zonder icoon','welcome','option27')
  if(step==='guide')html+='<h1>Zo werkt het</h1>'+[['Kies je avonden','Kies Ik kan in Planning en tik je dagen aan. Je staat direct ingeschreven.'],['Twijfel je nog?','Met Misschien kom je op de reservelijst.'],['Met z’n vieren?','Een speler boekt bij de club en zet de tijd en locatie bij de speelavond.']].map(([t,d])=>'<p class="guide27"><b>'+t+'</b>'+d+'</p>').join('')+btn('Maak mijn profiel','name','go27')
  if(step==='forgot')html+='<h1>Pincode vergeten?</h1><p>Gebruik het e-mailadres van je profiel. Controleer het adres voordat je de link aanvraagt.</p><form id="form27">'+emailField29(email29)+next('Herstellink sturen')+'</form><small>Google gekoppeld? Log daarmee in. Kies in je profiel E-mail en pincode → Nieuwe pincode via Google.</small>'+btn('Inloggen met Google','google','option27')+btn('Oud account zonder e-mail','legacy','back27')
@@ -393,6 +393,8 @@ function registration22(){
  await authenticate({...data,name,email,flow22:true})
  linked=true
  }else await ensureProfile(normalizedName(data.name))
+ /* eerst toestemming van de beheerder: de rest volgt als je lid bent */
+ if(!(await memberRef().get()).exists){location.reload();return new Promise(()=>{})}
  listenSubs()
  }catch(e){if(personal()){linked=true;throw Error('Je login is al aangemaakt. '+(e.message||'Controleer je profiel.')+' Probeer je naam opnieuw of open Home.')}throw e}
  finally{saving=false}

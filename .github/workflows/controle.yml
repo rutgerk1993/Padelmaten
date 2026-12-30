@@ -1,16 +1,17 @@
 # Draait bij elke upload. Slaagt alles, dan gaat de update live.
+# Een update komt eerst op de tak "klaar". Pas als alle controles daar goed zijn, gaat hij naar main.
 # Live zetten vanaf hier werkt pas als bij Settings > Pages de bron op "GitHub Actions" staat.
 name: PadelMaten controle en live zetten
 on:
   push:
-    branches: [main]
+    branches: [main, klaar]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: padelmaten-live
+  group: padelmaten-live-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,7 +27,7 @@ jobs:
           node-version: '22'
       - run: npm install --prefix tests --no-audit --no-fund --ignore-scripts
       - run: npx --prefix tests playwright-core install --with-deps chromium
-      - run: node --test tests/planning.test.cjs tests/meldingen.test.cjs tests/aanmelden.test.cjs tests/volgorde.test.cjs tests/robot.test.cjs
+      - run: node --test tests/planning.test.cjs tests/meldingen.test.cjs tests/aanmelden.test.cjs tests/volgorde.test.cjs tests/robot.test.cjs tests/server.test.cjs
       - run: node --test tests/app.browser.cjs
       - run: node --test tests/schermen.browser.cjs
 

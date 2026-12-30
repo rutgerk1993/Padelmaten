@@ -163,7 +163,7 @@ function confirmPanel25Stap1(m){
  if(m.booker)return vrijeBaan35(m)&&roster(m).confirmedWait.some(p=>p.key===uid)?B("Ik neem de vrije plek","replace25",m.id,"wide"):"";
  if(!candidate25(m,uid,1))return "";
  const full=roster(m).players.length>=seatCount24(m),t=spec25(m,1).time;
- return '<div class="start26"><span>Starttijd<b>'+E(t==="18:00–20:00"?"tussen 18:00 en 20:00":t)+'</b></span>'+B("Andere tijd","time25",m.id+"|1","quiet10")+'</div>'+(full&&!readyCourt25(m,1)?'<p class="wait27">Boeken kan zodra iedereen is verwerkt. Dat duurt meestal hooguit een half uur.</p>':"")
+ return '<div class="start26"><span>Starttijd<b>'+E(t==="18:00–20:00"?"tussen 18:00 en 20:00":t)+'</b></span>'+B("Andere tijd","time25",m.id+"|1","quiet10")+'</div>'+(full&&!readyCourt25(m,1)?'<p class="wait27">Boeken kan zodra iedereen is verwerkt. Dat duurt '+(robotGoogle45()?"ongeveer een minuut":"meestal hooguit een half uur")+'.</p>':"")
 }
 
 function confirmPanel25(m){
@@ -192,6 +192,7 @@ async function replace25(id,zeker=false){
   const plekken=[...b.players.map(x=>({key:x.key,at:x.at})),{key:uid,at:stamp(m.signups[uid])}],eerste=!m.second?.booker||n===1;
   return {match:{confirmed25:{...(m.confirmed25||{}),[uid]:{...(m.confirmed25?.[uid]||{}),1:specKey25(m,1)}},...(eerste?{bookedRoster25:plekken}:{}),...(m.second?.booker?{second:{...m.second,[n===1?"firstSeeds":"secondSeeds"]:plekken}}:{})},profile:{confirmationLedger25:{...(p.confirmationLedger25||{}),[id]:{date:m.date}}}}
  });
+ if(gevraagd&&online)gewijzigd45();
  if(gevraagd&&!zeker)notice("De vrije plek is voor jou.")
 }
 

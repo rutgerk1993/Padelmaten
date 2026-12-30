@@ -121,6 +121,8 @@ async function setAvailable(d,v=paint,opt={}){
  /* de keuze staat vast op het moment van tikken, niet als hij aan de beurt is */
  const m=opt.matchId&&matches[opt.matchId]?{...matches[opt.matchId],id:opt.matchId}:matchAt(d);
  if(!opt.absolute){const was=calendarKind(d);v=was===v&&!(["yes","maybe"].includes(v)&&!signupKind(m))?"":v}
+ /* op een vaste dag betekent wissen: deze keer niet, anders zet de robot je er weer op */
+ if(!v&&isVast45(d))v="no";
  magWeg36(m,v);
  if(!opt.confirmed&&!askedLeave(m,v))return;
  const w={v:["yes","maybe"].includes(v)?v:"",ruw:v,id:m?.id||"day-"+d,at:Date.now(),club:opt.club||"",duration:opt.duration||0,geboekt:!!m?.booker},mine=Symbol();
@@ -129,12 +131,12 @@ async function setAvailable(d,v=paint,opt={}){
   w.wacht=true;selectedDay=d;wens36.set(d,w);legWens36();await bewaarWachtrij36();buzz14();notice("Je keuze voor "+dt(d)+" is bewaard. Hij wordt verstuurd zodra de app weer internet heeft.");render();return true
  }
  want27.set(d,mine);wens36.set(d,w);legWens36();selectedDay=d;if(w.v)buzz14();render();setTimeout(()=>{if(wens36.get(d)===w&&!w.klaar)render()},1300);
- const o={...opt,absolute:true,confirmed:true};
+ const o={...opt,absolute:true,confirmed:true,vrij45:!w.v&&!!m&&bookedFor(m,uid)};
  try{
   const ok=await inRow27(()=>want27.get(d)!==mine?"oud":again27(()=>setAvailableStap1(d,v,o)));
   if(ok==="oud")return;
   if(wens36.get(d)===w){if(!ok)wens36.delete(d);else{w.klaar=true;setTimeout(()=>{if(wens36.get(d)===w){wens36.delete(d);legWens36();render()}},5000)}legWens36()}
-  queueMirror();return ok
+  return ok
  }catch(e){
   if(wens36.get(d)!==w)return;
   if(netFout36(e)&&!(m&&!w.v&&bookedFor(m,uid))){w.wacht=true;nogEens36=Date.now()+8000;await bewaarWachtrij36();notice("Slechte verbinding. Je keuze is bewaard en wordt verstuurd zodra het kan.");render();return true}
@@ -143,7 +145,7 @@ async function setAvailable(d,v=paint,opt={}){
 }
 
 /* aan- en afmelden houdt de rest van de app niet op */
-async function kiesWerk36(fn){try{await fn();render()}catch(e){notice(errtext(e));render();console.error(e);meldFout(e,"knop")}}
+async function kiesWerk36(fn){try{await fn();render()}catch(e){notice(errtext(e),true);render();console.error(e);meldFout(e,"knop")}}
 
 function wacht36(d){
  const w=wens36.get(d);if(!w||w.klaar)return "";

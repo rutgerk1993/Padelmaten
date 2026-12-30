@@ -1,7 +1,7 @@
 "use strict";
 /* Algemene hulpjes: meldingen op het scherm, vensters, delen, weergave */
 
-function notice(t){const el=$("toast"),bad=/mislukt|fout|niet gelukt|kan niet|ongeldig|verlopen|geen recht|geweigerd|niet bereikbaar|probeer opnieuw/i.test(t);el.className="status toast25 "+(bad?"error25":"");el.innerHTML='<span class="toastMark25" aria-hidden="true">'+(bad?"!":"✓")+'</span><span>'+E(String(t).replace(/^✓\s*/,''))+'</span>';el.style.display="flex";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",4000)}
+function notice(t,mis){const el=$("toast"),bad=mis===true||/mislukt|fout|niet gelukt|kan niet|ongeldig|verlopen|geen recht|geweigerd|niet bereikbaar|probeer opnieuw/i.test(t);el.className="status toast25 "+(bad?"error25":"");el.innerHTML='<span class="toastMark25" aria-hidden="true">'+(bad?"!":"✓")+'</span><span>'+E(String(t).replace(/^✓\s*/,''))+'</span>';el.style.display="flex";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",4000)}
 
 /* fouttekst voor op het scherm: nooit technische taal */
 function errtextStap1(e){if(["TypeError","ReferenceError","RangeError"].includes(e?.name))return "Er ging iets mis in de app. Probeer het nog eens.";return (e?.code?e.code+" — ":"")+(e?.message||String(e))}
@@ -16,7 +16,7 @@ let lang35=0;
 function hooguit35(p,sec=10){let t,n=0;return Promise.race([p,new Promise((ok,no)=>{t=setInterval(()=>{if(++n>=(lang35?90:sec))no(Error(TRAAG35))},1000)})]).finally(()=>clearInterval(t))}
 async function klus35(fn){lang35++;try{return await fn()}finally{lang35--}}
 
-async function actionWork(fn){if(busyc)return;if(geenNet()){notice(GEEN_NET);return}busyc++;try{const werk=wachtEcht36().then(()=>wens36.size?row27:0).then(fn);werk.catch(()=>{});await hooguit35(werk);render()}catch(e){notice(errtext(e));const dialog=$("modal");if(dialog?.open){let error=dialog.querySelector(".dialogerror");if(!error){error=document.createElement("p");error.className="dialogerror alert";error.setAttribute("role","alert");dialog.prepend(error)}error.textContent=errtext(e)}console.error(e);meldFout(e,"knop")}finally{busyc--}}
+async function actionWork(fn){if(busyc)return;if(geenNet()){notice(GEEN_NET);return}busyc++;try{const werk=wachtEcht36().then(()=>wens36.size?row27:0).then(fn);werk.catch(()=>{});await hooguit35(werk);render()}catch(e){notice(errtext(e),true);const dialog=$("modal");if(dialog?.open){let error=dialog.querySelector(".dialogerror");if(!error){error=document.createElement("p");error.className="dialogerror alert";error.setAttribute("role","alert");dialog.prepend(error)}error.textContent=errtext(e)}console.error(e);meldFout(e,"knop")}finally{busyc--}}
 
 function requireName(){if(waiting32()&&!voorlopig36){notice(waiting32());return false}if(removedAccount101){notice("Je profiel is definitief uit deze groep verwijderd.");return false}if(!personal()){showAuth();return false}if(!me()?.name){notice("Vul eerst je naam in.");$("nameInput")?.focus();window.scrollTo({top:0,behavior:"smooth"});return false}if(!active()){notice("Je profiel is uitgeschakeld. Vraag de beheerder.");return false}return true}
 

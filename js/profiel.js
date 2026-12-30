@@ -55,7 +55,7 @@ function openRules121(){
 /* de hoofdpagina: jij, je cijfers en een korte lijst */
 function dashboard13(){
  return '<div class="dashboard25">'+(kaart39()||'<h1 class="titel31">'+E(nameOf(uid))+'</h1>')+
- group13([["Mijn wedstrijden","ball","profile","games"],["Meldingen","bell","profile","feed"],["Profiel en inloggen","edit","profile","account"],["Speelstijl en voorkeuren","people","profile","speel25"],...(admin()?[["Beheer","gear","profile","admin"]]:[])])+
+ group13([["Mijn wedstrijden","ball","profile","games"],["Meldingen","bell","profile","feed"],["Profiel en inloggen","edit","profile","account"],["Vaste speeldagen","cal","profile","vast45"],["Speelstijl en voorkeuren","people","profile","speel25"],...(admin()?[["Beheer","gear","profile","admin"]]:[])])+
  group13([["Banenradar","find","tab","radar"],["Favoriete clubs","route","profile","preferences"],["Spelregels","book","rules121",""],["Weekoverzicht delen","up","weekshare",""],["Groepslink delen","link","group",""],["Zet alles in je agenda","cal","agenda18",""]])+
  B("Uitloggen","logout","","tekst31 uit31")+'<p class="version13">PadelMaten '+VERSIE+'</p></div>'
 }
@@ -77,8 +77,9 @@ function settingsStap2(){const html=settingsStap1();if(!admin()||profilePage!=="
 function settings(){
  if(!personal())return settingsStap2();
  if(profilePage==="account")return account28();
+ if(profilePage==="vast45")return vastPagina45();
  if(profilePage==="notifications")return notify28();
- if(profilePage==="feed")return '<div class="head28"><button data-action="profile" data-id="main" aria-label="Terug">'+ic28("go",20)+'</button><h2>Meldingen</h2><button class="end28" data-action="profile" data-id="notifications" aria-label="Meldingen instellen">'+ic28("gear")+'</button></div><div class="feed28">'+feedRows()+activity15()+'</div>';
+ if(profilePage==="feed")return '<div class="head28"><button data-action="profile" data-id="main" aria-label="Terug">'+ic28("go",20)+'</button><h2>Meldingen</h2><button class="end28" data-action="profile" data-id="notifications" aria-label="Meldingen instellen">'+ic28("gear")+'</button></div><div class="feed28">'+meldKop45()+(Object.keys(feed).length?feedRows():meldLeeg45())+activity15()+'</div>';
  if(!admin())return settingsStap2();
  if(profilePage==="admin")return admin28();
  if(profilePage==="fouten")return foutenPagina();
@@ -173,7 +174,7 @@ function prefsForm25(){
  '<fieldset class="box26"><legend>Avonden per week</legend><p>Hoe vaak wil je hooguit spelen? Daarboven kom je op de reservelijst.</p>'+seg("max",[[7,"Onbeperkt","wide26"],...[1,2,3,4,5].map(n=>[n,n]),...(p.max===6?[[6,6]]:[])],p.max)+
  '<label class="sw26"><input type="checkbox" name="rest" '+(p.rest?"checked":"")+'><b>Rustdag ertussen<small>Niet twee dagen achter elkaar spelen</small></b><i></i></label></fieldset>'+
  '<fieldset class="box26"><legend>Speelhand</legend><p>Handig bij het indelen van de teams.</p>'+seg("hand",[["left","Links"],["","Geen voorkeur","wide26"],["right","Rechts"]],p.hand)+'</fieldset>'+
- '<fieldset class="box26"><legend>Kant van de baan</legend><p>Waar sta je het liefst?</p><svg class="half26" viewBox="0 0 210 116" aria-hidden="true"><rect class="l" x="3" y="3" width="101" height="110" rx="8"/><rect class="r" x="106" y="3" width="101" height="110" rx="8"/><g stroke="#fff" stroke-width="2.5" fill="none"><path d="M12 78H198M105 12V78"/></g><path d="M3 9H207" stroke="#fff" stroke-width="5" stroke-dasharray="3 2"/></svg>'+seg("side",[["left","Links"],["both","Beide"],["right","Rechts"],["","Geen voorkeur","wide26"]],p.side)+'</fieldset>'+
+ '<fieldset class="box26"><legend>Kant van de baan</legend><p>Waar sta je het liefst?</p><svg class="half26" viewBox="0 0 210 122" aria-hidden="true"><path class="l" d="M15 14H105V116H15A12 12 0 0 1 3 104V26A12 12 0 0 1 15 14Z"/><path class="r" d="M105 14H195A12 12 0 0 1 207 26V104A12 12 0 0 1 195 116H105Z"/><path class="lijn45" d="M3 82H207M105 14V82"/><path class="net45" d="M0 9H210M4 3V16M206 3V16"/></svg>'+seg("side",[["left","Links"],["both","Beide"],["right","Rechts"],["","Geen voorkeur","wide26"]],p.side)+'</fieldset>'+
  '<button class="wide">Voorkeuren opslaan</button></form>'
 }
 
@@ -202,7 +203,7 @@ function account28(){
  (face?"":'<section class="list28 pad28"><h3>Of kies een kleur</h3><div class="dots28">'+kinds.map(a=>'<button data-action="avatar" data-id="'+a+'" aria-label="'+({initials:"Jouw kleur",forest:"Groen",blue:"Blauw",orange:"Oranje",purple:"Paars",ball:"Bal",racket:"Racket"})[a]+'" aria-pressed="'+((p.avatar||"initials")===a)+'">'+(a===(p.avatar||"initials")?avatarMarkup(p):a==="initials"?'<span class="avatar initials tint28 t'+tint28(uid)+'">'+E((p.name||"?").slice(0,2).toUpperCase())+'</span>':avatarMarkup({name:p.name,avatar:a}))+'</button>').join("")+'</div></section>')+
  list28([row28("name","Naam",p.name,"rename"),google&&googleAvatar()&&!photo131(uid)?row28("google","Google-foto gebruiken","","avatar","google"):"",""])+
  (online?list28([row28("mail",mail29()?"E-mail en pincode":"E-mailadres koppelen",status30(),"profile","security29"),google?'<div class="row28">'+ic28("google")+'<span><b>Google</b><small>Gekoppeld aan dit profiel</small></span></div>':row28("google","Google koppelen","Inloggen met één tik","google","link")],"Inloggen"):"")+
- '<details class="fold28"><summary>Hulp van de beheerder nodig?</summary><p>Geef deze code door als je niet meer in je profiel komt.</p><code>'+E(uid)+'</code>'+B("Code kopiëren","uid","","soft28")+'</details>'
+ '<details class="fold28"><summary>Hulp van de beheerder nodig?</summary><p>Geef deze code door als je niet meer in je profiel komt.</p><code>'+E(uid)+'</code>'+B("Code kopiëren","uid","","soft28")+'</details>'+(online?B("Account verwijderen","weg45","","text28 weg45"):"")
 }
 
 function profile29(u,voor){
@@ -265,7 +266,15 @@ function kaart39(){
  '<button class="klim39" data-action="namen37" aria-label="'+E(x.naam+", bekijk alle namen")+'"><span class="hierna43">'+(hoog?'<small>Hierna</small><b>'+E(hoog)+'</b>':"")+'<span>'+E(doel)+'</span></span>'+pijl31()+'<span class="trap39" aria-hidden="true">'+NAMEN39.map((_,i)=>'<i'+(i<=x.i&&!x.spook?' class="w39"':"")+'></i>').join("")+'</span></button></section>'
 }
 /* standen van avonden waar je zelf niet bij was: één keer ophalen, daarna onthouden */
-const haalStanden39=l=>Promise.all(l.map(k=>groupRef.collection("games16").doc(k).get().then(d=>{other29[k]=d.data()||null},()=>{other29[k]=null})));
+const spelSleutel45=()=>group+"|spel45";let spelKast45=null;
+async function haalStanden39(l){
+ spelKast45??=kluis("readonly",s=>s.get(spelSleutel45())).then(c=>c?.uid===uid?c.s:{},()=>({}));const kast=await spelKast45;let nieuw=false;
+ await Promise.all(l.map(async k=>{
+  if(kast[k]){other29[k]=kast[k];return}
+  try{const x=(await groupRef.collection("games16").doc(k).get()).data()||null;other29[k]=x;if(x&&Date.now()-Number(x.start)>7*86400000){kast[k]=x;nieuw=true}}catch{other29[k]=null}
+ }));
+ if(nieuw)kluis("readwrite",s=>s.put(platteStand({uid,s:kast}),spelSleutel45())).catch(()=>{})
+}
 const kan39=()=>online&&!!groupRef&&!zonderNet;
 /* ontbreekt er nog een stand? Het percentage gaat over alle rondes, dus dan nog even wachten */
 const wacht39=o=>kan39()&&o.missing.length>0;
