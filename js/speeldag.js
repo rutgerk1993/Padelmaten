@@ -5,37 +5,41 @@ function playerSlot(p,guest=false){return '<div class="player">'+(p?avatarMarkup
 
 function reserveList25(r){return (r.wait.length?'<div class="reserveList25">'+(r.confirmedWait.length?'<p><b>Reserves</b> · '+E(r.confirmedWait.map(p=>p.name).join(", "))+'</p>':"")+(r.maybeWait.length?'<p><b>Misschien</b> · '+E(r.maybeWait.map(p=>p.name).join(", "))+'</p>':"")+(r.preferenceWait.length?'<p><b>Beschikbaar, buiten speelvoorkeur</b> · '+E(r.preferenceWait.map(p=>p.name).join(", "))+'</p>':"")+'</div>':"")}
 
+/* een avond die nog niet geboekt is: dezelfde kaart als een geboekte avond, in het paars */
+function kaart44(m,units,o){
+ const r=roster(m),n=r.players.length,cap=seatCount24(m),t=spec25(m,1),plek=place20(m),g=m.guests25?.[uid],knop=(icon,naam,a,id=m.id)=>'<button data-action="'+a+'" data-id="'+E(id)+'"'+(a==="find11"?' aria-label="Baan zoeken"':"")+'>'+ic28(icon)+naam+'</button>';
+ const knoppen=[o.delen&&knop("up","Delen","share"),o.zoek&&knop("find","Zoeken","find11"),o.gast&&knop("plus","Gast","guest25"),o.tijd&&knop("clock","Starttijd","time25",m.id+"|1"),o.praat&&praatKnop43(m)].filter(Boolean),
+  gast=g&&!o.over?'<p class="gast44"><span><b>Jouw gast</b> · '+E(g.name)+'</span>'+B("Verwijderen","removeGuest25",m.id,"text28")+'</p>':"";
+ return '<section class="tkt28 open44"><div class="top28"><img src="'+IMG26.paars+'" alt="" decoding="sync"><small>'+E(o.kop)+'</small><p><b>'+n+'<u>/'+cap+'</u></b></p><h3>'+E(plek==="Locatie volgt"?"Plek volgt":plek)+'</h3><em>'+E(t.time==="18:00–20:00"?"Tussen 18:00 en 20:00":"Om "+t.time)+'</em>'+units.map(b=>wie43(b,m,o.geheim)).join("")+'</div><div class="low28">'+
+  (o.tekst?'<p class="tekst44">'+E(o.tekst)+'</p>':"")+o.main+(o.geheim?B("Bekijk de teams","baan37",m.id,"rand44 baan37"):"")+(o.lock||"")+
+  (knoppen.length?'<div class="acts28" style="--n:'+knoppen.length+'">'+knoppen.join("")+'</div>':"")+(o.praat&&keep13===m.id?praat43(m):"")+
+  (gast||o.wacht?'<div class="extra28">'+gast+o.wacht+'</div>':"")+o.af+'</div></section>'
+}
+
 function fullMatchCard(m){
  const r=roster(m),cap=seatCount24(m),left=cap-r.players.length,own=!!m.signups?.[uid],maybe=!!m.maybeSignups?.[uid],wait=r.wait.some(p=>p.key===uid),units=bookingUnits(m),booked=!!m.booker,over=matchFinished(m),inFour=own&&!wait,extra=!over&&booked&&secondReady(m),l=lock12(m,1),pend=later27[m.id+"|1"]?.by===uid;
- let hint="",main="",wa=false;
- if(over);
+ let hint="",kop=left>0?plek37(left):"Compleet",main="",wa=false;
+ if(over)kop="Gespeeld";
  else if(!own){
-  hint=left>0?(left===1?"Nog één plek vrij":"Nog "+left+" plekken vrij"):"Vol. Je kunt op de reservelijst.";
-  main=B(maybe?"Ik kan toch":left>0?"Ik doe mee":"Zet me op de reservelijst","join",m.id,"main28")+B(maybe?"Toch niet":"Misschien",maybe?"unmaybe20":"maybe20",m.id,"text28")
+  kop=left>0?(left===1?"Nog één plek vrij":"Nog "+left+" plekken vrij"):"Vol";hint=left>0?"":"Vol. Je kunt op de reservelijst.";
+  main=B(maybe?"Ik kan toch":left>0?"Ik doe mee":"Zet me op de reservelijst","join",m.id,"main28")+B(maybe?"Toch niet":"Misschien",maybe?"unmaybe20":"maybe20",m.id,"rand44")
  }else if(wait)hint=booked&&vrijeBaan35(m)&&r.confirmedWait.some(p=>p.key===uid)?"Er is een plek vrij.":booked?"Je staat reserve. Valt er iemand af, dan kun je hier de vrije plek overnemen.":"Je staat reserve. Valt er iemand af, dan schuif je door.";
- else if(left>0){hint=left===1?"Nog één speler nodig":"Nog "+left+" spelers nodig";wa=true;main='<button class="main28 wa28" data-action="share" data-id="'+E(m.id)+'">Vraag je maten</button>'}
+ else if(left>0){kop=left===1?"Nog één speler nodig":"Nog "+left+" spelers nodig";wa=true;main='<button class="main28 wa28" data-action="share" data-id="'+E(m.id)+'">Vraag je maten</button>'}
  else if(!booked&&pend)main=confirmPanel25(m).match(/<div class="later27">[\s\S]*?<\/div>/)?.[0]||"";
- else if(!booked&&l&&l.actor!==uid)hint=nameOf(l.actor)+" regelt de baan";
- else if(!booked){hint="Jullie zijn compleet";main=B("Baan boeken","book",m.id+"|1","main28 go27")}
- const swap=booked&&!over&&wait?confirmPanel25(m):"";
- const tool=(icon,t,a,id,cls="")=>'<button class="'+cls+'" data-action="'+a+'" data-id="'+E(id)+'"><i>'+(icon==="wa"?"":ic28(icon))+'</i>'+t+'</button>',g=m.guests25?.[uid];
- const tools=over||booked?[]:[!wa&&tool("wa","WhatsApp","share",m.id,"wapp28"),!booked&&tool("find","Baan zoeken","find11",m.id),own&&!booked&&!g&&tool("plus","Gast erbij","guest25",m.id)].filter(Boolean);
- const mineCourt=myCourt12(m),begun=booked&&valid16(mineCourt,sessions16[id13(m.id,mineCourt.n)]);
- const s=spec25(m,1).time,rows=over||!own?"":'<div class="more28">'+(inFour&&!booked?'<button class="row28" data-action="time25" data-id="'+E(m.id+"|1")+'">'+ic28("clock")+'<span><b>'+E(s==="18:00–20:00"?"Tussen 18:00 en 20:00":"Om "+s)+'</b><small>Starttijd aanpassen</small></span>'+ic28("go",18)+'</button>':"")+(g&&!booked?'<div class="row28">'+ic28("plus")+'<span><b>'+E(g.name)+'</b><small>Jouw gast</small></span>'+B("Verwijderen","removeGuest25",m.id,"text28")+'</div>':"")+quick28(m)+'</div>';
- const lock=!over&&(inFour&&!booked&&!left||extra)?lockUI12(m):"";
- const scene=booked?"":units.map(b=>{const h=court13(b,m,false,mijnVier37(m)?.n===b.n&&geheim37(m)?B("Bekijk de teams","baan37",m.id,"outline wide baan37"):"");const cut=h.search(/<div class="bookedInfo25">/);return (cut<0?h:h.slice(0,cut)+'</section>').replace(/(<span class="tag13">)([^<]*)/g,(x,a,t)=>a+(t==="Vrije plek"?"Vrij":t.replace(" · Gast","").replace(/^(\S{2,})\s.*$/,"$1")))}).join("");
- const af=own&&!over&&!begun?B(wait?"Van de reservelijst af":booked?"Afmelden":"Afmelden voor deze avond","join",m.id,booked?"af43 off28":"text28 off28"):"",onder={praat:own&&!over,wacht:extra||over?"":reserveList25(r),af};
+ else if(!booked&&l&&l.actor!==uid)kop=nameOf(l.actor)+" regelt de baan";
+ else if(!booked){kop="Jullie zijn compleet";main=B("Baan boeken","book",m.id+"|1","main28 go27")}
+ const swap=booked&&!over&&wait?confirmPanel25(m):"",mineCourt=myCourt12(m),begun=booked&&valid16(mineCourt,sessions16[id13(m.id,mineCourt.n)]);
+ const lock=!over&&(inFour&&!booked&&!left||extra)?lockUI12(m):"",wacht=wacht36(m.date);
+ const af=own&&!over&&!begun?B(wait?"Van de reservelijst af":"Afmelden","join",m.id,"af43 off28"):"",onder={praat:own&&!over,wacht:extra||over?"":reserveList25(r),af};
  return '<article class="card detailCard25 day28 '+(booked?"booked28":"")+'">'+progress25(m,r).replace(/<p class="when26">.*?<\/p>/,"")+
- (booked?units.filter(b=>b.booker).map((b,i,a)=>ticket28(b,m,i===Math.max(0,a.findIndex(x=>x.players.some(p=>p.key===uid)))?onder:null)).join(""):"")+scene+
- (hint||wacht36(m.date)?'<p class="hint28">'+E(hint)+wacht36(m.date)+'</p>':"")+main+swap+
- (tools.length?'<div class="tools28" style="--n:'+tools.length+'">'+tools.join("")+'</div>':"")+(booked?"":rows)+
+ (booked?units.filter(b=>b.booker).map((b,i,a)=>ticket28(b,m,i===Math.max(0,a.findIndex(x=>x.players.some(p=>p.key===uid)))?onder:null)).join("")+(hint||wacht?'<p class="hint28">'+E(hint)+wacht+'</p>':"")+main:
+  kaart44(m,units,{...onder,over,kop,tekst:own||left>0?hint:"",main,lock,geheim:!!mijnVier37(m)&&geheim37(m),delen:!over&&!wa,zoek:!over,gast:own&&!over&&!m.guests25?.[uid],tijd:inFour&&!over})+(wacht?'<p class="hint28">'+wacht+'</p>':""))+swap+
  (extra?'<div class="second28"><b>Genoeg spelers voor een tweede baan</b><small>'+E(names26(r.confirmedWait.slice(0,4).map(p=>p.name)))+' staan reserve.</small>'+(booked&&canBook(m,2)?B("Tweede baan boeken","book",m.id+"|2","main28"):"")+'</div>':"")+
- (booked||extra||over?"":reserveList25(r))+(urgency(m)?'<p class="flag">Let op: gratis annuleren kan bijna niet meer.</p>':"")+lock+
- (booked?"":af)+
+ (urgency(m)?'<p class="flag">Let op: gratis annuleren kan bijna niet meer.</p>':"")+(booked?lock:"")+
  (admin()?'<details class="admin28"><summary>Beheer</summary>'+(m.legacy||[]).map((n,i)=>B("Oude inschrijving · "+n+" ×","legacyremove",m.id+"|legacy|"+i,"outline")).join("")+(m.legacyWait||[]).map((n,i)=>B("Oude reserve · "+n+" ×","legacyremove",m.id+"|legacyWait|"+i,"outline")).join("")+B("Speelavond verwijderen","cancel",m.id,"danger")+'</details>':"")+'</article>'
 }
 
-function fullGuestCard(m){const r=roster(m);return '<article class="card detailCard25">'+progress25(m,r)+bookingUnits(m).map(b=>court13(b,m,true)).join("")+reserveList25(r)+(secondReady(m)?'<p><strong>Extra baan mogelijk</strong></p>':"")+B("Aanmelden om mee te doen","signin","","wide")+'</article>'}
+function fullGuestCard(m){const r=roster(m);return '<article class="card detailCard25">'+progress25(m,r)+(m.booker?bookingUnits(m).filter(b=>b.booker).map(b=>ticket28(b,m,null)).join("")+B("Aanmelden om mee te doen","signin","","wide"):kaart44(m,bookingUnits(m),{kop:r.players.length>=seatCount24(m)?"Compleet":plek37(seatCount24(m)-r.players.length),tekst:"",main:B("Aanmelden om mee te doen","signin","","main28"),wacht:reserveList25(r),af:""}))+'</article>'}
 
 // guestPlanning replaced in v10
 function compactCard10(m,guest=false){const r=roster(m),[statusText,cl]=status(m),own=!!(m.signups?.[uid]||m.maybeSignups?.[uid]);const court=myCourt12(m),statusLine=m.booker?court.time+" · "+court.club+(isSecond(m)&&own&&bookedFor(m,uid)?" · Baan "+court.n:""):"Tijd volgt · avond";const players=Array.from({length:seatCount24(m)},(_,i)=>playerSlot(r.players[i],guest));return `<article class="card compact10" data-action="show" data-id="${E(m.id)}" tabindex="0" role="button" aria-label="Bekijk ${E(dt(m.date))}"><div class="row"><h3>${E(dt(m.date))}</h3><span class="label ${cl}">${E(statusText)}</span></div><small>${E(statusLine)}${isSecond(m)&&!bookedFor(m,uid)?" · 2 banen":""}</small><div class="progress"><i style="width:${Math.min(100,100*r.players.length/seatCount24(m))}%"></i></div><div class="players10">${players.join("")}</div><div class="action10"><span>${r.players.length}/${seatCount24(m)} spelers${r.wait.length?" · "+r.wait.length+" reserve":""}${own?(m.maybeSignups?.[uid]?" · Misschien":r.players.some(p=>p.key===uid)?" · Jij doet mee":" · Jij bent reserve"):""}</span><span>${actionNeeded(m)?"Baan zoeken →":"Bekijk →"}</span></div></article>`}
@@ -136,7 +140,11 @@ function action13(a,id){
  if(a==="openDay13"){tab="planning";selectedDay=guestDay=id;monthCursor=id.slice(0,7);render();window.scrollTo(0,0)}
  if(a==="who13"&&people[id])player13(id);
 
- if(a==="praat13"){keep13=keep13===id?"":id;render();if(keep13)play26(document.querySelector(".praat43"),[{opacity:0,transform:"translateY(-10px)"},{opacity:1,transform:"none"}],320,0,"cubic-bezier(.2,.7,.2,1)")}
+ if(a==="praat13"){
+  /* het vakje schuift open en dicht; alles eronder glijdt mee */
+  const was=box26(document.querySelector(".praat43"))?.height||0,open=keep13!==id;keep13=open?id:"";render();const p=document.querySelector(".praat43"),h=open?(box26(p)?.height||0)+16:-was-16,rij=document.querySelector(".tkt28 .acts28");
+  if(rij&&(open?p:was)){const na=[];for(let e=(open?p:rij).nextElementSibling;e;e=e.nextElementSibling)na.push(e);for(let e=rij.closest(".tkt28").nextElementSibling;e;e=e.nextElementSibling)na.push(e);for(const e of na)play26(e,[{transform:"translateY("+-h+"px)"},{transform:"none"}],340,0,zacht38);play26(p,[{opacity:0,transform:"translateY(-12px)"},{opacity:1,transform:"none"}],300,60,zacht38)}
+ }
  if(a==="flag13")actionWork(()=>flag13(k,n));
  if(a==="edit13"){const b=by13(k,n);draft13=viewOrder13(b).slice();draftStamp13=stamp13(b);edit13=id13(k,n);pick13=-1;render()}
  if(a==="exit13"){edit13="";render()}
@@ -193,7 +201,12 @@ async function guestChange25(id,name){await mutate25(id,async(m)=>{if(m.booker||
 
 async function submit25(form){const f=Object.fromEntries(new FormData(form));if(form.id==="prefsForm25"){const max=Number(f.max);if(!Number.isInteger(max)||max<1||max>7||!["","left","right"].includes(f.hand)||!["","left","right","both"].includes(f.side))throw Error("Ongeldige voorkeuren.");const playPrefs25={max,rest:f.rest==="on",hand:f.hand,side:f.side};if(!Object.hasOwn(roles27,f.style))throw Error("Kies een speelstijl.");if(online){const batch=db.batch(),ref=groupRef.collection("style20").doc(uid);batch.update(memberRef(),{playPrefs25});if(f.style==="Ik ontdek het nog"){if(changes34[uid]?.style)batch.delete(ref)}else batch.set(ref,{style:f.style});await batch.commit()}me().playPrefs25=playPrefs25;saveStyle27(f.style);changes34[uid]={style:f.style};notice("Speelstijl en voorkeuren opgeslagen.")}else if(form.id==="guestForm25"){const name=f.name.trim().replace(/\s+/g," ");if(!name||name.length>40)throw Error("Vul een naam in.");await guestChange25(form.dataset.id,name)}else{const [id,num]=form.dataset.id.split("|"),n=+num;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(f.time))throw Error("Kies een geldige tijd.");await mutate25(id,async m=>{if(!candidate25(m,uid,n)||(n===1?m.booker:m.second?.booker))throw Error("Alleen een voorgestelde speler kan de tijd aanpassen.");return {match:{proposal25:{...(m.proposal25||{}),[n]:{time:f.time,duration:m.duration}},confirmed25:{}}}});notice("Nieuwe starttijd doorgegeven.")}if($("modal").open)$("modal").close()}
 
-function action25(a,key){const [id,num]=String(key||"").split("|"),n=+num||1,m=matches[id];if(a==="replace25")return actionWork(()=>replace25(id));if(a==="confirm25")return actionWork(()=>confirm25(id,n));if(a==="decline25"&&m)return kiesWerk36(()=>setAvailable(m.date,"no",{absolute:true,matchId:id}));if(a==="guest25")return showGuest25(id);if(a==="removeGuest25")return actionWork(()=>guestChange25(id,""));if(a==="time25"&&m)return modal(head("Andere starttijd")+'<form id="timeForm25" data-id="'+E(key)+'"><label class="field">Begintijd<input type="time" name="time" value="19:00" required></label><p>Je maten zien de nieuwe tijd bij de speelavond.</p><button class="wide">Opslaan</button></form>');if(a==="guestInfo25")return notice("Gastspeler · kosten via uitnodiger.")}
+/* een andere starttijd kies je met één tik, zonder invulveld */
+const tijd44=(m,n)=>/^\d\d:\d\d$/.test(spec25(m,n).time)?spec25(m,n).time:"19:00";
+const tijden44=nu=>[...new Set([...Array.from({length:12},(_,i)=>String(16+(i>>1)).padStart(2,"0")+":"+(i%2?"30":"00")),nu])].sort();
+document.addEventListener("click",e=>{const b=e.target.closest?.("[data-t44]");if(!b)return;b.closest("form").elements.time.value=b.dataset.t44;for(const x of b.parentElement.children)x.setAttribute("aria-pressed",String(x===b))});
+
+function action25(a,key){const [id,num]=String(key||"").split("|"),n=+num||1,m=matches[id];if(a==="replace25")return actionWork(()=>replace25(id));if(a==="confirm25")return actionWork(()=>confirm25(id,n));if(a==="decline25"&&m)return kiesWerk36(()=>setAvailable(m.date,"no",{absolute:true,matchId:id}));if(a==="guest25")return showGuest25(id);if(a==="removeGuest25")return actionWork(()=>guestChange25(id,""));if(a==="time25"&&m)return modal(head("Andere starttijd")+'<form id="timeForm25" data-id="'+E(key)+'"><input type="hidden" name="time" value="'+E(tijd44(m,n))+'"><div class="tijden44" role="group" aria-label="Begintijd">'+tijden44(tijd44(m,n)).map(t=>'<button type="button" data-t44="'+t+'" aria-pressed="'+(t===tijd44(m,n))+'">'+t+'</button>').join("")+'</div><p>Je maten zien de nieuwe tijd bij de speelavond.</p><button class="main28">Opslaan</button></form>');if(a==="guestInfo25")return notice("Gastspeler · kosten via uitnodiger.")}
 
 /* loopt mee als iemand intussen is verwerkt */
 function stand27(){

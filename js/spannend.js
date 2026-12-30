@@ -208,14 +208,47 @@ function draaiKaart38(id){
  zelf.forEach((e,i)=>{const a=van.get(e.dataset.sp38),b=box26(e);if(!a||!b.width)return;play26(e,[{transformOrigin:"0 0",transform:"translate("+(a.left-b.left)+"px,"+(a.top-b.top)+"px) scale("+a.width/b.width+")"},{transformOrigin:"0 0",transform:"none"}],680,40+i*45,zacht38);play26(e.parentElement.querySelector(".tag13"),[{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],320,520+i*45,zacht38)})
 }
 
+/* van Home naar de speeldag en terug, zelfde kleur: het is steeds dezelfde kaart. Hij schuift naar zijn plek, het racket,
+   het grote cijfer en de spelers bewegen mee en de rest loopt in elkaar over. Er is nooit een lege kaart te zien. */
+function vloei44(before,opening){
+ const oud=before.oud,van=before.shell,nw=opening?document.querySelector("#view .tkt28"):$("card15"),dag=e=>e.matches(".tkt28");
+ if(!oud||!van?.width||!nw||oud===nw||dag(oud)===opening)return false;
+ const licht=(e,st)=>dag(e)?!e.matches(".open44"):licht42(st);if(licht(oud,before.state)!==licht(nw,nw.dataset.state))return false;
+ for(const a of $("view").getAnimations({subtree:true}))if(!a.animationName)a.cancel();
+ window.scrollTo(0,opening?0:back20||0);
+ const naar=box26(nw);if(Math.abs(naar.width-van.width)>8)return false;
+ const T=540,E44="cubic-bezier(.3,.05,.12,1)",dy=van.top-naar.top,s=document.createElement("div");s.className="spook38 spook44";s.inert=true;s.setAttribute("aria-hidden","true");
+ s.style.cssText="left:"+van.left+"px;top:"+van.top+"px;width:"+van.width+"px;height:"+van.height+"px";oud.classList.add("spookkaart38");for(const e of oud.querySelectorAll(".avatar:not(.empty)"))e.style.visibility="hidden";s.append(oud);$("view").append(s);
+ /* eerst alles meten, dan pas bewegen */
+ const stukken=[[".zweef38,.racket31,.top28>img",1],[".groot38 b,.front16>strong,.top28 p b",0],[".location28,.plek31,.top28 h3",0]].map(([q,beeld])=>{const o=oud.querySelector(q),n=nw.querySelector(q);if(!o||!n)return null;const a=box26(o),b=box26(n);if(!a.width||!b.width)return null;return {o,n,a,b,k:beeld?a.height/b.height:parseFloat(getComputedStyle(o).fontSize)/parseFloat(getComputedStyle(n).fontSize),beeld}}).filter(Boolean);
+ const mens=[];for(const el of document.querySelectorAll(opening?".wie43 [data-seat-who]":"#card15:not(.under26):not(.spookkaart38) :is(.faces28 [data-who],[data-sp38])")){const a=before.faces.get(el.dataset.seatWho||el.dataset.sp38||el.dataset.who),av=el.querySelector(".avatar")||el,b=box26(av);if(a?.width&&b?.width)mens.push([av,a,b,getComputedStyle(av)])}
+ const weg=e=>()=>e.remove();
+ after29(play26(s,[{transform:"none"},{transform:"translate3d(0,"+-dy+"px,0)"}],T,0,E44,"both"),weg(s));play26(s,[{opacity:1},{opacity:0}],230,30,"linear","both");
+ play26(nw,[{transform:"translate3d(0,"+dy+"px,0)"},{transform:"none"}],T,0,E44);
+ for(const {o,n,a,b,k,beeld} of stukken){
+  /* plek binnen de kaart; tekst lijnt op het midden van de regel uit */
+  const ax=a.left-van.left,bx=b.left-naar.left,ay=a.top-van.top+(beeld?0:a.height/2),by=b.top-naar.top+(beeld?0:b.height/2),oo=beeld?"0 0":"0 50%";
+  play26(n,[{transformOrigin:oo,transform:"translate("+(ax-bx)+"px,"+(ay-by)+"px) scale("+k+")"},{transformOrigin:oo,transform:"none"}],T,0,E44);
+  play26(o,[{transformOrigin:oo,transform:"none"},{transformOrigin:oo,transform:"translate("+(bx-ax)+"px,"+(by-ay)+"px) scale("+1/k+")"}],T,0,E44,"both")
+ }
+ for(const [av,a,b,c] of mens){
+  const g=av.cloneNode(true);g.style.visibility="";Object.assign(g.style,{position:"fixed",left:0,top:0,width:b.width+"px",height:b.height+"px",margin:0,zIndex:17,transformOrigin:"0 0",display:"grid",placeItems:"center",overflow:"hidden",borderRadius:"50%",border:c.border,boxSizing:"border-box",background:c.background,color:c.color,font:c.font});document.body.append(g);
+  play26(av,[{opacity:0},{opacity:0}],T);after29(play26(g,[{transform:"translate3d("+a.left+"px,"+a.top+"px,0) scale("+a.width/b.width+")"},{transform:"translate3d("+b.left+"px,"+b.top+"px,0)"}],T,0,E44,"both"),weg(g))
+ }
+ play26(nw.querySelector(".low28"),[{opacity:0,transform:"translateY(-22px)"},{opacity:1,transform:"none"}],380,90,zacht38);
+ const rest=opening?[...document.querySelectorAll("#view .row:has(>.back20)"),...document.querySelectorAll(".day28>*")].filter(e=>e!==nw):[$("strip15"),...document.querySelectorAll("#view .side18>*")];
+ rest.slice(0,9).forEach((e,i)=>play26(e,[{opacity:0},{opacity:1}],300,120+i*22,"linear"));return true
+}
+
 /* van Home naar de speeldag en terug: de kaart groeit door, de spelers lopen mee, niets knippert */
 function grow38(before,opening){
+ if(vloei44(before,opening))return;
  for(const a of $("view").getAnimations({subtree:true}))if(!a.animationName)a.cancel();
  /* eerst naar de goede plek op de pagina, daarna pas meten */
  window.scrollTo(0,opening?0:back20||0);
  const kaart=$("card15"),doel=opening?document.querySelector("#view .tkt28")||document.querySelector(".courtScene25")||document.querySelector(".detailCard25"):document.querySelector("#card15 .ticket16")||kaart,van=before.shell,naar=box26(doel),duur=580;
  if(!doel||!naar)return;
- const LIMOEN="#d9f56b",AUB="#361a3e",was=opening?licht42(before.state)?LIMOEN:AUB:before.oud?.matches?.(".tkt28")?LIMOEN:AUB,wordt=opening?doel.matches(".tkt28")?LIMOEN:AUB:licht42(kaart?.dataset.state)?LIMOEN:AUB;
+ const LIMOEN="#d9f56b",AUB="#361a3e",was=opening?licht42(before.state)?LIMOEN:AUB:before.oud?.matches?.(".tkt28:not(.open44)")?LIMOEN:AUB,wordt=opening?doel.matches(".tkt28:not(.open44)")?LIMOEN:AUB:licht42(kaart?.dataset.state)?LIMOEN:AUB;
  /* de oude inhoud vervaagt op zijn plek */
  if(before.oud&&van){const s=document.createElement("div");s.className="spook38";s.inert=true;s.setAttribute("aria-hidden","true");s.style.cssText="left:"+van.left+"px;top:"+van.top+"px;width:"+van.width+"px;height:"+van.height+"px";before.oud.classList.add("spookkaart38");for(const e of before.oud.querySelectorAll(".avatar"))e.style.visibility="hidden";s.append(before.oud);$("view").append(s);after29(play26(s,[{opacity:1},{opacity:0}],170,0,"linear","both"),()=>s.remove())}
  if(van?.width){

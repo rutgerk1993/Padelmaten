@@ -321,7 +321,7 @@ html[data-kleur=limoen]:root{--cta27:#dcf27c;--oncta27:#37203e;--card27:#dcf27c;
 /* toegangskaartje */
 #view .tkt28{margin:16px 0 8px;filter:drop-shadow(0 14px 18px #50235926)}
 #view .tkt28 .top28{position:relative;overflow:hidden;padding:20px 20px 18px;border-radius:24px 24px 0 0;background:linear-gradient(135deg,#e9dff3,#dcc3f5);color:#3a2148}
-#view .tkt28 .top28 img{position:absolute;right:-12px;top:-26px;height:205px;width:auto;max-width:none;transform:rotate(24deg);filter:drop-shadow(0 10px 10px #50235955)}
+#view .tkt28 .top28>img{position:absolute;right:-12px;top:-26px;height:205px;width:auto;max-width:none;filter:drop-shadow(0 10px 10px #50235955)}
 #view .tkt28 .top28>:not(img){position:relative}
 #view .tkt28 .top28 small{display:inline-block;padding:5px 12px;border-radius:20px;background:#d4f45a;color:#3a2148;font-size:13px;font-weight:700}
 #view .tkt28 .top28 p{margin:12px 0 2px;font-size:17px;font-weight:600;color:#502359}#view .tkt28 .top28 p b{font:700 62px/.9 "Barlow Condensed","DM Sans",sans-serif;letter-spacing:-.02em;color:#3a2148;margin-right:4px}

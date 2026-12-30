@@ -263,27 +263,9 @@ function look29(){
  return o
 }
 
-/* de week vouwt open tot de maand, en weer terug */
-function fold29(o,to){
- const cells=[...document.querySelectorAll(to==="planning"?".calendar10 .datebtn":"#strip15 .week13>button")],moves=[];
- for(const e of cells){const a=o.days.get(e.dataset.id||e.dataset.day),b=box26(e);if(a?.width&&b.width&&a.bottom>0&&a.top<innerHeight)moves.push([e,a,b])}
- /* wat op een andere regel terechtkomt, vliegt niet dwars over de rest heen */
- for(const n of [1,2]){const rij=x=>Math.round(x[n].top/12),vaak=[...moves.reduce((m,x)=>m.set(rij(x),(m.get(rij(x))||0)+1),new Map)].sort((p,q)=>q[1]-p[1])[0]?.[0];for(let i=moves.length;i--;)if(rij(moves[i])!==vaak)moves.splice(i,1)}
- if(moves.length<3)return false;busy26(760);const flown=new Set(moves.map(x=>x[0]));
- moves.forEach(([e,a,b],i)=>play26(e,[{transformOrigin:"0 0",zIndex:9,transform:"translate3d("+(a.left-b.left)+"px,"+(a.top-b.top)+"px,0) scale("+a.width/b.width+")"},{transformOrigin:"0 0",zIndex:9,transform:"none"}],460,i*8,zacht38));
- if(to==="planning"){const near=moves.at(-1)[2];cells.filter(e=>!flown.has(e)).forEach(e=>{const b=box26(e),d=Math.max(0,b.top-near.top)/b.height;play26(e,[{opacity:0,transform:"translateY(-14px)"},{opacity:1,transform:"none"}],320,90+d*38+b.left*.12,out29)});
-  document.querySelectorAll(".cal28>:not(.calendar10),.calendarhead,.gone28").forEach(e=>play26(e,[{opacity:0},{opacity:1}],280,90));[...document.querySelectorAll(".plan28>*")].slice(1).forEach((e,i)=>play26(e,[{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],400,160+i*60,out29))}
- else{const free=[$("strip15"),document.querySelector("#strip15 .week13")];for(const e of free)e?.style.setProperty("overflow","visible","important");setTimeout(()=>{for(const e of free)e?.style.removeProperty("overflow")},700);play26($("card15"),[{opacity:0,transform:"translateY(70px)"},{opacity:1,transform:"none"}],520,120,out29);document.querySelectorAll("#strip15 .head15,#view .banner23,#view .side18>*").forEach((e,i)=>play26(e,[{opacity:0},{opacity:1}],280,90));cells.filter(e=>!flown.has(e)).forEach(e=>play26(e,[{opacity:0},{opacity:1}],280,140))}
- return true
-}
 
-function tabs29(o,from,to,dir){
- const view=$("view");busy26(260);
- requestAnimationFrame(()=>{if(tab!==to)return;
-  if((from==="home"&&to==="planning"||from==="planning"&&to==="home")&&!focusMatch&&fold29(o,to))return;
-  if(to==="costs"){busy26(620);const list=[...view.children].flatMap(e=>e.matches(".kosten31")?[e]:[e]).filter(e=>box26(e).top<innerHeight);list.forEach((e,i)=>play26(e,[{opacity:0,transform:"translate3d("+(dir||1)*(36+i*12)+"px,0,0)"},{opacity:1,transform:"none"}],420,i*30,out29));document.querySelectorAll("#view .totals16 b").forEach((e,i)=>roll29(e,140+i*90,720));return}
-  play26(view,[{opacity:0,transform:"translate3d("+dir*34+"px,"+(dir?0:12)+"px,0)"},{opacity:1,transform:"none"}],300,0,out29)})
-}
+/* ander tabblad: het hele scherm schuift in één keer op zijn plek, zonder losse stukken die elk hun eigen weg gaan */
+function tabs29(o,from,to,dir){busy26(260);play26($("view"),[{opacity:0,transform:"translate3d("+dir*26+"px,0,0)"},{opacity:1,transform:"none"}],240,0,zacht38)}
 
 /* ---------- baan geboekt: het kaartje komt uit de printer en krijgt een stempel ---------- */
 function print29(o){

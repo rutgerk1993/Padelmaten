@@ -329,7 +329,7 @@ body>main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important
 #score23 .bar23:first-child{flex-wrap:nowrap!important;gap:10px}#score23 .bar23:first-child strong{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#score23 .bar23:first-child button{flex:none}
 @media(max-width:350px){#view .titel31,#view .head28 h2,#view .head15 h3{font-size:24px!important}#view .head26 h2{font-size:28px!important}#view .head26 p{font-size:13px!important}#view .ops28 button{padding:0 6px!important;font-size:16px!important}#view .head26 p b{font-size:22px!important}
 #view .seg31>button{font-size:13px!important;padding:0 2px!important}#view .potje31 summary>span:first-child b{white-space:normal}#score23 .pairs27 button{padding:8px!important;gap:8px}#score23 .pairs27 button b{overflow-wrap:normal;font-size:15px!important}#score23 .pairs27 button .avatar{width:30px!important;height:30px!important}
-#view #card15 .art26 .racket26{height:190px!important;right:0!important}#view #card15.match28 strong,#view #card15.match28 .location28{font-size:15px!important}#view .tkt28 .top28 p b{font-size:52px!important}#view .tkt28 .top28 img{height:150px!important}}
+#view #card15 .art26 .racket26{height:190px!important;right:0!important}#view #card15.match28 strong,#view #card15.match28 .location28{font-size:15px!important}#view .tkt28 .top28 p b{font-size:52px!important}#view .tkt28 .top28>img{height:150px!important}}
 #view:not(:has(.layout18,.plan28)){max-width:760px;margin-left:auto!important;margin-right:auto!important}#view .detail28,#view .detail28 .detailCard25{max-width:none!important}#view .detail28>.row{max-width:none!important;padding:0!important;margin:0!important}
 #score23 .teams27>*{width:100%;max-width:560px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
 #welcome27.ready.form27,#welcome27.ready.form27::backdrop{background:var(--veld)!important;background-image:none!important}
@@ -505,7 +505,7 @@ button:has(>.tik36){position:relative;overflow:hidden}button>.tik36{position:abs
 #view #card15 .zweef38{position:absolute;height:360.000px;width:224.333px;right:-79px;top:22px;transform-origin:30% 92%}#view #card15 .art26 .zweef38 .racket26{position:absolute;inset:0;height:100%!important;width:100%!important;transform-origin:30% 92%;transform:none}
 #view #card15 .racket31{transform:none;height:360.000px;width:224.333px;right:-79px;top:22px;transform-origin:30% 92%}
 #view .vorig38{position:absolute;left:0;right:0;z-index:4;overflow:hidden;border-radius:0 0 28px 28px;pointer-events:none}#view .vorig38>*{margin:0!important}
-#view .tkt28 .top28 img{height:230px!important;right:-44px!important;top:-22px!important;transform:rotate(8deg)!important;filter:none!important}
+#view .tkt28 .top28>img{height:230px!important;right:-44px!important;top:-22px!important;filter:none!important}
 @media(max-width:350px){#view #card15 .zweef38,#view #card15 .racket31{height:300px;width:187px;right:-84px}}
 #view #strip15 .nog-donker38>button[aria-pressed=true],#view #strip15 .nog-donker38>button[aria-pressed=true] b{color:#fff!important}
 #view #strip15 .nog-licht38>button[aria-pressed=true],#view #strip15 .nog-licht38>button[aria-pressed=true] b{color:var(--inkt)!important}
@@ -623,7 +623,7 @@ html.druk40 :is(#view,.topbar) *,html.druk40 #view :before,html.druk40 #view :af
 @media(max-height:430px){.tekst41,.licht41 .tekst41{padding-top:20px}.licht41 .foto41{display:none}}
 
 /* ---------- 42: de baan van de poster achter de kaart, limoen als de baan geboekt is ---------- */
-:root{--dag42:url(../assets/dag44.webp)}
+:root{--dag42:url(../assets/dag45.webp)}
 #view{--rr:.2}@media(min-width:800px){#view{--rh:360px}}
 /* het racket ligt op de baan: de ondergrond met zijn schaduw schuift en schaalt mee met --rh */
 .gloed38,.nagloed38{background:linear-gradient(#361a3e 7px,#361a3e00 84px),linear-gradient(90deg,#361a3ec4 0,#361a3e7a 45%,#361a3e00 76%),url(../assets/baan43p.webp) right calc(var(--rh)*(-.0956 - var(--rr))) top calc(28px - var(--rh)*.128)/calc(var(--rh)*1.9966) auto no-repeat #361a3e}
@@ -661,13 +661,11 @@ html.druk40 :is(#view,.topbar) *,html.druk40 #view :before,html.druk40 #view :af
 /* de baan op de speeldag: je kijkt erop zoals op tv. Jouw kant van het net staat vooraan, de overkant erachter */
 #view .courtScene25.top29,#view #card15 .gameField16,.wis38{background:var(--dag42) center/100% 100% no-repeat #361a3e!important}
 #view #card15 .gameField16,.wis38{box-shadow:none!important}
-#view .courtScene25.top29,#view #card15 .gameField16{grid-auto-flow:row!important;grid-template:47% 53%/1fr 1fr!important;padding:0 5%!important}
-#view .courtScene25.top29>div.courtSpot25,#view #card15 .gameField16>div.seat13{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;order:2}
-#view .courtScene25.top29>div.courtSpot25:nth-of-type(n+3),#view #card15 .gameField16>div.seat13:nth-of-type(n+3){order:1}
-#view .courtScene25.top29>div:nth-of-type(1),#view #card15 .gameField16>div:nth-of-type(1){left:7%!important}#view .courtScene25.top29>div:nth-of-type(2),#view #card15 .gameField16>div:nth-of-type(2){left:-7%!important}
-#view .courtScene25.top29>div:nth-of-type(3),#view #card15 .gameField16>div:nth-of-type(3){left:20%!important}#view .courtScene25.top29>div:nth-of-type(4),#view #card15 .gameField16>div:nth-of-type(4){left:-20%!important}
-#view .courtScene25.top29 .seat13 :is(.avatar,.space131),#view #card15 .gameField16 .seat13 .avatar{width:clamp(54px,17vw,74px)!important;height:clamp(54px,17vw,74px)!important;box-shadow:0 8px 14px -4px #14061acc!important}
-#view .courtScene25.top29>div:nth-of-type(n+3) .seat13 :is(.avatar,.space131),#view #card15 .gameField16>div.seat13:nth-of-type(n+3) .avatar{width:clamp(48px,15vw,64px)!important;height:clamp(48px,15vw,64px)!important}
+/* de hele baan van opzij, op ware maat: het net in het midden, links het ene team en rechts het andere */
+#view .courtScene25.top29,#view #card15 .gameField16{display:block!important;position:relative!important;aspect-ratio:1.875!important;min-height:0!important;max-height:none!important;padding:0!important}
+#view .courtScene25.top29>div.courtSpot25,#view #card15 .gameField16>div.seat13{position:absolute!important;inset:auto!important;width:84px!important;margin:0!important;padding:0!important;left:var(--x)!important;top:var(--y)!important;translate:-50% -50%;transform:none!important}
+:is(.courtScene25.top29,.gameField16)>div:nth-of-type(1){--x:27%;--y:72%}:is(.courtScene25.top29,.gameField16)>div:nth-of-type(2){--x:31%;--y:31%}:is(.courtScene25.top29,.gameField16)>div:nth-of-type(3){--x:73%;--y:72%}:is(.courtScene25.top29,.gameField16)>div:nth-of-type(4){--x:69%;--y:31%}
+#view .courtScene25.top29 .seat13 :is(.avatar,.space131),#view #card15 .gameField16 .seat13 .avatar{width:clamp(40px,12.5vw,58px)!important;height:clamp(40px,12.5vw,58px)!important;box-shadow:0 8px 12px -4px #14061acc!important}
 #view .courtScene25.top29 .seat13 .space131{background:#361a3eb3!important}
 
 /* de geboekte wedstrijd */
@@ -677,7 +675,7 @@ html.druk40 :is(#view,.topbar) *,html.druk40 #view :before,html.druk40 #view :af
 #view .tkt28 .top28 small{display:inline-flex!important;align-items:center;gap:6px;width:max-content;color:var(--aub)!important;font:700 16px/1.3 var(--tekst)!important;position:relative;z-index:1}
 #view .tkt28 .top28 p{margin:14px 0 12px!important}#view .tkt28 .top28 p b{display:block;font:700 104px/.8 var(--num)!important;margin-left:-4px}
 #view .tkt28 .top28 h3{font:700 22px/1.25 var(--tekst)!important;margin:0 0 2px!important;max-width:62%}#view .tkt28 .top28 em{display:block;font:400 16px/1.35 var(--tekst);font-style:normal}
-#view .tkt28 .top28 img{height:var(--rh)!important;right:calc(var(--rh)*-.2067)!important;top:20px!important;transform:none!important;filter:none!important}
+#view .tkt28 .top28>img{height:var(--rh)!important;right:calc(var(--rh)*-.2067)!important;top:20px!important;filter:none!important}
 #view .tkt28 .low28{color:var(--inkt)!important;padding:20px 22px 18px!important}
 #view .tkt28 dl{display:grid!important;grid-template-columns:repeat(var(--n),auto)!important;justify-content:space-between;gap:12px!important;margin:0 0 18px!important}
 #view .tkt28 dl>div{min-width:0;margin:0!important;padding:0!important;border:0!important}#view .tkt28 dt{color:var(--grijs)!important;font:400 15px/1.3 var(--tekst)!important}#view .tkt28 dd{color:var(--inkt)!important;font:700 24px/1.15 var(--num)!important;margin:3px 0 0!important;overflow-wrap:anywhere}
@@ -731,10 +729,6 @@ background:linear-gradient(90deg,#3a214800 calc(var(--s) - 16px),#3a214817 calc(
 #view .cal28 .datebtn.geboekt43 .vol32{background-color:#50235933!important;background-image:linear-gradient(var(--aub),var(--aub))!important}
 #view .key28 .geb43{width:16px;height:16px;border-radius:5px;background:#d9f56b}
 /* de geboekte wedstrijd: knoppen, afspreken, annuleren, reserves en afmelden bij elkaar, alles links */
-#view .tkt28 .acts28{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:0}
-#view .tkt28 .acts28 :is(button,a){position:relative;align-items:flex-start;text-align:left;font-size:13px!important;white-space:nowrap}
-@media(max-width:389px){#view .tkt28 .acts28{display:flex!important;justify-content:flex-start;gap:14px}#view .tkt28 .acts28:has(>:nth-child(5)){justify-content:space-between;gap:0}#view .tkt28 .acts28 :is(button,a){flex:0 0 auto}}
-@media(max-width:350px){#view .tkt28 .acts28,#view .tkt28 .acts28:has(>:nth-child(5)){display:grid!important;grid-template-columns:repeat(3,1fr);gap:14px 0}}
 #view .tkt28 .acts28 svg{padding:12px}
 #view .tkt28 .acts28 [aria-expanded=true] svg{background:var(--aub);color:#fff!important}
 #view .tkt28 .acts28 u{position:absolute;left:32px;top:-4px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border:2px solid #fff;border-radius:10px;background:#d9f56b;color:var(--aub);font:700 12px/16px var(--tekst);text-align:center;text-decoration:none}
@@ -776,5 +770,42 @@ background:linear-gradient(90deg,#3a214800 calc(var(--s) - 16px),#3a214817 calc(
 #view .tkt28 .acts28 svg{border-radius:17px;stroke-width:2;box-shadow:inset 0 1px 0 #ffffff47,0 7px 12px -6px var(--kn,#50235980);background:var(--ka)!important;color:var(--kk,#fff)!important;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}#view .tkt28 .acts28 :is(button,a):active svg{transform:scale(.88) rotate(-5deg)}
 #view .acts28 [data-action=share]{--ka:linear-gradient(150deg,#6d3a7c,#44194f);--kk:#d9f56b}#view .acts28 [data-action=agenda]{--ka:linear-gradient(150deg,#9a63b3,#713c89)}#view .acts28 a{--ka:linear-gradient(150deg,#c39bd9,#9f70ba)}#view .acts28 [data-action=book]{--ka:linear-gradient(150deg,#efe5f6,#dac7e8);--kk:var(--aub)}#view .acts28 [data-action=praat13]{--ka:linear-gradient(150deg,#e8ff8c,#cdec4c);--kk:var(--aub);--kn:#9dbb2399}
 #view .tkt28 .acts28 [aria-expanded=true] svg{background:var(--aub)!important;color:#d9f56b!important}
-#view .tkt28 .top28{--rh:220px}#view .tkt28 .top28 img{top:14px!important}#view .tkt28 .top28{background-position:right calc(var(--rh)*-.3023) top calc(14px - var(--rh)*.128)!important}
+#view .tkt28 .top28{--rh:220px}#view .tkt28 .top28>img{top:14px!important}#view .tkt28 .top28{background-position:right calc(var(--rh)*-.3023) top calc(14px - var(--rh)*.128)!important}
 @media(min-width:351px) and (max-width:389px){#view .wie43 button{width:54px}#view .wie43 .avatar{width:53px!important;height:53px!important}.wie43>span{gap:8px}}
+
+/* ---------- 44 ---------- */
+.bottom{transform:translateZ(0)!important}
+html{touch-action:pan-x pan-y}
+/* de knoppen in het midden, met de naam er recht onder */
+#view .tkt28 .acts28{display:flex!important;justify-content:center;gap:0;margin:0 -10px!important}
+#view .tkt28 .acts28 :is(button,a){position:relative;flex:0 1 72px;align-items:center;text-align:center;font-size:13px!important;white-space:nowrap}
+#view .tkt28 .acts28 u{left:calc(50% + 8px)}
+@media(max-width:350px){#view .tkt28 .acts28 :is(button,a){font-size:12px!important}#view .tkt28 .acts28 svg{padding:10px;border-radius:15px}}
+#view .acts28 [data-action=find11]{--ka:linear-gradient(150deg,#9a63b3,#713c89)}#view .acts28 [data-action=guest25]{--ka:linear-gradient(150deg,#c39bd9,#9f70ba)}#view .acts28 [data-action=time25]{--ka:linear-gradient(150deg,#efe5f6,#dac7e8);--kk:var(--aub)}
+/* nog niet geboekt: dezelfde kaart, in het paars van de poster */
+#view .tkt28.open44 .top28{background:url(../assets/baan43p.webp) right calc(var(--rh)*-.3023) top calc(14px - var(--rh)*.128)/calc(var(--rh)*1.9966) auto no-repeat #361a3e!important;color:#fff!important}
+#view .tkt28.open44 .top28:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#361a3ed9 0,#361a3e8c 48%,#361a3e00 80%),linear-gradient(#361a3e00 calc(var(--rh)*.75),#361a3e calc(var(--rh)*.95))}
+#view .tkt28.open44 .top28 :is(p,h3,b,em),#view .open44 .wie43>i,#view .open44 .wie43 button{color:#fff!important}#view .tkt28.open44 .top28 small{color:var(--limoen)!important}
+#view .tkt28.open44 .top28 p b{margin-left:-5px}#view .tkt28.open44 .top28 p u{font-size:52px;text-decoration:none;opacity:.42;margin-left:4px}
+#view .open44 .wie43 .space131{border-color:#d9f56b!important;background:#ffffff14!important;color:#d9f56b!important}
+.los44>i,.los44{justify-content:space-between}#view .day28:not(.booked28) .head26 p{display:none!important}
+#view .open44 .low28>.main28{margin:0!important}#view .open44 .low28>.main28~.acts28,#view .open44 .low28>:is(.rand44,.book11,.later27,.tip12)~.acts28{margin-top:18px!important}#view .open44 .low28>.acts28:first-child{border-top:0!important;padding-top:4px!important}
+#view .rand44,#view .open44 .book11{display:block;width:100%;min-height:52px;margin:10px 0 0!important;padding:0 16px!important;border:1.5px solid var(--rand)!important;border-radius:16px!important;background:none!important;box-shadow:none!important;color:var(--inkt)!important;font:700 16px/1.2 var(--tekst)!important}
+.tekst44{margin:0 0 14px!important;font:400 16px/1.4 var(--tekst);color:var(--inkt)}#view .tkt28 .extra28 .gast44{display:flex;align-items:center;justify-content:space-between;gap:12px}#view .gast44 .text28{width:auto;min-height:36px;padding:0!important;color:var(--aub)!important;font:700 15px/1 var(--tekst)!important}#view .tkt28 .gast44 b{color:var(--inkt)!important}
+/* andere starttijd */
+.tijden44{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}#modal .tijden44 button{min-height:52px;padding:0!important;border:0!important;border-radius:14px!important;background:var(--lilaZ)!important;box-shadow:none!important;color:var(--inkt)!important;font:700 22px/1 var(--num)!important}#modal .tijden44 button[aria-pressed=true]{background:var(--aub)!important;color:#fff!important}#modal #timeForm25 p{margin:0 0 16px;color:var(--grijs)}
+/* de tickets op Home wat kleiner */
+#view .tik29{--s:72px;margin-bottom:10px!important}#view .tik29>button:first-child{min-height:94px!important;border-radius:14px!important}#view .tik29:before{box-shadow:0 2px 6px #3a214820,0 9px 18px -7px #3a214830}
+#view .tik29 .stub29{gap:1px}#view .tik29 .stub29 b{font-size:36px!important}#view .tik29 .stub29 small{font-size:12.5px!important}
+#view .tik29 .info29{padding:10px 54px 10px 18px!important;gap:1px}#view .tik29 .info29 b{font-size:27px!important}#view .tik29 .info29 strong{font-size:15px!important}#view .tik29 .info29>span:first-child{font-size:14px!important}
+#view .tik29 .who29{margin-top:6px}#view .tik29 .who29 .avatar{width:25px!important;height:25px!important;font-size:9px!important}#view .tik29 .cal29{right:8px;top:8px;width:40px!important;height:40px!important;min-height:40px!important}
+#view .rand44.baan37{margin:10px 0 0!important}
+#view .tkt28 .acts28{border-top:0!important;margin:0!important;position:relative}#view .tkt28 .acts28:before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px solid var(--lijn)}#view .open44 .low28>.acts28:first-child:before{display:none}
+#view .tkt28 .acts28 :is(button,a){margin:0 -2px!important}
+/* het witte deel hoort bij de onderkant, zo kan het los van het gekleurde deel bewegen */
+#view .tkt28{background:none!important;overflow:visible!important}#view .tkt28 .low28{background:var(--wit)!important;border-radius:0 0 28px 28px}
+#view .spook44>*{height:auto!important;min-height:100%!important}#view .spook44 .gloed38{display:block!important}#view .spook44{overflow:visible;border-radius:0}
+#view .spook44>.match28:is([data-state=booked],[data-state=live]),#view .spook44>.ticket16{background:#d9f56b!important}#view .spook44>.match28{background:#361a3e!important}
+#view .tkt28 .acts28{gap:clamp(4px,3.1vw,14px)!important}#view .tkt28 .acts28 :is(button,a){flex:0 0 auto;margin:0!important;min-width:46px}
+@media(max-width:365px){#view .tkt28 .acts28{justify-content:space-between!important;gap:0!important}#view .tkt28 .acts28 :is(button,a){font-size:12px!important;min-width:0}#view .tkt28 .acts28:not(:has(>:nth-child(4))){justify-content:space-evenly!important}}
+@media(max-width:350px){#view .mineHead25 h2{font-size:18px!important}#view .mineHead25 .quiet10{font-size:14px!important;white-space:nowrap}#view #card15 .gameField16{aspect-ratio:1.5!important}#view #card15 .gameField16 .seat13 .avatar{width:36px!important;height:36px!important}}

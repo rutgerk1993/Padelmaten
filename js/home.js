@@ -288,7 +288,7 @@ function ticket28(b,m,onder){
  const mine=bookedFor(m,uid)&&keys13(b).includes(uid),nr=court28(b),live=current23(b),k=id13(m.id,b.n),s=sessions16[k],done=valid16(b,s)&&tally16(s).rounds.length&&(s.done||phase23(b,s)!=="Live"),pay=playerPaymentData().owe.find(x=>x.m.id===m.id&&x.n===b.n),two=isSecond(m),over28=matchFinished(m);
  const dagen=Math.round((Date.parse(m.date)-Date.parse(today()))/864e5),wanneer=dagen===0?"Vandaag":dagen===1?"Morgen":dagen>1&&dagen<15?"Over "+dagen+" dagen":"";
  const facts=[nr?["Baan",nr]:two?["Baan",b.n]:null,b.price?["Per speler",money(cents16(b)/100)]:null,["Geboekt door",b.booker===uid?"Jij":unitName(b)]].filter(Boolean);
- return '<section class="tkt28"><div class="top28"><img src="'+IMG26.limoen+'" alt=""><small>'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>'+(done||over28?"Gespeeld":"Geboekt")+'</small><p><b>'+E(b.time)+'</b></p><h3>'+E(b.club)+'</h3><em>'+(wanneer&&!over28?wanneer+", tot ":"Tot ")+E(end28(b,m))+'</em>'+wie43(b,m)+'</div><div class="low28"><dl style="--n:'+facts.length+'">'+facts.map(([a,v])=>'<div><dt>'+a+'</dt><dd>'+E(v)+'</dd></div>').join("")+'</dl>'+
+ return '<section class="tkt28"><div class="top28"><img src="'+IMG26.limoen+'" alt="" decoding="sync"><small>'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>'+(done||over28?"Gespeeld":"Geboekt")+'</small><p><b>'+E(b.time)+'</b></p><h3>'+E(b.club)+'</h3><em>'+(wanneer&&!over28?wanneer+", tot ":"Tot ")+E(end28(b,m))+'</em>'+wie43(b,m)+'</div><div class="low28"><dl style="--n:'+facts.length+'">'+facts.map(([a,v])=>'<div><dt>'+a+'</dt><dd>'+E(v)+'</dd></div>').join("")+'</dl>'+
  (done?'<button class="main28" data-result28="'+E(k)+'">'+ic28("cup")+'Bekijk de uitslag</button>':live?follow29(b,"main28"):"")+
  (pay?'<button class="owe28" data-action="tab" data-id="costs"><span>'+(pay.waiting?"Betaling gemeld":"Nog te betalen")+'<b>'+money(pay.amount)+'</b></span>'+ic28("go",18)+'</button>':"")+
  '<div class="acts28">'+(over28?"":'<button data-action="share" data-id="'+E(m.id)+'">'+ic28("up")+'Delen</button>')+(mine?'<button data-action="agenda" data-id="'+E(m.id)+'">'+ic28("cal")+'Agenda</button>':"")+'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">'+ic28("route")+'Route</a>'+(canBook(m,b.n)?'<button data-action="book" data-id="'+E(m.id+"|"+b.n)+'">'+ic28("edit")+'Wijzigen</button>':"")+(onder?.praat?praatKnop43(m):"")+'</div>'+(onder?.praat&&keep13===m.id?praat43(m):"")+
@@ -296,11 +296,11 @@ function ticket28(b,m,onder){
 }
 
 /* wie er speelt, in twee teams zolang er vier spelers zijn */
-function wie43(b,m){
- const rij=viewOrder13(b),namen=u=>b.players.find(p=>p.key===u),een=u=>{const p=namen(u),n=p?p.name:"Vrije plek",a=p?(p.old?"":p.guest?"guestInfo25":"who13"):!personal()?"signin":matchFinished(m)?"":m.signups?.[uid]?(vrijeBaan35(m)&&roster(m).confirmedWait.some(p=>p.key===uid)?"replace25":""):"join";
+function wie43(b,m,geheim){
+ const rij=volgorde37(b),namen=u=>b.players.find(p=>p.key===u),een=u=>{const p=namen(u),n=p?p.name:"Vrije plek",a=p?(p.old?"":p.guest?"guestInfo25":"who13"):!personal()?"signin":matchFinished(m)?"":m.signups?.[uid]?(vrijeBaan35(m)&&roster(m).confirmedWait.some(p=>p.key===uid)?"replace25":""):"join";
   return '<button data-seat-who="'+E(p?.key||"")+'" '+(a?'data-action="'+a+'" data-id="'+E(p?u:m.id)+'"':"disabled")+' aria-label="'+E(n)+'">'+(p?avatarMarkup(personal()?people[u]||{}:{},n):vacancy131())+'<span>'+E(p?(u===uid?"Jij":n.replace(" · Gast","").split(" ")[0]):"Vrij")+'</span></button>'};
- const l=Array.from({length:Math.max(b.seats,rij.length)},(_,i)=>rij[i]),vier=l.length===4;
- return '<div class="wie43'+(vier?"":" veel43")+'">'+(vier?'<span>'+l.slice(0,2).map(een).join("")+'</span><i>tegen</i><span>'+l.slice(2).map(een).join("")+'</span>':l.map(een).join(""))+'</div>'
+ const l=Array.from({length:Math.max(b.seats,rij.length)},(_,i)=>rij[i]),vier=l.length===4,teams=vier&&!geheim&&b.players.length===4;
+ return '<div class="wie43'+(vier?teams?"":" los44":" veel43")+'">'+(teams?'<span>'+l.slice(0,2).map(een).join("")+'</span><i>tegen</i><span>'+l.slice(2).map(een).join("")+'</span>':l.map(een).join(""))+'</div>'
 }
 
 /* wie rijdt, wie neemt ballen mee */
@@ -312,8 +312,4 @@ function praatKnop43(m){
 function praat43(m){
  const s=praters43(m),own=s.find(x=>x.actor===uid)?.flags||[],said=reactions13.map((t,i)=>{const a=s.filter(x=>x.flags.includes(i)).map(x=>x.actor===uid?"jij":nameOf(x.actor));return a.length?'<li><b>'+E(t)+'</b> '+E(names26(a))+'</li>':""}).join("");
  return '<div id="friends13" class="praat43"><div class="chips28">'+reactions13.map((t,i)=>'<button data-action="flag13" data-id="'+E(m.id+"|"+i)+'" aria-pressed="'+own.includes(i)+'">'+E(t)+'</button>').join("")+'</div>'+(said?'<ul>'+said+'</ul>':"")+'</div>'
-}
-function quick28(m){
- const s=Object.values(signals13).filter(x=>x.match===m.id&&people[x.actor]?.active&&m.signups?.[x.actor]),own=s.find(x=>x.actor===uid)?.flags||[],said=reactions13.map((t,i)=>{const a=s.filter(x=>x.flags.includes(i)).map(x=>x.actor===uid?"jij":nameOf(x.actor));return a.length?'<li><b>'+E(t)+'</b> '+E(names26(a))+'</li>':""}).join("");
- return '<details id="friends13" class="talk28" '+(keep13===m.id?"open":"")+'><summary>'+ic28("talk")+'<span><b>Afspreken</b><small>'+(s.length?E(names26(s.map(x=>x.actor===uid?"jij":nameOf(x.actor))))+" "+(s.length>1||s[0].actor===uid?"hebben":"heeft")+" iets laten weten":"Wie rijdt, wie neemt ballen mee?")+'</small></span></summary>'+(said?'<ul>'+said+'</ul>':"")+'<div class="chips28">'+reactions13.map((t,i)=>'<button data-action="flag13" data-id="'+E(m.id+"|"+i)+'" aria-pressed="'+own.includes(i)+'">'+E(t)+'</button>').join("")+'</div></details>'
 }
