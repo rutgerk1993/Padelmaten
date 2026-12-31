@@ -1,5 +1,5 @@
 "use strict";
-/* Het openingsscherm, aanmelden, registreren in drie stappen, en welkom terug na een week */
+/* Het openingsscherm, aanmelden, registreren, en welkom terug na een week */
 
 const startPM=$('welcome27'),panel20=$('progress27'),skip20=$('skip27'),dock27=$('dock27'),body27=$('body27');
 const logo20=painter20('#brand20 canvas'),screen20=painter20('#ink27');
@@ -40,7 +40,7 @@ async function laatLos46(){
 let wissel46=null;
 async function begin46(user){
  const w=wie46();
- if(!user||user.isAnonymous){/* de foto van het openingsscherm alvast klaarzetten */if(!dicht46()&&typeof Image==='function')new Image().src='assets/poster-baan.webp';return}
+ if(!user||user.isAnonymous){/* de baan van het openingsscherm alvast klaarzetten */if(!dicht46()&&typeof Image==='function')for(const x of ['gras47','lijn47h','lijn47v','racket38','schaduw47','bal47'])new Image().src='assets/'+x+'.webp';return}
  if(w&&w.uid!==user.uid)await laatLos46();
  else if(w?.dicht){delete w.dicht;delete w.ander;zetWie46(w)}
  tel46()
@@ -55,7 +55,7 @@ document.addEventListener("pointerdown",()=>{if(geteld46&&Date.now()-geteld46>36
 /* ---------- het scherm ---------- */
 const startStap46=()=>dicht46()?'terug':'welcome';
 const verhuist46=()=>!!migrationProfile?.name||root?.adminUid===uid&&!personal();
-const TERUG46={mail:'welcome',pin:'mail',naam:'pin',login:'welcome',scherm:'welcome',legacy:'forgot'};
+const TERUG46={mail:'welcome',pin:'mail',naam:'pin',login:'welcome',scherm:'welcome',legacy:'forgot',plek:'foto',werkt:'plek',dagen:'werkt',meld:'dagen',klaar:'meld'};
 
 function clear27(){email29='';secret27='';name27='';body27.innerHTML=''}
 
@@ -68,11 +68,11 @@ function fail27(message){
 /* de eerste keer: het logo schuift naar zijn plek en de baan komt tevoorschijn */
 function verschijn46(){
  const van=startPM.querySelector('.mark27'),a=van.getBoundingClientRect(),stil=!motion14()||!van.animate;
- step27='';choice20=true;dock27.hidden=false;startPM.classList.add('ready');page27(startStap46());
+ step27='';choice20=true;dock27.hidden=false;startPM.classList.add('ready');page27(startStap46());const hoog=startPM.querySelector('.in47');
  const naar=body27.querySelector('.logo46'),b=naar?.getBoundingClientRect();if(stil||!b?.width||!a.width)return;
  const tijd={duration:680,easing:'cubic-bezier(.3,.7,.1,1)'},maat=b.width/a.width;
  startPM.classList.add('komt46');
- if(step27==='welcome')startPM.querySelector('.land27').animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],tijd);
+ if(getComputedStyle(startPM.querySelector('.land27')).display!=='none')hoog.animate([{transform:'translate3d(0,-130vh,0) rotate(-50deg)'},{transform:'translate3d(0,14px,0) rotate(5deg)',offset:.62},{transform:'translate3d(0,-5px,0) rotate(-1.5deg)',offset:.82},{transform:'none'}],{duration:1000,delay:120,fill:'backwards',easing:'ease-out'}),startPM.querySelector('.land27').animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],tijd);
  for(const el of [...body27.querySelectorAll('#body27>:not(.kop46,.logo46)'),skip20])el.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:380,delay:260,easing:'ease-out',fill:'backwards'});
  /* het logo staat met zijn midden op de plek; dat telt mee bij het verkleinen */
  van.animate([{translate:'0 0',scale:1},{translate:(b.left+b.width/2-a.left-a.width*(1-maat/2))+'px '+(b.top+b.height/2-a.top-a.height*(1-maat/2))+'px',scale:maat}],{...tijd,fill:'forwards'}).finished.catch(()=>{}).then(()=>startPM.classList.remove('komt46'))
@@ -102,30 +102,34 @@ function page27(step){
  next=t=>'<button type="submit" class="go27">'+t+'</button>',
  vak=h=>'<div class="k46">'+h+'</div>',
  kop=(t,p)=>'<h1>'+t+'</h1>'+(p?'<p>'+p+'</p>':''),
- stap={mail:1,pin:2,naam:3}[step]||0
+ nr=STAPPEN47.indexOf(step),profiel=step==='klaar'||nr>2,geenTerug=['terug','foto'].includes(step),deel=step==='klaar'?100:(nr+1)/8*100,deelWas=vorige==='klaar'?100:(STAPPEN47.indexOf(vorige)+1)/8*100
  let html=step==='welcome'?'<canvas class="logo46" width="940" height="260" role="img" aria-label="PadelMaten"></canvas><p>Samen padellen, zonder geregel.</p>':
-  '<div class="kop46">'+(step==='terug'?'<span></span>':'<button type="button" class="t46" data-to="back" aria-label="Terug">'+pijl31(true)+'</button>')+'<canvas class="logo46" width="940" height="260" role="img" aria-label="PadelMaten"></canvas><span></span></div>'+
-  (stap?'<div class="st46" aria-hidden="true">'+[1,2,3].map(i=>'<u'+(i<=stap?' class="aan46"':'')+'></u>').join('')+'</div><small class="sn46">Stap '+stap+' van 3</small>':'')
+  '<div class="kop46">'+(geenTerug?'<span></span>':'<button type="button" class="t46" data-to="back" aria-label="Terug">'+pijl31(true)+'</button>')+'<canvas class="logo46" width="940" height="260" role="img" aria-label="PadelMaten"></canvas><span></span></div>'+
+  (nr>=0||step==='klaar'?'<div class="balk47" aria-hidden="true"><i style="width:'+deel+'%"></i><b style="left:'+deel+'%"></b></div>'+(nr>=0?'<small class="sn46">'+(nr<3?'Stap '+(nr+1)+' van 3':'Jouw profiel, '+(nr-2)+' van 5')+'</small>':''):'')
  if(step==='welcome')html+=wegZin45()+(ios26()?btn('Zet op je beginscherm','scherm','go27')+'<p class="hint36">Doe dit eerst, dan opent PadelMaten als een app.</p>'+btn('Aanmelden','login'):btn('Aanmelden','login','go27'))+btn('Nieuw hier? Registreren','mail')
  if(step==='scherm')html+=kop('Op je beginscherm')+vak(stappen36())+'<p>Daarna open je PadelMaten met het nieuwe icoon en meld je je daar aan.</p>'+btn('Doorgaan zonder icoon','welcome')
  if(step==='mail')html+=kop('Wat is je <span class="heel46">e-mailadres?</span>',verhuist?'Er staat al een profiel op deze telefoon. Maak het hier af en je houdt je avonden.':'Hiermee meld je je aan.')+'<form id="form27" novalidate>'+vak(mailVak46(true))+next('Verder')+'</form>'+btn(verhuist?'Google koppelen':'Verder met Google',verhuist?'link':'google')+btn('Ik heb al een account','login','x46')
  if(step==='pin')html+=kop('Kies een pincode','Zes cijfers die je goed onthoudt.')+'<form id="form27" novalidate>'+vak('<input type="hidden" name="email" autocomplete="username" value="'+E(email29)+'">'+pinVak46('pin','Pincode','new-password')+pinVak46('confirmPin','Nog een keer','new-password'))+next('Verder')+'</form>'
- if(step==='naam')html+=kop('Hoe heet je?','Zo zien je maten je in de planning.')+'<form id="form27" novalidate>'+vak('<label for="naam46">Je naam of bijnaam</label><input id="naam46" class="veld46" name="name" maxlength="40" autocomplete="name" value="'+E(name27||oud)+'" required>')+(verhuist?'':'<div class="k46 let46">'+ic28('check',28)+'<p>De beheerder laat je daarna toe. Dan kun je meteen je dagen kiezen.</p></div>')+next(verhuist?'Klaar':'Vraag toegang')+'</form>'
+ if(step==='naam')html+=kop('Hoe heet je?','Zo zien je maten je in de planning.')+'<form id="form27" novalidate>'+vak('<label for="naam46">Je naam of bijnaam</label><input id="naam46" class="veld46" name="name" maxlength="40" autocomplete="name" value="'+E(name27||oud)+'" required>')+(verhuist?'':'<div class="k46 let46">'+ic28('check',28)+'<p>De beheerder laat je daarna toe. Maak intussen alvast je profiel af.</p></div>')+next(verhuist?'Klaar':'Vraag toegang')+'</form>'
  if(step==='login')html+=kop('Aanmelden','Vul je e-mailadres en pincode in.')+'<form id="form27" novalidate>'+vak(mailVak46(false)+pinVak46('pin','Pincode','current-password'))+next('Aanmelden')+'</form>'+btn('Verder met Google','google')+btn('Pincode vergeten?','forgot','x46')+btn('Nieuw hier? Registreren','mail','x46 grijs46')
  if(step==='legacy')html+=kop('Oude loginnaam','Gebruik je eerste loginnaam en pincode. Koppel daarna je e-mailadres in je profiel.')+'<form id="form27" novalidate>'+vak('<label for="naam46">Loginnaam</label><input id="naam46" class="veld46" name="name" maxlength="40" autocomplete="username" value="'+E(rememberedName())+'" required>'+pinVak46('pin','Pincode','current-password'))+next('Aanmelden')+'</form>'
  if(step==='terug')html+=(w.foto?'<img class="foto46" src="'+E(w.foto)+'" alt="" referrerpolicy="no-referrer">':'<span class="foto46" aria-hidden="true">'+E((w.naam||'P').trim().slice(0,1).toUpperCase())+'</span>')+'<div class="mid46">'+kop('Hoi '+E((w.naam||'').split(' ')[0]||'daar'),'Je was er even niet. '+(w.pin?'Vul je pincode in.':'Meld je weer aan met Google.'))+'</div>'+
   (w.pin?'<form id="form27" novalidate>'+vak(pinVak46('pin','Pincode','current-password'))+next('Aanmelden')+'</form>':'')+(w.google||!w.pin?btn('Verder met Google','google',w.pin?'s46':'go27'):'')+(w.pin?btn('Pincode vergeten?','forgot','x46'):'')+btn('Ik ben iemand anders','ander','x46 grijs46')
  if(step==='forgot')html+=kop('Pincode vergeten?','Je krijgt een mail met een link. Daarmee kies je een nieuwe pincode van zes cijfers.')+'<form id="form27" novalidate>'+vak(mailVak46(false))+next('Stuur de link')+'</form>'+btn('Verder met Google','google')+btn('Oude loginnaam gebruiken','legacy','x46 grijs46')
  if(step==='sent')html+=kop('Kijk in je mail','We hebben een link gestuurd naar <b>'+E(email29)+'</b>. Kies daar zes cijfers, ook als er wachtwoord staat.')+vak('<p>Geen mail? Kijk bij je ongewenste mail. Of controleer of dit het adres van je account is.</p>')+btn('Naar aanmelden',w?'terug':'login','go27')+btn('Ander adres','forgot')
+ if(profiel)html+=stapHtml47(step,{kop,vak})
  body27.innerHTML=html+'<div role="alert" id="error27"></div>'
- $('form27')?.querySelector('.go27').before($('error27'))
- body27.querySelector('.logo46')?.getContext('2d')?.drawImage?.($('ink27'),0,0)
+ body27.querySelector('.go27')?.before($('error27'))
+ for(const l of body27.querySelectorAll('.logo46'))if(l.getContext?.('2d')?.setTransform)painter20(l)(3)
+ if(profiel)naStap47(step)
+ plaats47()
  body27.querySelectorAll('.vak46 input').forEach(tekenPin46)
  if(vorige&&motion14()&&body27.animate){
   const terug=TERUG46[vorige]===step||step==='welcome'
   if(step==='welcome'||vorige==='welcome')body27.animate([{opacity:0,translate:'0 26px'},{opacity:1,translate:'0 0'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})
-  else for(const el of body27.children)if(!el.matches('.kop46,.st46'))el.animate([{opacity:0,translate:(terug?-26:26)+'px 0'},{opacity:1,translate:'0 0'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'})
-  if(stap)body27.querySelectorAll('.st46 u')[stap-1]?.animate([{backgroundSize:'0 100%'},{backgroundSize:'100% 100%'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})
+  else for(const el of body27.children)if(!el.matches('.kop46,.balk47'))el.animate([{opacity:0,translate:(terug?-26:26)+'px 0'},{opacity:1,translate:'0 0'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'})
+  /* het balletje rolt mee naar de volgende stap */
+  const balk=body27.querySelector('.balk47');if(balk&&deelWas>=0&&deelWas!==deel){const o={duration:620,easing:'cubic-bezier(.4,0,.2,1)'},d=(deel-deelWas)*3.2;balk.firstChild.animate([{width:deelWas+'%'},{width:deel+'%'}],o);balk.lastChild.animate([{left:deelWas+'%',transform:'rotate('+-d+'deg)'},{translate:'0 -13px',offset:.28},{translate:'0 0',offset:.55},{translate:'0 -5px',offset:.72},{left:deel+'%',transform:'none',translate:'0 0'}],o)}
  }
  /* bij het openen niet meteen het toetsenbord erbij */
  const veld=vorige&&[...body27.querySelectorAll('.veld46,.vak46 input')].find(x=>!x.value)||(vorige&&body27.querySelector('.veld46')),focus=veld||body27.querySelector('h1')||(vorige&&body27.querySelector('button'))
@@ -157,7 +161,9 @@ async function registreer46(name){
   if(e.code==='auth/email-already-in-use'||e.code==='auth/credential-already-in-use'){authMode='login';page27('login');throw Error('Dit e-mailadres heeft al een account. Vul je pincode in om je aan te melden.')}
   throw e
  }
- location.reload();await klaar46()
+ /* wie al een profiel had gaat meteen door; een nieuwe speler maakt zijn profiel af terwijl hij wacht */
+ if(oud||(await memberRef().get()).exists){location.reload();await klaar46()}
+ tel46();listenSubs();page27('foto')
 }
 
 function stuur46(form){
@@ -178,6 +184,7 @@ function stuur46(form){
 
 function terug46(){
  if(step27==='naam'&&personal())return location.reload()
+ if(step27==='foto')return
  if(step27==='welcome'){pmEnter(true);return}
  if(step27==='terug')return
  page27(step27==='forgot'||step27==='sent'?(dicht46()?'terug':'login'):TERUG46[step27]||'welcome')
@@ -214,3 +221,12 @@ for(const s of ['focusin','focusout'])body27.addEventListener(s,e=>{if(e.target.
 body27.addEventListener('click',e=>{if(e.target.parentElement?.classList.contains('vak46'))e.target.setSelectionRange?.(6,6)});
 skip20.onclick=()=>pmEnter(true);
 startPM.addEventListener('cancel',e=>{e.preventDefault();if(choice20&&!busy27)terug46()});
+
+/* ---------- hooghouden: het racket en de bal passen zich aan de vrije ruimte aan ---------- */
+function plaats47(){
+ const land=startPM.querySelector('.land27'),r=land?.getBoundingClientRect?.();if(!r?.height)return;
+ const d=dock27.getBoundingClientRect(),naast=innerWidth>=900&&innerWidth>innerHeight,w=naast?d.left:innerWidth,h=naast?innerHeight:Math.max(120,Math.min(innerHeight,d.top+24)),klein=!naast&&startPM.classList.contains('form27');
+ const s=Math.max(.34,Math.min(naast?1.75:1.7,w/(naast?400:365),(h+(klein?170:34))/500)),y=klein?h*.52:Math.max(150*s,h*.5-34*s);
+ for(const [k,v] of [['--x',w/2+'px'],['--y',y+'px'],['--s',s]])land.style.setProperty(k,v)
+}
+window.addEventListener('resize',()=>{if(startPM.open&&startPM.classList.contains('ready'))plaats47()});

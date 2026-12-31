@@ -175,7 +175,7 @@ function prefsForm25(){
  '<fieldset class="box26"><legend>Avonden per week</legend><p>Hoe vaak wil je hooguit spelen? Daarboven kom je op de reservelijst.</p>'+seg("max",[[7,"Onbeperkt","wide26"],...[1,2,3,4,5].map(n=>[n,n]),...(p.max===6?[[6,6]]:[])],p.max)+
  '<label class="sw26"><input type="checkbox" name="rest" '+(p.rest?"checked":"")+'><b>Rustdag ertussen<small>Niet twee dagen achter elkaar spelen</small></b><i></i></label></fieldset>'+
  '<fieldset class="box26"><legend>Speelhand</legend><p>Handig bij het indelen van de teams.</p>'+seg("hand",[["left","Links"],["","Geen voorkeur","wide26"],["right","Rechts"]],p.hand)+'</fieldset>'+
- '<fieldset class="box26"><legend>Kant van de baan</legend><p>Waar sta je het liefst?</p><svg class="half26" viewBox="0 0 210 122" aria-hidden="true"><path class="l" d="M15 14H105V116H15A12 12 0 0 1 3 104V26A12 12 0 0 1 15 14Z"/><path class="r" d="M105 14H195A12 12 0 0 1 207 26V104A12 12 0 0 1 195 116H105Z"/><path class="lijn45" d="M3 82H207M105 14V82"/><path class="net45" d="M0 9H210M4 3V16M206 3V16"/></svg>'+seg("side",[["left","Links"],["both","Beide"],["right","Rechts"],["","Geen voorkeur","wide26"]],p.side)+'</fieldset>'+
+ '<fieldset class="box26"><legend>Kant van de baan</legend><p>Waar sta je het liefst?</p><div class="baan47" id="plekbaan47"></div>'+seg("side",[["left","Links"],["both","Beide"],["right","Rechts"],["","Geen voorkeur","wide26"]],p.side)+'</fieldset>'+
  '<button class="wide">Voorkeuren opslaan</button></form>'
 }
 

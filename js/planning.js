@@ -10,7 +10,7 @@ function month10(guest=false){
   const d=shift(start,i),gone=d<now||d>last;if(gone)return '<span class="gone28"></span>';
   const m=matchAt(d),r=m?roster(m):null,cap=m&&seatCount24(m),k=guest?"":r?.wait.some(p=>p.key===uid&&!p.maybe)?"reserve":calendarKind(d),first=d.slice(8)==="01";
   if(k==="reserve")res=true;
-  return '<button class="datebtn '+(d===now?"today14 ":"")+(r?.all.length||k?"":"leeg32 ")+E(k)+" "+(r&&r.players.length===cap?"complete25":r&&r.players.length===cap-1?"near13":"")+(sel===d?" dayselected":"")+(m?.booker?" geboekt43":"")+'" aria-label="'+E(dt(d))+', '+(r?r.players.length+" van "+cap+" spelers, "+r.wait.length+" reserves":"geen inschrijvingen")+(k==="yes"?", ik kan":k==="maybe"?", misschien":k==="reserve"?", reserve":"")+(m?.booker?", geboekt":"")+'" data-action="'+(guest?"guestday":"availability")+'" data-id="'+d+'">'+(first?'<em>'+E(dt(d,{month:"short"}).replace(".",""))+'</em>':"")+'<b>'+Number(d.slice(8))+'</b>'+(r?.players.length&&!(m.booker&&r.players.length>=cap)?vol32(r.players.length,cap):"")+'</button>'}).join("");
+  return '<button class="datebtn '+(d===now?"today14 ":"")+(r?.all.length||k?"":"leeg32 ")+E(k)+" "+(r&&r.players.length===cap?"complete25":r&&r.players.length===cap-1?"near13":"")+(sel===d?" dayselected":"")+(m?.booker?" geboekt43":"")+'" aria-label="'+E(dt(d))+', '+(r?r.players.length+" van "+cap+" spelers, "+r.wait.length+" reserves":"geen inschrijvingen")+(k==="yes"?", ik kan":k==="maybe"?", misschien":k==="reserve"?", reserve":"")+(m?.booker?", geboekt":"")+'" data-action="'+(guest?"guestday":"availability")+'" data-id="'+d+'">'+(first?'<em>'+E(dt(d,{month:"short"}).replace(".",""))+'</em>':"")+'<b>'+Number(d.slice(8))+'</b>'+(r?.players.length&&!(m.booker&&r.players.length>=cap)?vol32(r.players.length,cap):"")+(m?dagWie47(m,r,cap):"")+'</button>'}).join("");
  const uitleg=!guest&&paint!=="view"?'<span>Kies nu de dagen: tik of sleep.</span>':'<span>'+vol32(2,4)+'Spelers</span><span>'+vol32(4,4)+'Compleet</span><span><i class="geb43"></i>Geboekt</span>'+(res?'<span><i class="res"></i>Reserve</span>':"");
  return '<h1 class="titel31">'+E(title)+'</h1><section class="panel cal28"><div class="calendar10">'+["Ma","Di","Wo","Do","Vr","Za","Zo"].map(x=>'<div class="calendarhead">'+x+'</div>').join("")+cellen+'</div><p class="key28">'+uitleg+'</p>'+antwoord32(guest)+'</section>'
 }
@@ -28,7 +28,7 @@ function routes13(b,m){return '<div class="tools13">'+(bookedFor(m,uid)?'<button
 
 function calendar13(guest=false){
  const d=(guest?guestDay:selectedDay)||today(),m=matchAt(d),cal=month10(guest),kop=cal.indexOf("</h1>")+5;
- return cal.slice(0,kop)+'<div class="plan28">'+cal.slice(kop)+'<div class="planSide28">'+summary20(d,m)+(guest?B("Aanmelden om mee te doen","signin","","wide"):(legacyChoices().length?B("Oude keuzes omzetten","migratechoices","","quiet10"):""))+'</div></div>'
+ return cal.slice(0,kop)+'<div class="plan28">'+cal.slice(kop)+'<div class="planSide28">'+(naastHtml47(d,m,guest)||summary20(d,m))+(guest?B("Aanmelden om mee te doen","signin","","wide"):(legacyChoices().length?B("Oude keuzes omzetten","migratechoices","","quiet10"):""))+'</div></div>'
 }
 
 function planning(){return calendar13()}

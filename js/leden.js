@@ -43,20 +43,21 @@ async function wachtSpiegel45(){spiegel45();for(let i=0;i<50&&!Object.values(mir
 const straks45=()=>robotGoogle45()?"over een minuut":"over een half uur";
 
 /* ---------- databaseregels: staan de goede in Firebase? ---------- */
-let regels45=null;
+let regels45=null,regelsBasis47=true;
 const REGELS_PAGINA="https://console.firebase.google.com/project/padelmaten/firestore/rules";
 
 async function kijkRegels45(){
  if(!online||!admin()||!active())return;
- try{await groupRef.collection("regels").doc("45").get();regels45=true}catch(e){if(e?.code==="permission-denied")regels45=false}
+ const staat=async v=>{try{await groupRef.collection("regels").doc(v).get();return true}catch(e){if(e?.code==="permission-denied")return false;throw e}};
+ try{const goed=await staat("47");regelsBasis47=goed||await staat("45");regels45=goed}catch{}
  render()
 }
 
-function regelsRij45(){return row28("gear","Databaseregels",regels45===null?"Nog niet gecontroleerd":regels45?"Bij, versie 45":"Let op: er staan oude regels in Firebase","regels45")}
+function regelsRij45(){return row28("gear","Databaseregels",regels45===null?"Nog niet gecontroleerd":regels45?"Bij, versie 47":"Let op: er staan oude regels in Firebase","regels45")}
 
 function regelsVenster45(){
  modal('<div class="ruim45">'+head("Databaseregels")+(regels45?'<p>De goede regels staan in Firebase. Je hoeft niets te doen.</p>'+B("Sluiten","close","","main28"):
- '<p>In Firebase staan nog oude regels. Daardoor werken sommige knoppen niet, zoals nieuwe spelers toelaten.</p><ol class="stappen30"><li>Open het bestand met de regels dat je van Claude kreeg en kopieer alles.</li><li>Open Firebase met de knop hieronder.</li><li>Haal de oude tekst weg, plak de nieuwe en klik op <b>Publiceren</b>.</li></ol><a class="biglink" href="'+REGELS_PAGINA+'" target="_blank" rel="noopener">Firebase openen</a>'+B("Opnieuw controleren","kijk45","","text28"))+'</div>')
+ '<p>In Firebase staan nog oude regels. '+(regelsBasis47?'De app werkt gewoon, maar de foto en avonden van een nieuwe speler gaan nog niet mee met zijn aanvraag.':'Daardoor werken sommige knoppen niet, zoals nieuwe spelers toelaten.')+'</p><ol class="stappen30"><li>Open het bestand met de regels dat je van Claude kreeg en kopieer alles.</li><li>Open Firebase met de knop hieronder.</li><li>Haal de oude tekst weg, plak de nieuwe en klik op <b>Publiceren</b>.</li></ol><a class="biglink" href="'+REGELS_PAGINA+'" target="_blank" rel="noopener">Firebase openen</a>'+B("Opnieuw controleren","kijk45","","text28"))+'</div>')
 }
 
 /* ---------- erbij komen: eerst vragen ---------- */
@@ -80,8 +81,7 @@ async function vraagToegang45(name){
  name=normalizedName(name);const leden=mapActief45(await groupRef.collection("publicPlayers").get());
  if(localNameConflict(nameKey(name),uid)||leden.some(p=>{try{return nameKey(p.name)===nameKey(name)}catch{return false}}))throw Error("Deze naam is al in gebruik. Kies een andere naam, bijvoorbeeld met je achternaam erbij.");
  if(!aanvraag45&&maxLeden45()&&leden.length>=maxLeden45()){vol45=true;throw Error("De groep zit vol. Vraag de beheerder of er plek is.")}
- const photo=googleAvatar();
- try{await groupRef.collection("aanvragen").doc(uid).set({naam:name,at:serverTime(),stand:"wacht",...(photo?{photo}:{})})}
+ try{await schrijfAanvraag47(name)}
  catch(e){throw e?.code==="permission-denied"?Error("Aanmelden lukt nu niet. Vraag de beheerder om de databaseregels bij te werken."):e}
  naamOpen45=false;seintje45();return "vraag"
 }
@@ -90,7 +90,7 @@ function wachtScherm45(){
  const a=aanvraag45,naam=a?.naam||(authUser?.displayName||"").slice(0,40),fout=profileError10(),veld=(knop,uitleg)=>'<form id="nameform" class="naam45"><label for="nameInput">Je naam of bijnaam</label><input id="nameInput" name="name" maxlength="40" autocomplete="name" value="'+E(naam)+'" required><button class="main28">'+knop+'</button><small>'+uitleg+'</small></form>'+(fout&&!a?'<p class="alert">'+E(fout)+'</p>':"");
  const weg=B("Uitloggen","logout","","text28");
  if(a?.stand==="nee")return '<section class="panel wacht45"><h2>Niet toegelaten</h2><p>De beheerder heeft je aanvraag niet geaccepteerd. Klopt dat niet? Vraag het dan even na.</p>'+weg+'</section>';
- if(a&&!naamOpen45)return '<section class="panel wacht45"><h2>Je aanvraag is verstuurd</h2><p>De beheerder laat je toe als <b>'+E(a.naam)+'</b>. Daarna opent de planning vanzelf.</p>'+B("App de beheerder","app45","","main28 wa28")+B("Naam aanpassen","naam45","","text28")+weg+'</section>';
+ if(a&&!naamOpen45)return '<section class="panel wacht45"><h2>Je aanvraag is verstuurd</h2><p>De beheerder laat je toe als <b>'+E(a.naam)+'</b>. Daarna opent de planning vanzelf.</p>'+(profiel47().af?"":B("Maak je profiel af","profiel47","","main28"))+B("App de beheerder","app45","",profiel47().af?"main28 wa28":"soft28 wide")+B("Naam aanpassen","naam45","","text28")+weg+'</section>';
  if(!a&&vol45)return '<section class="panel wacht45"><h2>De groep zit vol</h2><p>Er kunnen nu geen spelers meer bij. Vraag de beheerder of er plek komt.</p>'+weg+'</section>';
  return '<section class="panel wacht45"><h2>'+(a?"Naam aanpassen":"Meedoen met deze groep")+'</h2>'+(a?"":'<p>Vul je naam in. De beheerder laat je daarna toe.</p>')+veld(a?"Opslaan":"Vraag toegang","Kies een naam die je maten herkennen.")+(a?"":weg)+'</section>'
 }
@@ -102,10 +102,14 @@ function aanvraagBalk45(){
 
 function aanvraagLijst45(){
  const w=wachtend45(),nee=admin()?Object.entries(aanvragen45).filter(([,a])=>a.stand==="nee"):[],max=maxLeden45(),n=Object.values(people).filter(p=>p.active&&p.name).length;
- return (w.length?'<section class="list28"><h3>Wil meedoen</h3>'+w.map(([k,a])=>'<div class="vraag45">'+avatarMarkup({name:a.naam,photo:a.photo||""},a.naam)+'<b>'+E(a.naam)+'</b><div>'+B("Toelaten","laatToe45",k,"main28")+B("Weigeren","weiger45",k,"soft28 red28")+'</div></div>').join("")+'</section>':"")+
+ return (w.length?'<section class="list28"><h3>Wil meedoen</h3>'+w.map(([k,a])=>'<div class="vraag45">'+gezicht47(a)+'<b>'+E(a.naam)+(over47(a)?'<small>'+E(over47(a))+'</small>':"")+'</b><div>'+B("Toelaten","laatToe45",k,"main28")+B("Weigeren","weiger45",k,"soft28 red28")+'</div></div>').join("")+'</section>':"")+
  (max?'<p class="tel45">'+n+" van "+max+' plekken bezet. Je past dit aan bij Groepsinstellingen.</p>':"")+
  (nee.length?'<details class="fold28"><summary>Geweigerd ('+nee.length+')</summary>'+nee.map(([k,a])=>'<div class="nee45"><b>'+E(a.naam)+'</b>'+B("Toch toelaten","laatToe45",k,"soft28")+B("Wissen","wis45",k,"text28")+'</div>').join("")+'</details>':"")
 }
+
+/* wat een nieuwe speler alvast heeft ingevuld */
+function gezicht47(a){const f=schoon47(a.profiel).foto;return f?'<span class="avatar"><img src="'+E(f)+'" alt=""></span>':avatarMarkup({name:a.naam,photo:a.photo||""},a.naam)}
+function over47(a){const p=schoon47(a.profiel),n=(p.dagen||[]).filter(d=>d>=today()).length;return [p.stijl,{left:"links",right:"rechts",both:"beide kanten"}[p.kant],n&&"kan op "+n+(n===1?" avond":" avonden")].filter(Boolean).join(", ")}
 
 async function laatToe45(id,anders){
  if(!admin())return;const a=aanvragen45[id];if(!a)throw Error("Deze aanvraag is er niet meer.");
@@ -117,7 +121,7 @@ async function laatToe45(id,anders){
   const [ps,cs,vs]=await Promise.all([tx.get(speler),tx.get(claim),tx.get(vraag)]);bezet=cs.exists&&cs.data().uid!==id;if(bezet)return;
   if(ps.exists||!vs.exists)throw Error("Deze aanvraag is al afgehandeld.");
   const photo=photoSafe(vs.data().photo||"");
-  tx.set(speler,{name,nameKey:key,active:true,availability:{},...(photo?{photo}:{})});if(!cs.exists)tx.set(claim,{uid:id});tx.delete(vraag)
+  tx.set(speler,{name,nameKey:key,active:true,availability:{},...(photo?{photo}:{})});if(!cs.exists)tx.set(claim,{uid:id});if(vs.data().profiel)tx.update(vraag,{stand:"ja"});else tx.delete(vraag)
  });
  if(bezet)return naamVenster45(id,name);
  if($("modal").open)$("modal").close();delete aanvragen45[id];notice(name+" hoort er nu bij.");gewijzigd45()

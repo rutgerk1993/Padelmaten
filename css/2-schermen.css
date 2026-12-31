@@ -88,7 +88,7 @@
 #view .plan28 .calendar10 button.datebtn.yes .dots14{color:white}
 #view .plan28 .calendar10 button.datebtn.maybe{background:#ffd9bc;color:#382332;border-color:#edbd9e}
 #view .planSide28 h3{margin:0}
-@media(max-width:849px){#view .planSide28 h3{display:none}#view .planSide28{padding:0}}
+@media(max-width:849px){#view .planSide28{padding:0}}
 
 /*Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 

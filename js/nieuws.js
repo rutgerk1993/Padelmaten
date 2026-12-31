@@ -2,6 +2,10 @@
 /* Wat is er nieuw? Na een update één venster met alles wat je hebt gemist. Terug te lezen in je profiel.
    Zet hier bij een nieuwe versie alleen neer wat spelers merken. Staat een versie er niet bij, dan komt er geen venster. */
 const NIEUWS46=[
+ {v:47,op:"2026-12-31T15:00:00+01:00",punten:[
+  ["bell","Meldingen blijven aan","Eén keer aanzetten is genoeg, ook als je opnieuw inlogt op deze telefoon."],
+  ["ball","Jouw plek op de baan","Kies je kant en je speelstijl, en zie meteen waar je staat.","speel25"],
+  ["cal","Fijner op je computer en tablet","Het menu staat links en je ziet de avond naast de kalender."]]},
  {v:46,op:"2026-12-31T12:00:00+01:00",punten:[
   ["key","Na een week je pincode","Zeven dagen niet geopend? Dan meld je je één keer opnieuw aan. Je meldingen blijven komen."],
   ["book","Lees wat er nieuw is","Na een update zie je het hier. Teruglezen kan altijd in je profiel."]]},

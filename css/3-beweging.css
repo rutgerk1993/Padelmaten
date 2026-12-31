@@ -99,9 +99,6 @@ html[data-theme=dark] #view .seg26 input:checked+span{background:#5b4262}
 #view .sw26 i{flex:none;width:50px;height:30px;border-radius:20px;background:var(--l26);position:relative;transition:background .2s}
 #view .sw26 i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .22s}
 #view .sw26 input:checked~i{background:#9a5fc0}#view .sw26 input:checked~i:after{transform:translateX(20px)}
-#view .half26{display:block;width:100%;max-width:210px;margin:0 auto 14px}
-#view .half26 .l,#view .half26 .r{fill:#7a5288;transition:fill .25s}
-#view fieldset:has([value=left]:checked) .half26 .l,#view fieldset:has([value=right]:checked) .half26 .r,#view fieldset:has([value=both]:checked) .half26 :is(.l,.r){fill:#d4f45a}
 /* clubs in de buurt */
 #view .near26{color:var(--ink26)}
 #view .near26 .top26{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
@@ -223,7 +220,6 @@ html .topbar .topactions .headeravatar101{background:var(--cta27);color:var(--on
 #view .seg26 input:checked+span,
 #view .pref26 .roles26 input:checked+span{border-color:var(--ink26);background:var(--s26);box-shadow:inset 0 0 0 1px var(--ink26)}
 #view .sw26 input:checked~i{background:var(--ink26)}
-#view .half26 rect{fill:#2f6275}
 #view .pref26 input:focus-visible+span,#view .seg26 input:focus-visible+span,.bk27 :is(input,select):focus-visible{outline-color:#a98aa8}
 /* banenradar */
 #view .find26 .town26:focus{outline-color:#1d191e33;border-color:var(--ink26)}
@@ -240,7 +236,6 @@ html .topbar .topactions .headeravatar101{background:var(--cta27);color:var(--on
 .bk27 .buttons33 button{background:var(--s26)!important;border:1px solid var(--l26)!important}
 .bk27 .foot27 .dialogfoot:disabled{background:var(--soft26)!important;color:var(--mut26)!important}
 html .topbar,html[data-theme=light] .topbar{background:#f7f3f0!important}
-#view .half26 rect.l,#view .half26 rect.r{fill:#2f6275}
 #view .pro26 .id26 :is(.edit131,button)>span:last-child:not(.avatar){background:var(--s26)!important;color:var(--ink26)!important;border:1px solid var(--l26)!important}
 #view .quietEvening25:not(.fullEvening25) .count25,
 html[data-theme=light] .topbar .topinner{background:#f7f3f0!important}

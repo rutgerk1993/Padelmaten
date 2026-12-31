@@ -17,7 +17,7 @@ async function initMessaging(){if(messaging)return messaging;await loadScript("h
 
 async function registerPush(){const key=window.PADEL_PUSH_CONFIG?.vapidKey;if(!key)throw Error("De beheerder moet pushmeldingen nog instellen.");await initMessaging();let reg=await navigator.serviceWorker.register("./firebase-messaging-sw.js",{scope:"./"});let token=await messaging.getToken({vapidKey:key,serviceWorkerRegistration:reg});if(!token)throw Error("Meldingen registreren is mislukt.");await pushRef().set({token,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});pushStatus="on"}
 
-async function updatePushStatusStap1(){if(!online||!personal()||!root)return;try{let s=await pushRef().get();pushStatus=s.exists&&"Notification" in window&&Notification.permission==="granted"?"on":"off";if(s.exists&&window.PADEL_PUSH_CONFIG?.vapidKey&&"Notification" in window&&Notification.permission==="granted"){try{await registerPush()}catch{pushStatus="off"}}if(tab==="me")render()}catch{pushStatus="off"}}
+async function updatePushStatusStap1(){if(!online||!personal()||!root)return;try{let s=await pushRef().get();if(!s.exists&&await herstelPush47())return;pushStatus=s.exists&&"Notification" in window&&Notification.permission==="granted"?"on":"off";if(s.exists&&window.PADEL_PUSH_CONFIG?.vapidKey&&"Notification" in window&&Notification.permission==="granted"){try{await registerPush()}catch{pushStatus="off"}}if(tab==="me")render()}catch{pushStatus="off"}}
 
 async function updatePushStatus(){await wissel46;await updatePushStatusStap1();bell26();nudge26()}
 
@@ -27,7 +27,15 @@ async function enablePush(){await enablePushStap1();if($("modal").open)$("modal"
 
 async function removePushRegistration(){if(!online||!personal()||!root)return;await pushRef().delete();if(messaging)try{await messaging.deleteToken()}catch{}}
 
-async function disablePush(){await removePushRegistration();pushStatus="off";notice("Meldingen uitgeschakeld.")}
+/* één keer aanzetten is genoeg: na uitloggen en weer inloggen gaan ze op dit toestel vanzelf weer aan */
+function onthoudPush47(){try{if(pushStatus==="on")localStorage.setItem("pm-push47",uid);else if(localStorage.getItem("pm-push47")===uid)localStorage.removeItem("pm-push47")}catch{}}
+async function herstelPush47(){
+ let u="";try{u=localStorage.getItem("pm-push47")||""}catch{}
+ if(u!==uid||!active()||!window.PADEL_PUSH_CONFIG?.vapidKey||!("Notification" in window)||Notification.permission!=="granted")return false;
+ try{await registerPush();if(tab==="me")render();return true}catch{return false}
+}
+
+async function disablePush(){try{localStorage.removeItem("pm-push47")}catch{}await removePushRegistration();pushStatus="off";notice("Meldingen uitgeschakeld.")}
 
 function feedRows(){
  let last="";return Object.entries(feed).sort((a,b)=>stamp(b[1].createdAt)-stamp(a[1].createdAt)).map(([id,f])=>{

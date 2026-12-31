@@ -19,8 +19,8 @@ test('de nieuwtjes staan van nieuw naar oud, met een bestaand icoon en zonder te
 });
 test('wie iets miste krijgt alles sinds die versie, wie nieuw is niets',async t=>{
  const e=await maak46(t);const n=()=>e('gemist46().map(x=>x.v).join()');
- e(`authUser={uid,metadata:{creationTime:'Mon, 01 Dec 2025 10:00:00 GMT'}}`);assert.equal(n(),'46,45');
- e(`kast[nieuwSleutel46()]='41'`);assert.equal(n(),'46,45,44,43');
+ e(`authUser={uid,metadata:{creationTime:'Mon, 01 Dec 2025 10:00:00 GMT'}}`);assert.equal(n(),'47,46,45');
+ e(`kast[nieuwSleutel46()]='41'`);assert.equal(n(),'47,46,45,44,43');
  e(`delete kast[nieuwSleutel46()];authUser.metadata.creationTime='Fri, 01 Jan 2027 10:00:00 GMT'`);assert.equal(n(),'');
 });
 test('pas na zeven volle dagen opnieuw aanmelden',async t=>{

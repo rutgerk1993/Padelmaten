@@ -30,7 +30,7 @@ async function googleLogin(mode,wie){if(!online)throw Error("Gebruik de groepsli
  authUser=result.user;uid=authUser.uid;await authUser.getIdToken(true);try{await ensureProfile(link&&migrationProfile?.name?migrationProfile.name:authUser.displayName||"")}catch(e){try{sessionStorage.setItem("padel-profile-error",e.message||"Kies een unieke naam.")}catch{}}location.reload()}
  catch(e){throw friendlyAuth(e)}}
 
-async function logout(){forget33();if(!online)return;try{if(!removedAccount101)await removePushRegistration()}catch(e){throw Error("Uitschrijven van meldingen is niet gelukt; probeer opnieuw.")}await wisStand();zetWie46(null);try{localStorage.removeItem("pm-open46")}catch{}await firebase.auth().signOut();location.reload()}
+async function logout(){forget33();if(!online)return;try{if(!removedAccount101){onthoudPush47();await removePushRegistration()}}catch(e){throw Error("Uitschrijven van meldingen is niet gelukt; probeer opnieuw.")}await wisStand();zetWie46(null);try{localStorage.removeItem("pm-open46")}catch{}await firebase.auth().signOut();location.reload()}
 
 function hasGoogle31(){return !!authUser?.providerData?.some(p=>p.providerId==='google.com')}
 
@@ -52,9 +52,10 @@ async function setGoogle31(u,f){
  return 'Je nieuwe pincode is opgeslagen. Je kunt Google blijven gebruiken.'
 }
 
+/* het logo wordt altijd op precies het aantal beeldpunten van de plek getekend, dan blijft het overal scherp */
 function painter20(selector){
 let dark=false
-const canvas=document.querySelector(selector),g=canvas.getContext('2d'),cream='#fff7eb',ink='#301723'
+const canvas=typeof selector==='string'?document.querySelector(selector):selector,g=canvas.getContext('2d'),cream='#fff7eb',ink='#301723'
 function dot(x,y,r,f){g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function path(d,f){g.fillStyle=f;g.fill(new Path2D(d),'evenodd')}
 function ease(t){return (1-Math.cos(Math.PI*Math.min(1,Math.max(0,t))))/2}
@@ -106,8 +107,17 @@ sq+=.13*Math.max(0,1-Math.abs(u)/.033)
 g.globalAlpha=ease(t/.14);ball(bx,by,r,spin,sq);g.globalAlpha=1
 }
 
-return t=>{dark=selector!=="#ink27"&&(document.documentElement.getAttribute("data-theme")==="dark");g.clearRect(0,0,940,260);render(t,dark?'#d3a5ec':'#533356',dark?'#efc5ff':'#e1b5f6')}
+return t=>{dark=selector==="#brand20 canvas"&&(document.documentElement.getAttribute("data-theme")==="dark");maat47(canvas,g);g.clearRect(0,0,940,260);render(t,dark?'#d3a5ec':'#533356',dark?'#efc5ff':'#e1b5f6')}
 }
+
+function maat47(canvas,g){
+ const breed=canvas.clientWidth||0,px=Math.min(1880,Math.max(300,Math.round((breed||313)*Math.min(4,window.devicePixelRatio||1)))),h=Math.round(px*260/940);
+ if(canvas.width!==px||canvas.height!==h){canvas.width=px;canvas.height=h}
+ g.setTransform(px/940,0,0,h/260,0,0)
+}
+/* ander scherm of andere zoom: opnieuw tekenen */
+let logoKlok47=0;
+window.addEventListener('resize',()=>{clearTimeout(logoKlok47);logoKlok47=setTimeout(()=>{if(booting30)return;logo20(3);if(startPM.open)for(const l of body27.querySelectorAll('.logo46'))painter20(l)(3)},180)});
 
 function address29(value){
  const mail=String(value||'').trim().toLowerCase()
@@ -263,6 +273,7 @@ async function pmEnter(guest,kort=false){
  }
  }catch{}finally{startPM.close();startPM.style.removeProperty('background');for(const x of startPM.getAnimations({subtree:true}))x.animationName||x.cancel();clear27();dock27.inert=false;leaving20=false}
  if(motion14())animate15("#card15",0)
+ setTimeout(na47,0)
 }
 
 async function launch20(){
