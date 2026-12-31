@@ -22,12 +22,18 @@ done
 echo "Goed."
 
 stap "2 van 6  De groep"
-if [[ -z "${PADEL_GROUP:-}" ]]; then
- echo "Plak de groepslink van PadelMaten en druk op Enter. Je ziet niets verschijnen, dat hoort zo."
- read -rs invoer
- PADEL_GROUP="$(grep -oE '[a-f0-9]{32,64}' <<<"$invoer" | head -1 || true)"
-fi
-[[ "$PADEL_GROUP" =~ ^[a-f0-9]{32,64}$ ]] || stop "Dat is niet de volledige groepslink. Kopieer hem in de app bij Profiel, Groepslink delen."
+herken(){ grep -oE '(^|[^a-f0-9])[a-f0-9]{32,64}([^a-f0-9]|$)' <<<"$1" | grep -oE '[a-f0-9]{32,64}' | head -1 || true; }
+PADEL_GROUP="$(herken "${PADEL_GROUP:-}")"
+[[ -n "$PADEL_GROUP" ]] || echo "Plak de groepslink van PadelMaten en druk op Enter. Het hele bericht uit WhatsApp plakken mag ook."
+while [[ -z "$PADEL_GROUP" ]]; do
+ # regel voor regel lezen: in een bericht staat de link vaak pas op de tweede of derde regel
+ read -r invoer || { [[ -n "${invoer:-}" ]] || stop "Er is geen groepslink ingevuld. Kopieer hem in de app bij Profiel, Groepslink delen."; }
+ PADEL_GROUP="$(herken "$invoer")"
+ if [[ -z "$PADEL_GROUP" ]] && ! read -r -t 0.3 rest; then echo "Hier staat geen groepslink in. Kopieer hem in de app bij Profiel, Groepslink delen, en plak hem hier."
+ elif [[ -z "$PADEL_GROUP" ]]; then PADEL_GROUP="$(herken "$rest")"; fi
+done
+# wat er nog van het bericht over is, hoort niet bij de volgende vragen
+while read -r -t 0.2 rest; do :; done || true
 echo "Groepslink herkend."
 
 stap "3 van 6  Onderdelen aanzetten"

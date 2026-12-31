@@ -56,7 +56,7 @@ function openRules121(){
 function dashboard13(){
  return '<div class="dashboard25">'+(kaart39()||'<h1 class="titel31">'+E(nameOf(uid))+'</h1>')+
  group13([["Mijn wedstrijden","ball","profile","games"],["Meldingen","bell","profile","feed"],["Profiel en inloggen","edit","profile","account"],["Vaste speeldagen","cal","profile","vast45"],["Speelstijl en voorkeuren","people","profile","speel25"],...(admin()?[["Beheer","gear","profile","admin"]]:[])])+
- group13([["Banenradar","find","tab","radar"],["Favoriete clubs","route","profile","preferences"],["Spelregels","book","rules121",""],["Weekoverzicht delen","up","weekshare",""],["Groepslink delen","link","group",""],["Zet alles in je agenda","cal","agenda18",""]])+
+ group13([["Banenradar","find","tab","radar"],["Favoriete clubs","route","profile","preferences"],["Spelregels","book","rules121",""],["Weekoverzicht delen","up","weekshare",""],["Groepslink delen","link","group",""],["Zet alles in je agenda","cal","agenda18",""],["Wat is er nieuw?","talk","profile","nieuw46"]])+
  B("Uitloggen","logout","","tekst31 uit31")+'<p class="version13">PadelMaten '+VERSIE+'</p></div>'
 }
 
@@ -78,6 +78,7 @@ function settings(){
  if(!personal())return settingsStap2();
  if(profilePage==="account")return account28();
  if(profilePage==="vast45")return vastPagina45();
+ if(profilePage==="nieuw46")return nieuwPagina46();
  if(profilePage==="notifications")return notify28();
  if(profilePage==="feed")return '<div class="head28"><button data-action="profile" data-id="main" aria-label="Terug">'+ic28("go",20)+'</button><h2>Meldingen</h2><button class="end28" data-action="profile" data-id="notifications" aria-label="Meldingen instellen">'+ic28("gear")+'</button></div><div class="feed28">'+meldKop45()+(Object.keys(feed).length?feedRows():meldLeeg45())+activity15()+'</div>';
  if(!admin())return settingsStap2();

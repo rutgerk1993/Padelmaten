@@ -96,7 +96,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://scripts.sil.org/OFL
 
-
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
@@ -190,7 +189,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
 
-
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
@@ -281,18 +279,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 html[data-theme=light] .topbar,html[data-theme=light] .topbar .topinner{background:#f7f3f0!important;color:#321f34}
 #view .panel h3{overflow-wrap:anywhere}
-#security29 input,#welcome27 input{font-size:16px}
-#welcome27 #form27 label{display:block;color:#fffbf6}
-#welcome27 #form27 label+label{margin-top:8px}
-#welcome27 .back27[data-to=forgot]{text-decoration:underline;text-underline-offset:4px}
+#security29 input{font-size:16px}
+
 .pinbox29{position:relative;display:block;min-width:0}
-#welcome27 .pinbox29 input,#security29 .pinbox29 input{padding-right:79px;width:100%;min-height:48px}
-#welcome27 .pinbox29 .show29,#security29 .pinbox29 .show29{background:none;color:inherit;position:absolute;right:3px;top:50%;transform:translateY(-50%);border:0;box-shadow:none;padding:6px;min-height:42px;width:70px;font-size:13px;font-weight:700}
-#welcome27 .pinbox29 .show29{margin-top:3px}
+#security29 .pinbox29 input{padding-right:79px;width:100%;min-height:48px}
+#security29 .pinbox29 .show29{background:none;color:inherit;position:absolute;right:3px;top:50%;transform:translateY(-50%);border:0;box-shadow:none;padding:6px;min-height:42px;width:70px;font-size:13px;font-weight:700}
+
 #security29{display:grid;gap:14px}
 @media(prefers-reduced-motion:no-preference){
-#welcome27 button.go27 span{transition:translate .24s}
-#welcome27 button.go27:is(:hover,:focus-visible) span{translate:5px}
+
 #view .paint13 button[aria-pressed=true],#view .week13 .check15{animation:pop29 .25s ease-out}
 #view .paint13 button:active, #security29 button:active,.topactions button:active{scale:.95}
 #view .paint13 button,#security29 button,.topactions button{transition:scale .18s ease-out,background-color .2s}
@@ -309,11 +304,11 @@ html.boot30 body>:not(#welcome27){visibility:hidden!important}
 .meter30 i:last-child{background:none;border:1.6px dashed}
 #view .account30 button{margin:5px 0}
 #view .account30 small{color:var(--muted)}
-#welcome27 .hint30{background:#ffffff13;border-radius:16px;padding:13px;font-size:14px;overflow-wrap:anywhere}
+
 @media(prefers-reduced-motion:no-preference){
 .meter30 i:last-child{animation:pulse30 1.25s ease-in-out 2}
 @keyframes pulse30{50%{scale:1.22;background:#fff8}}
-#welcome27 #body27 .hint30{animation:appear28 .25s ease-out}
+
 }
 @media(prefers-reduced-motion:reduce){#progress27.wait30 i{animation:none}}
 
@@ -505,51 +500,23 @@ html body dialog .pro34{color:#fff7ed}
 #view .settled28:before{content:"";display:inline-block;width:11px;height:6px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg);margin:0 3px 4px;animation:mark21 .46s ease-out both}
 @keyframes mark21{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 
-#flow22{position:fixed;inset:0;width:100%;height:100%;height:100dvh;background:#f8eddf;z-index:5000;border:0;animation:open22 .38s ease-out}
-@keyframes open22{from{opacity:0;transform:translateY(12px)}}
-#welcome27.ready:not(.form27){background:#f8e6d5}
-#welcome27.ready:not(.form27) .land27{width:min(100%,560px,60dvh);margin:auto;background:linear-gradient(transparent 62%,#fae7d4 87%),url("../assets/v24-5f37a3afee4d214a.webp") right calc(0px - min(13vw,72.8px,7.8dvh)) / 200% auto no-repeat;inset:0;max-height:min(960px,170vw);mask-image:linear-gradient(transparent,#000 6%,#000 90%,transparent)}
-#welcome27.ready:not(.form27) .fold27,#welcome27.ready:not(.form27) .mark27{display:none}
-#welcome27.ready:not(.form27) #glass27{background:#fffcf66e;box-shadow:0 12px 40px #55232726;border-color:#fff9;padding:10px}
-#welcome27.ready:not(.form27) #body27{grid-template-columns:1fr 1fr;gap:8px}
-#welcome27.ready:not(.form27) #body27 button{color:#402128;background:#fff9efed;border-radius:24px;padding:10px 6px}
-#welcome27.ready:not(.form27) #body27 .go27{background:#43201a;color:white}
-#welcome27.ready:not(.form27) #error27{grid-column:1/-1;color:#662139}
-#welcome27.ready:not(.form27) #error27:empty{display:none}
-#welcome27.ready:not(.form27) #skip27{color:#43201a;background:#fff9eecc;margin:10px auto 0;width:auto;border-radius:30px;font-size:14px;min-height:44px}
 #view #br21{--panel22:#fffcf8aa;background:radial-gradient(ellipse 75% 440px at 85% 12%,#cdabf55c,transparent),radial-gradient(ellipse 65% 450px at 5% 28%,#fdc59d50,transparent);border-radius:26px}
 #view #br21 aside{position:static}
 #view #br21 #out21{scroll-margin-top:100px;min-width:0}
 #view #br21 #out22{font-weight:bold;font-variant-numeric:tabular-nums}
 [data-theme=dark] #view #br21{--panel22:#281e31ce;background:radial-gradient(ellipse 65% 500px at 95% 22%,#88399a4d,transparent)}
 @media(max-width:850px){#view #br21 aside{margin-bottom:20px}}
-@media(prefers-reduced-motion:reduce){#flow22{animation:none}}
+
 #view #br21 .range22{margin-top:17px}
 #view #br21 #out21 #note{line-height:1.55}
 #view #br21 .range22 .line{flex-wrap:wrap}
 #view #br21 #out21 article+article{margin-top:12px}
 #view #br21 #out21 .line{flex-wrap:wrap}
-@media(min-width:700px){#welcome27.ready:not(.form27){background:radial-gradient(ellipse at 15% 90%,#eacde8,transparent 58%),radial-gradient(ellipse at 87% 14%,#f6d2b1,transparent 60%),#fbebda}#welcome27.ready:not(.form27) .land27{border-radius:42px;mask-image:linear-gradient(transparent,#000 8%,#000 85%,transparent)}}
 
 html,html[data-theme=light] body{background-color:#f7f3f0!important}
 html[data-theme=dark],html[data-theme=dark] body,html[data-theme=dark] .topbar{background-color:#1e1721!important}
 html .topbar::before{content:"";position:absolute;inset:auto 0 100%;height:env(safe-area-inset-top,0px);background:inherit;pointer-events:none}
-#welcome27.ready.form27{background:#fff4e8!important;color:#302133!important;isolation:isolate}
-#welcome27.ready.form27 .land27{background:radial-gradient(closest-side,#debef3,transparent) 0% 12%/85% 76% no-repeat,radial-gradient(closest-side,#ffcdab,transparent) 90% 87%/80% 75% no-repeat!important;opacity:.85}
-#welcome27.ready.form27 .fold27,#welcome27.ready.form27 .mark27{display:none!important}
-#welcome27.ready.form27 #glass27{background:#fffcf6cf!important;border:1px solid #fff;box-shadow:0 12px 64px #64425f14;padding:clamp(16px,5vw,32px);border-radius:32px}
-#welcome27.ready.form27 :is(#body27,h1,p,small,label,button,#skip27,#form27 label,.step27){color:#302133!important;text-shadow:none}
-#welcome27.ready.form27 #body27 h1{letter-spacing:-.055em;font-size:clamp(30px,8vw,42px);line-height:1.04}
-#welcome27.ready.form27 #body27 button:not(.show29),#welcome27.ready.form27 #skip27{background:#f2e7f2!important;border:0;border-radius:20px;box-shadow:none}
-#welcome27.ready.form27 #body27 button.back27,#welcome27.ready.form27 #skip27{background:transparent!important}
-#welcome27.ready.form27 #body27 button.go27{background:#311f33!important;color:#fff9f3!important}
-#welcome27.ready.form27 #body27 input{background:#fff!important;color:#302133!important;border:1px solid #d6c6d6!important;border-radius:15px;box-shadow:none}
-#welcome27.ready.form27 #body27 input:focus{outline:2px solid #9777b5}
-#welcome27.ready.form27 #error27{color:#93204c!important}
-#welcome27.ready.form27 .pinbox29 input{letter-spacing:.42em}
-.ticks23{display:flex;gap:6px;margin:9px 0}
-.ticks23 i{flex:1;background:#e5dbe6;height:5px;border-radius:9px;transition:background .16s}
-.ticks23 .on{background:#794590}
+
 .banner23{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:24px;padding:18px;margin:0 0 18px;background:linear-gradient(112deg,#302037,#583966);color:#fff7eb}
 .banner23 div{flex:auto;display:grid;gap:5px}.banner23 small{color:#e1fb93;letter-spacing:.13em}.banner23 b{font-size:26px}
 #view .banner23 button{background:#efd5ff;color:#2e1b34;flex:1 0 auto;border-radius:16px}
@@ -576,7 +543,7 @@ body:has(#score23) #toast{z-index:200001!important}
 #score23 .ask23 small{display:block;width:100%;color:#573d54}
 #score23 .summary21,#score23 .summary21 :is(h2,b,span,small){background:#35273b;color:#fff7ef}
 @media(max-height:520px){#score23 .line23{padding:3px 0 8px}#score23 .side23{min-height:calc(100dvh - 166px);padding:4px}#score23 .side23 strong{font-size:28dvh}#score23 .bar23{padding-block:1px}#score23 .side23 small{padding:3px 10px}}
-@media(prefers-reduced-motion:no-preference){#welcome27.ready.form27 .land27{animation:drift23 8s ease-in-out infinite alternate}.line23 i{animation:pulse23 1.8s ease-in-out infinite}.side23{transition:transform .14s}@keyframes drift23{to{background-position:92% 10%,12% 100%}}@keyframes pulse23{50%{box-shadow:0 0 0 6px #dbf78c25}}}
+@media(prefers-reduced-motion:no-preference){.line23 i{animation:pulse23 1.8s ease-in-out infinite}.side23{transition:transform .14s}@keyframes pulse23{50%{box-shadow:0 0 0 6px #dbf78c25}}}
 #score23 .schedule34,#score23 .schedule34 :is(summary,p,b){color:#f5e9fb!important;background:transparent}
 #score23 .schedule34{border:1px solid #ffffff33;padding:12px 16px}
 #score23 .side23:disabled{cursor:default}
@@ -605,7 +572,6 @@ body:has(#score23) #toast{z-index:200001!important}
 #view #br21 #out21 summary{min-height:44px;line-height:1.4;padding:8px 0}
 #view #br21 :is(.slots button,.switch21 button){min-height:44px}
 @media(prefers-reduced-motion:no-preference){@keyframes search24{to{transform:rotate(360deg)}}}
-
 
 /* Release 25: transparent editorial cards; strong, restrained status colors */
 :root{--lime25:#d4f45a;--purple25:#a777c9;--lav25:#e4c4f4;--partner25:#f2e6d9;--partnerInk25:#3d2937;--glass25:rgba(255,255,255,.50)}

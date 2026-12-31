@@ -13,7 +13,7 @@ function legStand36(d){
 }
 
 async function leesStand36(){
- let d;try{d=await kluis("readonly",s=>s.get(group))}catch{}
+ if(dicht46())return null;let d;try{d=await kluis("readonly",s=>s.get(group))}catch{}
  return d?.uid&&d.people?.[d.uid]?.active&&d.matches&&d.root?d:null
 }
 

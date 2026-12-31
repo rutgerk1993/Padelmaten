@@ -298,40 +298,7 @@ setInterval(clockCheck16,5000);
 document.addEventListener("visibilitychange",clockCheck16);
 const cents16=b=>Math.floor(Math.round(b.price*100)/b.seats);
 let expanded16="";
-const startPM=$('welcome27'),panel20=$('progress27'),skip20=$('skip27'),dock27=$('dock27'),body27=$('body27'),glass27=$('glass27')
-const logo20=painter20('#brand20 canvas',false),screen20=painter20('#ink27',false),night27=painter20('#chalk27',true)
-let email29=''
-const sent31=new Map()
-let ra20=0,leaving20=false,choice20=false,step27='',name27='',role27='',secret27='',busy27=false
 const roles27={'Ik ontdek het nog':'Ik probeer van alles.',Aanvaller:'Ik maak het af aan het net.',Verdediger:'Ik krijg elke bal terug.',Allrounder:'Ik wissel graag van tempo.'}
-body27.addEventListener('click',e=>{
- const b=e.target.closest('button')
- if(!b||busy27)return
- const k=b.dataset.to
- if(b.dataset.role){role27=b.dataset.role;page27('pin');return}
- if(k==='google'||k==='link'){request27(()=>googleLogin(k==='link'?'link':'login'));return}
- if(k==='forgot'){email29=body27.querySelector('input[name=email]')?.value||email29}
- if(k==='back'){page27(({forgot:'login',sent:'login',legacy:'login',guide:'welcome',scherm:'welcome',login:'welcome',name:'guide',role:'name',pin:'role',repeat:'pin'})[step27]);return}
- if(k){if(k==='login'||k==='guide')name27='';page27(k)}
-})
-body27.addEventListener('submit',e=>{
- e.preventDefault();e.stopPropagation()
- if(busy27)return
- const data=Object.fromEntries(new FormData(e.target))
- try{
- if(step27==='name'){email29=address29(data.email);name27=normalizedName(data.name);if(localNameConflict(nameKey(name27),uid))throw Error('Deze naam is al in gebruik. Kies een andere naam of meld je aan.');page27('role');return}
- if(step27==='forgot'){email29=address29(data.email);request27(async()=>{await reset29(email29);page27('sent')});return}
- if(step27==='login'||step27==='legacy'){if(data.email)email29=data.email;data.legacy=step27==='legacy';authMode='login';request27(()=>authenticate(data));return}
- if(!/^\d{6}$/.test(data.pin))throw Error('Vul zes cijfers in.')
- if(step27==='pin'){pinFields({name:name27,pin:data.pin,confirmPin:data.pin},true);secret27=data.pin;page27('repeat');return}
- if(step27==='repeat'){
- if(secret27!==data.pin){e.target.reset();throw Error('De codes verschillen. Herhaal je eerste code.')}
- authMode='register';request27(()=>authenticate({email:email29,name:name27,pin:secret27,confirmPin:data.pin,role27}))
- }
- }catch(err){fail27(err.message)}
-})
-skip20.onclick=()=>pmEnter(true)
-startPM.addEventListener('cancel',e=>{e.preventDefault();if(choice20&&!$('flow22'))pmEnter(true)})
 let drag21=null,blockClick21=0,ringUser21='';
 document.addEventListener('pointermove',e=>{
  const card=e.target.closest?.('.pro34');if(!card||!motion14())return;

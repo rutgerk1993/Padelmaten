@@ -19,7 +19,7 @@ async function registerPush(){const key=window.PADEL_PUSH_CONFIG?.vapidKey;if(!k
 
 async function updatePushStatusStap1(){if(!online||!personal()||!root)return;try{let s=await pushRef().get();pushStatus=s.exists&&"Notification" in window&&Notification.permission==="granted"?"on":"off";if(s.exists&&window.PADEL_PUSH_CONFIG?.vapidKey&&"Notification" in window&&Notification.permission==="granted"){try{await registerPush()}catch{pushStatus="off"}}if(tab==="me")render()}catch{pushStatus="off"}}
 
-async function updatePushStatus(){await updatePushStatusStap1();bell26();nudge26()}
+async function updatePushStatus(){await wissel46;await updatePushStatusStap1();bell26();nudge26()}
 
 async function enablePushStap1(){if(!requireName())return;const key=window.PADEL_PUSH_CONFIG?.vapidKey;if(!key)throw Error("De beheerder moet pushmeldingen nog instellen.");if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))throw Error("Deze browser ondersteunt geen webpush. Open PadelMaten vanaf je iPhone-beginscherm of in een geschikte browser.");let permission=await Notification.requestPermission();if(permission!=="granted")throw Error("Sta meldingen toe om ze te ontvangen.");await registerPush();notice("Meldingen ingeschakeld.")}
 

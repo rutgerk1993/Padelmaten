@@ -216,7 +216,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
 
-
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
@@ -308,7 +307,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://scripts.sil.org/OFL
-
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -469,7 +467,6 @@ html[data-theme=dark] #card15 .tile20{color:#24172a}
 #view .paint13 button{transition:background .18s,color .18s}
 @media(min-height:650px){#view .day20{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:3}}
 
-
 /* 17.1 responsive layout and scroll recovery */
 
 .homequick171{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.homequick171 button{flex:1 1 125px;min-height:44px;white-space:normal;font-size:13px}
@@ -569,68 +566,21 @@ html[data-theme=dark] #view .calendar10 .datebtn:not(.yes,.maybe,.reserve){backg
 html[data-theme=dark] #view .calendar10 .datebtn:not(.yes,.maybe,.reserve) small{color:var(--muted)}
 html[data-theme=dark] #view .ticket16 :is(small,.muted){color:#f2dfff}
 
-
 html:has(#welcome27[open]),body:has(#welcome27[open]){overflow:hidden}
 #welcome27:not([open]),#welcome27 [hidden]{display:none!important}
 #welcome27[open]{display:block;position:fixed;inset:0;margin:0;padding:0;width:100%;height:100vh;height:100dvh;max-height:none;max-width:none;overflow:auto;overscroll-behavior:contain;border:0;border-radius:0;color:#341f34;background:#fcf8f3;box-shadow:none;animation:none;transform:none;line-height:1.4;font-family:inherit;color-scheme:light;--ease27:cubic-bezier(.2,.8,.25,1)}
 #welcome27::backdrop{background:transparent}
 #welcome27 *{box-sizing:border-box}
-#welcome27 .land27{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s ease;background:radial-gradient(ellipse at 2% 67%,#66366075,transparent 58%),radial-gradient(ellipse at 95% 15%,#955eab55,transparent 50%),linear-gradient(148deg,#322038,#1d1422 52%,#150f1a);overflow:hidden}
-#welcome27.ready .land27{opacity:1}
-#welcome27 .fold27{position:absolute;width:135%;height:43%;top:-21%;left:-20%;border-radius:0 0 46% 52%;transform:rotate(-25deg);background:linear-gradient(185deg,#110e18 20%,#2d1e34 62%,#69486d 92%,#a07e9f);border-bottom:1px solid #e1bff199;box-shadow:0 2px 6px #f4e3ff28,0 30px 90px #13071944}
-#welcome27 .fold27:last-child{top:auto;bottom:-27%;left:-9%;transform:rotate(155deg)}
-#welcome27.ready .fold27{animation:drift27 13s ease-in-out infinite alternate}
-#welcome27.ready .fold27:last-child{animation-delay:-6s}
-@keyframes drift27{from{translate:-3% -2%}to{translate:3% 6%}}
-#welcome27 .frame27{width:min(100%,500px);margin:auto;min-height:100%;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:env(safe-area-inset-top) 22px env(safe-area-inset-bottom);isolation:isolate}
+
 #welcome27 .mark27{position:absolute;top:46%;left:50%;width:min(82vw,410px);transform:translate(-50%,-50%);transition:top 1.05s var(--ease27),width .85s var(--ease27)}
 #welcome27 canvas{display:block;width:100%;height:auto;transition:opacity .72s ease}
-#chalk27{position:absolute;inset:0;opacity:0}
-#welcome27.ready #chalk27{opacity:1}
-#welcome27.ready #ink27{opacity:0}
-#welcome27.ready .mark27{top:40%;width:min(80vw,400px)}
-#welcome27.form27 .mark27{position:relative;width:min(56vw,243px);top:auto;left:auto;transform:none;margin:16px auto 18px}
-#welcome27.form27 .frame27{justify-content:center}
+
 #progress27{position:absolute;top:calc(46% + min(15vw,74px));width:min(62vw,310px);text-align:center;font-size:12px;font-weight:650;color:#756974;transition:opacity .24s}
 #progress27>div{height:4px;border-radius:4px;background:#eadfe6;overflow:hidden;margin-bottom:12px}
 #progress27 i{display:block;background:#613764;height:100%;transform-origin:left;transform:scaleX(var(--progress,0))}
 #welcome27.ready #progress27{opacity:0;visibility:hidden}
 #welcome27 #slow27{position:absolute;top:74%;text-align:center;color:#321f34}
-#welcome27 .dock27{width:100%;margin-top:auto;margin-bottom:max(12px,4.7dvh);animation:up27 .8s .42s var(--ease27) backwards}
-#welcome27.form27 .dock27{margin:0 auto 10px;animation:none}
-#welcome27:not(.form27) .frame27{min-height:max(100%,490px)}
-@keyframes up27{from{opacity:0;transform:translateY(38px)}}
-#glass27{position:relative;padding:16px;border:1px solid #fbe4ff5c;border-radius:34px;background:radial-gradient(ellipse at 75% -10%,#efd2ff24,transparent 64%),linear-gradient(130deg,#987ba14a,#8e659d40 60%,#c9add239);backdrop-filter:blur(26px) saturate(120%);-webkit-backdrop-filter:blur(26px) saturate(120%);box-shadow:0 18px 54px #08011044,inset 0 1px #ffebff30;color:#fff9f4;overflow:hidden}
-#glass27:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,#fff2 46%,transparent 58%);transform:translateX(110%);animation:sheen27 1.65s .6s both}
-@keyframes sheen27{from{transform:translateX(-110%)}}
-#welcome27 #body27,#welcome27 form{display:grid;gap:12px;margin:0;padding:0;background:none;color:inherit;border:0;box-shadow:none}
-#welcome27 button,#welcome27 input{margin:0;width:100%;min-height:54px;padding:12px 16px;display:flex;align-items:center;justify-content:center;background:transparent;color:#fff8f4;border:none;border-radius:19px;font:inherit;font-weight:650;font-size:16px;transition:transform .19s,background .22s;box-shadow:none;text-transform:none;cursor:pointer}
-#welcome27 button:hover{background:#ffffff10}
-#welcome27 button:active{transform:scale(.966)}
-#welcome27 button:focus-visible,#welcome27 input:focus-visible{outline:2px solid #ecd7ff;outline-offset:2px}
-#welcome27 button:disabled{opacity:.52}
-#welcome27 .go27{background:linear-gradient(175deg,#f1e2ff,#dfc8f6);color:#301d35;position:relative;min-height:59px;font-size:17px}
-#welcome27 .go27:hover{background:#f4e8ff}
-#welcome27 .go27 span{position:absolute;right:23px;font:23px system-ui;transition:translate .24s}
-#welcome27 .go27:hover span{translate:4px}
-#welcome27 #skip27{width:auto;margin:12px 0 0 auto;min-height:44px;color:#eadfed;font-size:14px;font-weight:450}
-#welcome27.form27 #glass27{padding:24px}
-#welcome27 h1{font-size:clamp(26px,5vw,32px);letter-spacing:-.04em;line-height:1.1;margin:4px 0 8px;color:#fff8f1;overflow-wrap:anywhere}
-#welcome27 p,#welcome27 small,#welcome27 label{font-size:14px;line-height:1.45;margin:0;color:#f0e2f4;display:block}
-#welcome27 small{font-size:13px;color:#e5d5e8}
-#welcome27 input{margin:6px 0 0;background:#21132688;color:white;border:1px solid #ffffff47;border-radius:15px;cursor:text;min-width:0}
-#welcome27 input[type=password]{letter-spacing:.27em;font-size:21px}
-#welcome27 .back27{min-height:44px;width:auto;justify-self:start;padding:4px;font-size:14px;color:#edddf6}
-#welcome27 .option27{display:block;border:1px solid #ffffff40;text-align:left;background:#25182b57}
-#welcome27 .option27[aria-pressed=true]{background:#e8d4fb;color:#321f34}
-#welcome27 .option27[aria-pressed=true] small{color:#513653}
-#welcome27 .option27[aria-pressed=true]:after{content:"✓";position:absolute;right:43px;margin-top:-32px}
-#welcome27 #error27{color:#ffd2bd;font-size:14px;font-weight:650;overflow-wrap:anywhere}
-#error27:empty{display:none}
-#welcome27 .step27{display:flex;align-items:center;justify-content:space-between}
-#welcome27 .guide27{border-top:1px solid #ffffff38;padding:12px 0 0}
-#welcome27 .guide27 b{display:block;margin-bottom:3px}
-@media(min-width:800px){#welcome27 .dock27{margin-bottom:clamp(22px,6dvh,100px)}#welcome27 .fold27{height:58%;top:-38%;left:-34%}#welcome27 .fold27:last-child{bottom:-39%;left:-4%}}
-@media(max-height:600px){#welcome27.ready:not(.form27) .mark27{top:28%}#welcome27.form27 .mark27{width:154px;margin:5px auto}#welcome27 .dock27{margin-bottom:6px}}
+
+
 @media(prefers-reduced-motion:reduce){#welcome27 *,#welcome27 *:after{animation:none!important;transition:none!important}}
 

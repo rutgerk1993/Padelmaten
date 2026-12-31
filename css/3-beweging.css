@@ -489,7 +489,6 @@ r-l{display:inline-block;overflow:hidden;height:1.16em;line-height:1.16!importan
 #modal .guide33{background:#f3e8fd;border:0;border-radius:20px;padding:16px;margin:12px 0 16px}#modal:has(.guide33) form p,#modal:has(.guide33) form small{margin-block:8px}#modal:has(.guide33) form>button,#modal:has(.guide33) .dialogfoot{margin-top:10px}
 :is(#view,#modal) a.pay11{display:grid;place-items:center;text-align:center;min-height:50px;padding:10px 14px;border:0;border-radius:15px;background:#502359!important;color:#fff!important;font-size:16px;font-weight:650;text-decoration:none}
 
-
 /* ---------- toezicht en zonder internet ---------- */
 #view .nudge28.stil30{background:#fff0e2}
 #netbalk30{margin:0 0 14px;padding:12px 16px;border-radius:16px;background:#3b2440;color:#fff;font-size:15px;line-height:1.35}

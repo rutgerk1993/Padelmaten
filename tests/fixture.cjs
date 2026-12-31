@@ -8,7 +8,7 @@ async function env(t,_,{initial='',offline=false}={}){
  let s=kern.slice(0,kern.indexOf('const VERSIE='))+'\nconst VERSIE="30";\n'+lijst.map(lees).join('\n');
  if(offline)s=s.replace('online=!!group','online=false&&!!group');
  const el={},frames=[],niets=()=>{};
- const maak=id=>{let h='';return {id,dataset:{},style:{setProperty:niets,removeProperty:niets},classList:{add:niets,remove:niets,toggle:niets,contains:()=>false},addEventListener:niets,getAttribute:()=>null,setAttribute:niets,append:niets,prepend:niets,remove:niets,querySelector:()=>null,querySelectorAll:()=>[],getContext:()=>({}),scrollIntoView:niets,get innerHTML(){return h},set innerHTML(v){h=v;if(id==='view')frames.push(v)}}};
+ const maak=id=>{let h='';return {id,dataset:{},style:{setProperty:niets,removeProperty:niets},classList:{add:niets,remove:niets,toggle:niets,contains:()=>false},addEventListener:niets,getAttribute:()=>null,setAttribute:niets,append:niets,prepend:niets,remove:niets,querySelector:()=>null,querySelectorAll:()=>[],getContext:()=>({}),scrollIntoView:niets,showModal:niets,close:niets,get innerHTML(){return h},set innerHTML(v){h=v;if(id==='view')frames.push(v)}}};
  const vind=id=>el[id]??=maak(id);
  const document={addEventListener:niets,querySelector:q=>q.includes('canvas')||/ink27|chalk27/.test(q)?vind('canvas'):null,querySelectorAll:()=>[],body:maak('body'),documentElement:maak('html'),getElementById:id=>id==='netbalk30'?null:vind(id),createElement:()=>maak(''),head:maak('head'),visibilityState:'visible'};
  const window={matchMedia:q=>({matches:q.includes('reduced-motion: reduce'),addEventListener:niets}),addEventListener:niets,scrollTo:niets,innerWidth:390,scrollY:0};
