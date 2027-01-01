@@ -2,6 +2,9 @@
 /* Wat is er nieuw? Na een update één venster met alles wat je hebt gemist. Terug te lezen in je profiel.
    Zet hier alleen de grote dingen neer, geen kleine verbeteringen. Staat een versie er niet bij, dan komt er geen venster. */
 const NIEUWS46=[
+ {v:49,op:"2027-01-01T21:20:00+01:00",punten:[
+  ["ball","Baan boeken in één scherm","Kies je club en je tijd, boek bij de club en leg de baan vast. Kosten en code mogen later."],
+  ["cup","Je wedstrijden opnieuw","Elke avond met de stand per ronde. Tik op je stand voor je cijfers per maand en per teamgenoot.","games"]]},
  {v:48,op:"2027-01-01T17:00:00+01:00",punten:[
   ["down","Kosten in één oogopslag","Bovenaan zie je wat je betaalt en krijgt, en wat je nog moet doen.","#costs"],
   ["ball","Je wedstrijden onderin","Je volgende wedstrijd, je cijfers en al je uitslagen zitten nu in het menu.","games"],

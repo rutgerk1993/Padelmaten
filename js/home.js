@@ -31,7 +31,7 @@ function act34(a,id){ if(["part34","dur34"].includes(a))status21="";
  else if(a==="slot34")return slot34(id);
  else if(a==="fill34"){
  const [mid,n,c,t]=id.split("|");book(mid+"|"+n);
- const f=$("bookform");if(f&&f.dataset.id===mid+"|"+n){f.elements.club.value=sources11[c].name;f.elements.time.value=t;const quote=result34(+c,matchAt(day11)).prices[t];if(quote!=null&&!+f.elements.price.value)f.elements.price.value=quote;assist33(f);f.elements.price.focus()}return
+ const f=$("bookform");if(f&&f.dataset.id===mid+"|"+n){f.elements.club.value=sources11[c].name;f.elements.time.value=t;const quote=result34(+c,matchAt(day11)).prices[t];if(quote!=null&&!+f.elements.price.value)f.elements.price.value=quote;assist33(f);open49Vak("kosten")}return
  }else if(a==="scan34")return scan22();
  else if(a==="watch34")return actionWork(()=>changeWatch21(id));
  else if(a==="scope34")return actionWork(()=>preference34({mine:!prefs34[uid]?.mine}));
@@ -57,7 +57,7 @@ async function give34(key){
  }
  if(online){const ref=groupRef.collection("arranging").doc(k);await db.runTransaction(async tx=>{const l=await tx.get(ref),m=await tx.get(matchRef(id));tx.set(ref,change(l.data(),m.data()))})}
  else claims12[k]=change(claims12[k],matches[id]);
- $("modal").close();notice(nameOf(u)+" regelt de baan.")
+ $("modal").close();notice(nameOf(u)+" boekt de baan.")
 }
 
 function move14(change){
@@ -179,7 +179,7 @@ function home20(list,week,d,next,tasks){
  const faces=Array.from({length:cap},(_,i)=>{const p=r?.players[i];return p?'<span class="person21" data-who="'+E(p.key)+'">'+avatarMarkup(personal()?people[p.key]||{}:{},p.name)+'</span>':vacancy131()}).join("")
  const open=closed?"disabled":'data-action="'+(m?'show':'preview20')+'" data-id="'+E(m?.id||d)+'"'
  const vier=!closed&&n>=cap?mijnVier37(m):null,bijna=!closed&&m&&!(b&&open16(b))&&cap-n===1,laatst=vier&&r.players.slice().sort((x,y)=>x.at-y.at).at(-1)?.key===uid
- const zin=b?.booker?E(b.time):bijna?(cap===4?'Wie wordt de vierde?':'Wie maakt het af?'):vier?(laatst?'Jij bent de vierde!':'Jullie zijn compleet!'):'Tijd en plek volgen'
+ const slot49=m&&!b?.booker&&lock12(m,1),zin=slot49&&slot49.actor!==uid&&personal()?E(naam37(slot49.actor))+' is aan het boeken':b?.booker?E(b.time):bijna?(cap===4?'Wie wordt de vierde?':'Wie maakt het af?'):vier?(laatst?'Jij bent de vierde!':'Jullie zijn compleet!'):'Tijd en plek volgen'
  const over38=cap-n,tag38=closed?"Gesloten":b?.booker&&over38<=0?status25(m):b?.booker&&over38>0?(over38===1?'Geboekt, wie sluit aan?':'Geboekt, '+plek37(over38)):bijna||vier?zin:!m||!n?'Wie durft als eerste?':over38>0?cap13(plek37(over38)):rij37.length?n+' van '+cap+' spelers':status25(m)
  const plek38=m&&(b?.booker||place20(m)!=="Locatie volgt")?place20(m):"",waar38=closed?"":[plek38||(b?.booker?"":"Tijd en plek volgen"),b?.booker?b.time:plek38?(over38<=0?"nog boeken":"tijd volgt"):""].filter(Boolean).join(", ")
  return weekRow15(week,d,!closed&&!!b?.booker)+'<div class="layout18"><div class="main18">'+(more.length>1?'<select id="choose15" aria-label="Speelavond kiezen">'+more.map((x,i)=>'<option value="'+E(x.id)+'" '+(m?.id===x.id?'selected':'')+'>Avond '+(i+1)+' · '+E(x.booker?x.club+' '+x.time:x.club||'Tijd volgt')+'</option>').join("")+'</select>':"")+
@@ -278,10 +278,11 @@ function tick31(){
 }
 
 /* ---------- Home: geboekte avonden als kaartjes; ze staan niet meer ook in de lijst erboven ---------- */
-function groupBookings25(list,al=""){
- const all=list.filter(m=>m.booker&&m.id!==al).flatMap(m=>bookingUnits(m).filter(b=>b.booker).map(b=>({m,b}))).slice(0,4);if(!all.length)return"";
+/* mijn: alleen je eigen baan, voor Mijn wedstrijden */
+function groupBookings25(list,al="",mijn=false){
+ const all=list.filter(m=>m.booker&&m.id!==al).flatMap(m=>bookingUnits(m).filter(b=>b.booker&&(!mijn||keys13(b).includes(uid))).map(b=>({m,b}))).slice(0,4);if(!all.length)return"";
  const gap=({m,b})=>b.seats-b.players.length,open=all.some(x=>gap(x)>0);
- return '<section class="tix29" '+(open?"data-gap":"")+'><h2>Geboekt</h2>'+all.map(x=>{const {m,b}=x,g=gap(x),mine=personal()&&b.players.some(p=>payer25(p)===uid),now=m.date===today(),soon=m.date===shift(today(),1),d=o=>E(dt(m.date,o).replace(".",""));
+ return '<section class="tix29" '+(open?"data-gap":"")+'><h2>'+(mijn?"Gepland":"Geboekt")+'</h2>'+all.map(x=>{const {m,b}=x,g=gap(x),mine=personal()&&b.players.some(p=>payer25(p)===uid),now=m.date===today(),soon=m.date===shift(today(),1),d=o=>E(dt(m.date,o).replace(".",""));
   return '<article class="tik29 '+(now?"now29 ":"")+(mine||!personal()?"mijn43":"")+'"><button data-action="show" data-id="'+E(m.id)+'" aria-label="'+E(cap13(dt(m.date))+", "+b.time+", "+b.club+", "+b.players.length+" van "+b.seats+" spelers")+'"><span class="stub29"><small>'+(now?"vandaag":soon?"morgen":d({weekday:"short"}))+'</small><b>'+d({day:"numeric"})+'</b><small>'+d({month:"short"})+'</small></span><span class="info29"><span><b>'+E(b.time)+'</b> tot '+E(end28(b,m))+'</span><strong>'+E(b.club)+(isSecond(m)?', baan '+b.n:'')+'</strong><span class="who29">'+b.players.map(p=>avatarMarkup(personal()?people[p.key]||{}:{},p.name)).join("")+(g>0?'<em>Nog '+g+' nodig</em>':!mine&&personal()?'<em class="not29">Zonder jou</em>':"")+'</span></span></button>'+(mine?'<button class="cal29" data-action="agenda" data-id="'+E(m.id)+'" aria-label="Zet in je agenda">'+ic28("cal",21)+'</button>':"")+'</article>'}).join("")+'</section>'
 }
 

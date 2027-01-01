@@ -22,8 +22,9 @@ function code48(b){
 }
 
 /* na het opslaan van de boeking; een mislukte code mag de boeking nooit tegenhouden */
-async function bewaarCode48(key,f){
- const [id,part]=key.split("|"),n=Number(part)||1,k=id13(id,n),nu=codes48[k]||"",nieuw=f.booker?String(f.code??nu).trim().slice(0,60):"";
+/* was: de code van voor het opslaan; na het verwijderen van een boeking is hij hier al weg */
+async function bewaarCode48(key,f,was){
+ const [id,part]=key.split("|"),n=Number(part)||1,k=id13(id,n),nu=codes48[k]||was||"",nieuw=f.booker?String(f.code??nu).trim().slice(0,60):"";
  if(nieuw===nu)return true;
  if(online){
   const ref=groupRef.collection("codes48").doc(k);

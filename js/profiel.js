@@ -10,14 +10,14 @@ function profileHead10(title){return '<div class="head28"><button data-action="p
 
 function profileDashboard(){let hist=historyMatches().filter(m=>m.attendance?.[uid]!==false),p=playerPaymentData(),up=allUpcoming().filter(m=>bookedFor(m,uid));return `<section class="panel"><div class="profilehero">${avatarMarkup(me()||{})}<div><h2>${E(me()?.name||"Mijn profiel")}</h2><p class="muted">${admin()?"Beheerder":"Speler"}</p></div></div><div class="profilemetrics"><div class="metric8"><b>${hist.length}</b><small>Gespeeld*</small></div><div class="metric8"><b>${up.length}</b><small>Gepland</small></div><div class="metric8"><b>${money(p.totalOwe)}</b><small>Te betalen</small></div></div><small>* Eerdere boekingen tellen mee totdat je aanwezigheid corrigeert.</small></section>`}
 
-function preferences10(){const aan=me()?.favoriteClubs||[],lijst=sources11.map(x=>x.name).sort((a,b)=>aan.includes(b)-aan.includes(a)||a.localeCompare(b));
+function preferences10(){const aan=me()?.favoriteClubs||[],lijst=CLUBS26.map(x=>x[0]).sort((a,b)=>aan.includes(b)-aan.includes(a)||a.localeCompare(b));
  return profileHead10("Favoriete clubs")+'<p class="uitleg31">Je favorieten staan bovenaan als je een baan boekt.</p><form id="preferencesform" class="wit31">'+lijst.map(c=>'<label class="kies31"><input type="checkbox" name="club" value="'+E(c)+'" '+(aan.includes(c)?"checked":"")+'><span>'+E(c)+'</span><i aria-hidden="true"></i></label>').join("")+'</form>'
 }
 
 /* een tik is meteen bewaard */
 async function savePersonalPreferences(clubs){if(!requireName())return;if(online)await memberRef().update({favoriteClubs:clubs});else me().favoriteClubs=clubs}
 
-function oldSettings13(){if(["admin","players","archive"].includes(profilePage))return admin10();if(profilePage==="games")return myGames10();if(profilePage==="preferences")return preferences10();if(profilePage==="account")return profileHead10("Profiel & inloggen")+section10(legacySettings(),"Profiel & inloggen");if(profilePage==="notifications")return profileHead10("Meldingsinstellingen")+B(prefs34[uid]?.mine?"✓ Alleen mijn avonden · wijzig":"Alle speelavonden · wijzig","scope34","","wide outline")+'<p>Persoonlijke betalingen en zoekmeldingen blijven apart actief.</p>'+alertList21()+section10(legacyNotificationPanel(),"Pushmeldingen");if(profilePage==="feed")return profileHead10("Meldingen")+'<section class="panel">'+feedRows()+'</section>'+B("Meldingsinstellingen","profile","notifications","outline wide");if(profilePage==="activity")return profileHead10("Recente activiteit")+'<section class="panel">'+(Object.values(activityLog).sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt)).slice(0,40).map(x=>`<div class="listrow"><strong>${E(nameOf(x.actor))}</strong> · ${E(({join:"Ingeschreven",maybe:"Reserve",leave:"Keuze aangepast","player-delete":"Speler definitief verwijderd","player-archive":"Speler verwijderd","player-disable":"Speler uitgeschakeld","player-restore":"Speler hersteld","match-archive":"Speelavond gearchiveerd","match-restore":"Speelavond hersteld",book:"Baan geboekt",unbook:"Boeking verwijderd"})[x.type]||x.type)}<small>${x.date?E(dt(x.date)):""} · ${new Date(stamp(x.createdAt)).toLocaleString("nl-NL")}</small></div>`).join("")||'<p class="muted">Nog geen recente wijzigingen.</p>')+'</section>';return profileDashboard()+(admin()?'<section class="adminlink101"><button data-action="profile" data-id="admin"><span>Beheerder<small>Groepsinstellingen, spelers en speelavonden</small></span><span aria-hidden="true">›</span></button></section>':"")+menu10([["Mijn wedstrijden","Gepland en gespeeld","profile","games"],["Mijn kosten","Open en betaald","tab","costs"],["Profiel & inloggen","Naam, foto en inlogmethoden","profile","account"],["Favoriete clubs","Bovenaan in de banenkalender","profile","preferences"],["Meldingsinstellingen","Pushmeldingen en herinneringen","profile","notifications"],["Weekoverzicht delen","WhatsApp-bericht samenstellen","weekshare",""],["Groepslink delen","Vrienden uitnodigen","group",""],["Banenkalender","Beschikbaarheid controleren","tab","radar"]])+'<p class="muted" style="text-align:center">PadelMaten 25.0 · testversie</p>'}
+function oldSettings13(){if(["admin","players","archive"].includes(profilePage))return admin10();if(profilePage==="games")return myGames10();if(profilePage==="cijfers49")return cijfers49();if(profilePage==="preferences")return preferences10();if(profilePage==="account")return profileHead10("Profiel & inloggen")+section10(legacySettings(),"Profiel & inloggen");if(profilePage==="notifications")return profileHead10("Meldingsinstellingen")+B(prefs34[uid]?.mine?"✓ Alleen mijn avonden · wijzig":"Alle speelavonden · wijzig","scope34","","wide outline")+'<p>Persoonlijke betalingen en zoekmeldingen blijven apart actief.</p>'+alertList21()+section10(legacyNotificationPanel(),"Pushmeldingen");if(profilePage==="feed")return profileHead10("Meldingen")+'<section class="panel">'+feedRows()+'</section>'+B("Meldingsinstellingen","profile","notifications","outline wide");if(profilePage==="activity")return profileHead10("Recente activiteit")+'<section class="panel">'+(Object.values(activityLog).sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt)).slice(0,40).map(x=>`<div class="listrow"><strong>${E(nameOf(x.actor))}</strong> · ${E(({join:"Ingeschreven",maybe:"Reserve",leave:"Keuze aangepast","player-delete":"Speler definitief verwijderd","player-archive":"Speler verwijderd","player-disable":"Speler uitgeschakeld","player-restore":"Speler hersteld","match-archive":"Speelavond gearchiveerd","match-restore":"Speelavond hersteld",book:"Baan geboekt",unbook:"Boeking verwijderd"})[x.type]||x.type)}<small>${x.date?E(dt(x.date)):""} · ${new Date(stamp(x.createdAt)).toLocaleString("nl-NL")}</small></div>`).join("")||'<p class="muted">Nog geen recente wijzigingen.</p>')+'</section>';return profileDashboard()+(admin()?'<section class="adminlink101"><button data-action="profile" data-id="admin"><span>Beheerder<small>Groepsinstellingen, spelers en speelavonden</small></span><span aria-hidden="true">›</span></button></section>':"")+menu10([["Mijn wedstrijden","Gepland en gespeeld","profile","games"],["Mijn kosten","Open en betaald","tab","costs"],["Profiel & inloggen","Naam, foto en inlogmethoden","profile","account"],["Favoriete clubs","Bovenaan in de banenkalender","profile","preferences"],["Meldingsinstellingen","Pushmeldingen en herinneringen","profile","notifications"],["Weekoverzicht delen","WhatsApp-bericht samenstellen","weekshare",""],["Groepslink delen","Vrienden uitnodigen","group",""],["Banenkalender","Beschikbaarheid controleren","tab","radar"]])+'<p class="muted" style="text-align:center">PadelMaten 25.0 · testversie</p>'}
 
 function profileError10(){try{return sessionStorage.getItem("padel-profile-error")||""}catch{return ""}}
 
@@ -67,7 +67,7 @@ function settingsStap1(){
  if(admin()&&profilePage==="admin")return profileHead10("Beheer")+B("＋ Speelavond toevoegen","new","","wide")+group13([["Spelers beheren","person","profile","players"],["Speelavonden","planning","profile","avonden"],["Archief","more","profile","archive"],["Groepsinstellingen","gear","profile","beheer13"],["Recente activiteit","clock","profile","activity"]])
  if(admin()&&profilePage==="beheer13")return profileHead10("Groepsinstellingen")+section10(legacySettings(),"Beheer · groepsinstellingen")+section10(legacySettings(),"Gastplanning & back-up")
  if(admin()&&profilePage==="avonden")return profileHead10("Speelavonden")+sorted().map(m=>mini13(m)).join("")
- if(profilePage==="games")return myGames10();
+ if(profilePage==="games")return myGames10();if(profilePage==="cijfers49")return cijfers49();
  return oldSettings13()
 }
 
@@ -104,10 +104,6 @@ function record13(u){
  let w=0,l=0;for(const id of Object.keys(matches)){const x=counts131(one13(id),u);if(x){w+=x.won;l+=x.lost}}return [w,l]
 }
 
-function stats131(u){
- const [w,l]=record13(u),n=w+l;return '<div class="cijfers31"><span><b>'+w+'</b>gewonnen</span><span><b>'+l+'</b>verloren</span><span><b>'+(n?Math.round(w/n*100)+"%":"–")+'</b>winst</span></div>'
-}
-
 function player13(u){
  if(!people[u])return;modal(card29(u));const box=document.querySelector("#modal .card29");if(!box)return;box.tabIndex=-1;box.style.outline="none";box.focus({preventScroll:true});
  if(!calm26()){play26(box.querySelector(".face29,.bat29"),box.querySelector(".bat29")?[{opacity:0,transform:"translateX(150px) rotate(58deg)"},{opacity:1,transform:"rotate(18deg)"}]:[{opacity:0,transform:"scale(1.09)"},{opacity:1,transform:"none"}],760,60,out29);
@@ -117,29 +113,6 @@ function player13(u){
  if(!ouderKlaar&&online)haalOuder().then(()=>{const open=document.querySelector("#modal[open] .card29");if(open===box&&Object.keys(oudereAvonden).length)player13(u)}).catch(()=>{});
  const miss=online&&groupRef&&!zonderNet?profile29(u).missing.slice(-40):[];if(!miss.length)return;
  haalStanden39(miss).then(()=>{const now=document.querySelector("#modal[open] .card29");if(now===box){const t=document.createElement("template");t.innerHTML=card29(u);box.replaceWith(t.content)}})
-}
-
-/* één regel per avond; vol is gewonnen, leeg is verloren */
-function ballen31(m,u){
- const b=bookingUnits(m).find(b=>keys13(b).includes(u)),s=b&&sessions16[id13(m.id,b.n)],x=counts131(m,u);if(!x||!(x.won+x.lost))return "";
- const auto=valid16(b,s)?tally16(s).rounds.map(r=>r.p.slice(r.win,r.win+2).includes(u)):[],rij=auto.length===x.won+x.lost&&auto.filter(Boolean).length===x.won?auto:[...Array(x.won).fill(true),...Array(x.lost).fill(false)];
- return '<span class="ballen31" role="img" aria-label="'+x.won+" gewonnen, "+x.lost+' verloren">'+rij.slice(-8).map(w=>'<i class="punt32'+(w?' winst32':'')+'"></i>').join("")+'</span>'
-}
-
-const wedstrijden48=()=>tab==="me"&&profilePage==="games";
-
-/* eerst je volgende wedstrijd, dan je cijfers, dan wat er gespeeld is */
-function myGames10(){
- const hist=historyMatches(),up=allUpcoming().filter(m=>bookedFor(m,uid)).sort((a,b)=>(a.date+myCourt12(a).time).localeCompare(b.date+myCourt12(b).time)),eerst=up[0];
- const wie=b=>'<span class="wie48">'+b.players.map(p=>avatarMarkup(people[p.key]||{},p.name)).join("")+'</span>';
- const uitslag=m=>{
-  const x=counts131(m,uid),skip=m.attendance?.[uid]===false,b=myCourt12(m),k=id13(m.id,b.n),s=sessions16[k],kaart=valid16(b,s)&&tally16(s).rounds.length,stand=x&&x.won+x.lost,hoe=!stand?"":x.won>x.lost?"Gewonnen":x.won<x.lost?"Verloren":"Gelijk";
-  return '<article class="krt48 uit48'+(hoe==="Gewonnen"?" win48":"")+'"><div class="kop48"><span><b>'+E(cap13(dt(m.date)))+'</b><small>'+E(b.club+(skip?", niet gespeeld":stand?"":", nog geen stand"))+'</small></span>'+(stand&&!skip?'<strong aria-label="'+x.won+" gewonnen, "+x.lost+' verloren">'+x.won+" – "+x.lost+'</strong>':"")+'</div><div class="onder48">'+wie(b)+(skip?"":stand?'<em>'+hoe+'</em>':B("Stand invullen","score13",m.id,"vol48"))+'</div>'+
-  '<details class="meer48"><summary>Meer</summary><div>'+(kaart?'<button class="soft28" data-result28="'+E(k)+'">Uitslagkaart</button>':"")+(stand&&!skip?B("Stand aanpassen","score13",m.id,"soft28"):"")+B(skip?"Toch gespeeld":"Niet gespeeld","attendance",m.id+(skip?"|yes":"|no"),"soft28")+'</div></details></article>'};
- const b=eerst&&myCourt12(eerst);
- return '<h1 class="titel31">Mijn wedstrijden</h1>'+(eerst?'<button class="krt48 straks48" data-action="show" data-id="'+E(eerst.id)+'"><small data-clock31="'+E(id13(eerst.id,b.n))+'">'+E(tijdZin31(b))+'</small><b>'+E(b.time)+'</b><span>'+E(b.club+(isSecond(eerst)?", baan "+b.n:""))+'</span>'+wie(b)+ic28("go",22)+'</button>':'<section class="krt48 geen48"><b>Nog geen wedstrijd geboekt</b><small>Kies je dagen. Met vier spelers kan er een baan geboekt worden.</small>'+B("Naar de planning","tab","planning","soft28")+'</section>')+
-  (up.length>1?list28(up.slice(1).map(m=>{const b=myCourt12(m);return row28("cal",cap13(dt(m.date)),b.time+", "+b.club,"show",m.id)}),"Daarna"):"")+
-  stats131(uid)+(hist.length?'<section class="blok48"><h2>Gespeeld</h2><div class="rooster48">'+hist.map(uitslag).join("")+'</div></section>':'<p class="leeg31">Hier komen je gespeelde avonden.</p>')
 }
 
 function photo131Stap1(u){const v=personal()&&cards13[u]?.image;return typeof v==="string"&&v.length<=60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v)?v:""}

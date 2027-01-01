@@ -11,27 +11,6 @@ const avatarTypes=["initials","forest","blue","orange","purple","ball","racket",
 let loadFailure32=''
 let lastDetail25="";
 document.addEventListener("error",e=>{if(e.target?.classList?.contains("clubphoto18")){e.target.hidden=true;e.target.closest("details")?.querySelector(".credit18")?.remove()}},true);
-document.addEventListener("change",e=>{
- if(e.target.id!=="clubs18")return;
- const s=e.target,f=s.form,custom=f.elements.custom18;
- custom.hidden=custom.disabled=s.value!=="other18";
- const k=sources11.findIndex(c=>c.name===s.value);
- $("star18").hidden=k<0;$("favmsg18").textContent="";
- if(k>=0)$("star18").textContent=favorite121(k)?"★ Verwijder uit favorieten":"☆ Maak favoriet";
-});
-document.addEventListener("click",async e=>{
- if(e.target.id!=="star18")return;
- const btn=e.target,sel=$("clubs18"),name=sel.value,info=$("favmsg18"),old=me()?.favoriteClubs||[];
- if(!sources11.some(c=>c.name===name)||!active())return;
- const remove=old.includes(name);
- btn.disabled=sel.disabled=sel.form.querySelector(".dialogfoot").disabled=true;
- try{
-  const op=firebase.firestore.FieldValue;
-  await memberRef().update({favoriteClubs:remove?op.arrayRemove(name):op.arrayUnion(name)});
-  btn.textContent=remove?"☆ Maak favoriet":"★ Verwijder uit favorieten";info.textContent=remove?"Favoriet verwijderd.":"Bewaard. Bij je volgende boeking staat deze club bovenaan.";
- }catch{info.textContent="Favoriet opslaan mislukt. Je kunt de boeking wel registreren."}
- finally{btn.disabled=sel.disabled=sel.form.querySelector(".dialogfoot").disabled=false}
-});
 const removedBooker101="removed-booker";
 const removedCreator101="removed-player";
 document.addEventListener("input",e=>{
@@ -157,7 +136,7 @@ document.addEventListener("submit",e=>{let form=e.target;if(["prefsForm25","gues
  if(form.isConnected&&$("modal").open)modal(head("E-mail en pincode")+"<p>"+E(text)+"</p>"+B("Klaar","close","","wide"))
  else notice(text)
  return
- }else if(form.id==="nameform"||form.id==="renameform")await setName(f.name);else if(form.id==="adminrenameform")await claimProfile(form.dataset.id,f.name);else if(form.id==="deleteplayerform")await klus35(()=>permanentlyDeletePlayer101(form.dataset.id,f.confirmation));else if(form.id==="newform")await makeMatch(f);else if(form.id==="bookform")await saveBook(form.dataset.id,f);else if(form.id==="notifyform"){await saveNotificationPrefs(f)}else if(form.id==="settingsform"){if(!admin())return;let updates={horizon:Number(f.horizon),preferred:f.preferred,cadence:Number(f.cadence)};const max=Number(f.maxLeden)||0;if(max!==maxLeden45())updates.maxLeden=max;if(online)await groupRef.update(updates).catch(e=>{throw e?.code==="permission-denied"&&"maxLeden" in updates?Error("Het maximum opslaan kan pas als de nieuwe databaseregels in Firebase staan."):e});else Object.assign(root,updates)}if($("modal").open)$("modal").close()})});
+ }else if(form.id==="nameform"||form.id==="renameform")await setName(f.name);else if(form.id==="adminrenameform")await claimProfile(form.dataset.id,f.name);else if(form.id==="deleteplayerform")await klus35(()=>permanentlyDeletePlayer101(form.dataset.id,f.confirmation));else if(form.id==="newform")await makeMatch(f);else if(form.id==="bookform"){const nieuw=!scherm49?.had&&!!f.booker,uit=await saveBook(form.dataset.id,f);if(nieuw&&form.isConnected&&uit!=="later"&&uit!=="niet"){await klaar49(form.dataset.id,f);return}if(uit==="niet")return}else if(form.id==="notifyform"){await saveNotificationPrefs(f)}else if(form.id==="settingsform"){if(!admin())return;let updates={horizon:Number(f.horizon),preferred:f.preferred,cadence:Number(f.cadence)};const max=Number(f.maxLeden)||0;if(max!==maxLeden45())updates.maxLeden=max;if(online)await groupRef.update(updates).catch(e=>{throw e?.code==="permission-denied"&&"maxLeden" in updates?Error("Het maximum opslaan kan pas als de nieuwe databaseregels in Firebase staan."):e});else Object.assign(root,updates)}if($("modal").open)$("modal").close()})});
 const publicFields=["date","time","duration","capacity","club","booker","bookerLabel","signups","legacy","legacyWait","cancelled"];
 /* Personal PIN profiles, booking status and notification opt-in (v7) */
 const pinKey="padel-v7-login-"+(group||"demo");
@@ -375,7 +354,7 @@ document.addEventListener("click",e=>{
  const c=e.target.closest?.("[data-club26]"),d=e.target.closest?.("[data-day26]"),f=e.target.closest?.("[data-fill26]");
  if(c){const i=+c.dataset.club26,was=open26===i;for(const el of document.querySelectorAll(".club26.open26")){el.classList.remove("open26");el.querySelector("[data-club26]").setAttribute("aria-expanded","false")}open26=was?-1:i;if(!was){const el=c.closest(".club26");const pic=el.querySelector(".pic26[data-src]");if(pic){pic.src=pic.dataset.src;pic.removeAttribute("data-src")}el.classList.add("open26");c.setAttribute("aria-expanded","true");setTimeout(()=>{const b=el.getBoundingClientRect();if(b.bottom>innerHeight-110)window.scrollBy({top:Math.min(b.bottom-innerHeight+120,b.top-90),behavior:motion14()?"smooth":"auto"})},260)}}
  if(d){const van=box26(document.querySelector("[data-day26][aria-pressed=true]"));day11=d.dataset.day26;for(const el of document.querySelectorAll("[data-day26]"))el.setAttribute("aria-pressed",String(el===d));glij31(van,d);list26()}
- if(f){const m=matchAt(day11);if(m){book(m.id+"|1");const form=$("bookform");if(form?.elements.club)form.elements.club.value=CLUBS26[+f.dataset.fill26][0],form.elements.club.dispatchEvent(new Event("change",{bubbles:true}))}}
+ if(f){const m=matchAt(day11);if(m){book(m.id+"|1");const form=$("bookform");if(form?.elements.club)form.elements.club.value=CLUBS26[+f.dataset.fill26][0],assist33(form)}}
 });
 /* ---------- "Ik kan" telt meteen mee: geen tweede bevestiging ---------- */
 const names26=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" en "+a.at(-1);

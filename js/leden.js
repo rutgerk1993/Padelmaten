@@ -49,15 +49,15 @@ const REGELS_PAGINA="https://console.firebase.google.com/project/padelmaten/fire
 async function kijkRegels45(){
  if(!online||!admin()||!active())return;
  const staat=async v=>{try{await groupRef.collection("regels").doc(v).get();return true}catch(e){if(e?.code==="permission-denied")return false;throw e}};
- try{const goed=await staat("48");regelsBasis47=goed||await staat("47");regels45=goed}catch{}
+ try{const goed=await staat("49");regelsBasis47=goed||await staat("48");regels45=goed}catch{}
  render()
 }
 
-function regelsRij45(){return row28("gear","Databaseregels",regels45===null?"Nog niet gecontroleerd":regels45?"Bij, versie 48":"Let op: er staan oude regels in Firebase","regels45")}
+function regelsRij45(){return row28("gear","Databaseregels",regels45===null?"Nog niet gecontroleerd":regels45?"Bij, versie 49":"Let op: er staan oude regels in Firebase","regels45")}
 
 function regelsVenster45(){
  modal('<div class="ruim45">'+head("Databaseregels")+(regels45?'<p>De goede regels staan in Firebase. Je hoeft niets te doen.</p>'+B("Sluiten","close","","main28"):
- '<p>In Firebase staan nog oude regels. '+(regelsBasis47?'De app werkt gewoon, maar de code van de baan, laatst online en de herinnering aan de planning werken nog niet.':'Daardoor werken sommige knoppen niet, zoals nieuwe spelers toelaten.')+'</p><ol class="stappen30"><li>Open het bestand met de regels dat je van Claude kreeg en kopieer alles.</li><li>Open Firebase met de knop hieronder.</li><li>Haal de oude tekst weg, plak de nieuwe en klik op <b>Publiceren</b>.</li></ol><a class="biglink" href="'+REGELS_PAGINA+'" target="_blank" rel="noopener">Firebase openen</a>'+B("Opnieuw controleren","kijk45","","text28"))+'</div>')
+ '<p>In Firebase staan nog oude regels. '+(regelsBasis47?'De app werkt gewoon, maar een andere speelduur dan 90 minuten opslaan lukt nog niet.':'Daardoor werken sommige knoppen niet, zoals nieuwe spelers toelaten.')+'</p><ol class="stappen30"><li>Open het bestand met de regels dat je van Claude kreeg en kopieer alles.</li><li>Open Firebase met de knop hieronder.</li><li>Haal de oude tekst weg, plak de nieuwe en klik op <b>Publiceren</b>.</li></ol><a class="biglink" href="'+REGELS_PAGINA+'" target="_blank" rel="noopener">Firebase openen</a>'+B("Opnieuw controleren","kijk45","","text28"))+'</div>')
 }
 
 /* ---------- erbij komen: eerst vragen ---------- */
