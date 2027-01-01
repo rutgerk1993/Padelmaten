@@ -72,11 +72,10 @@ function page15(){
  return days().slice(offset15*7,offset15*7+7)
 }
 
+/* de week van nu begint altijd op vandaag */
 function select15(week,list){
  if(week.includes(week13))return week13;
- const urgent=personal()&&list.find(m=>week.includes(m.date)&&bookedFor(m,uid)&&start16(myCourt12(m))-Date.now()<=3600000);
- if(urgent)return urgent.date;
- const nw=nieuwDag37(week);if(nw)return nw;
+ if(week.includes(today()))return today();
  const ms=list.filter(m=>week.includes(m.date));
  return (ms.find(m=>!m.signups?.[uid]&&roster(m).players.length===seatCount24(m)-1)||ms.find(m=>bookedFor(m,uid))||ms[0])?.date||week[0]
 }
@@ -90,7 +89,7 @@ function weekRow15(week,d,licht=false){
  const end=week.at(-1),start=week[0],range=dt(start,{day:"numeric",...(start.slice(0,7)===end.slice(0,7)?{}:{month:"short"})})+" – "+dt(end,{day:"numeric",month:"short"});
  return '<section class="strip13" id="strip15" aria-label="Week kiezen"><div class="head15"><h3>Jouw week</h3><button data-action="prev15" aria-label="Vorige week" '+(!offset15?'disabled':'')+'>'+pijl31(true)+'</button><span>'+E(range)+'</span><button data-action="next15" aria-label="Volgende week" '+((offset15+1)*7>=horizon()?'disabled':'')+'>'+pijl31()+'</button></div><div class="week13 '+(licht?"licht38":"")+'"><i class="lus38 '+(d===week[0]?"eerst38":d===week.at(-1)?"laatst38":"")+'" style="--i:'+Math.max(0,week.indexOf(d))+'" aria-hidden="true"></i>'+week.map(x=>{
  const m=selectMatch15(x),r=m&&zicht37(m),n=r?.players.length||0,b=m&&myCourt12(m),cap=seatCount24(m),mine=m&&personal()&&m.signups?.[uid],maybe=m&&personal()&&m.maybeSignups?.[uid],status=mine?"Ik doe mee":maybe?"Misschien":n+" aangemeld";
- return '<button class="'+(n>=seatCount24(m)?"full25":"")+'" data-action="week13" data-id="'+x+'" aria-pressed="'+(x===d)+'" aria-label="'+E(dt(x)+", "+status)+'" '+(x===today()?'aria-current="date"':'')+'>'+E(dt(x,{weekday:"short"}).slice(0,2))+'<span class="dag42">'+(n?ring42(n,cap,mine,!!b?.booker&&n>=cap):"")+'<b>'+Number(x.slice(-2))+'</b></span><span class="woord42">'+E(woord42(m,b,n,cap))+'</span></button>'
+ return '<button class="'+(n>=seatCount24(m)?"full25":"")+'" data-action="week13" data-id="'+x+'" aria-pressed="'+(x===d)+'" aria-label="'+E(dt(x)+", "+status)+'" '+(x===today()?'aria-current="date"':'')+'>'+E(dt(x,{weekday:"short"}).slice(0,2))+'<span class="dag42">'+(n?ring42(n,cap,!!b?.booker&&n>=cap):"")+'<b>'+Number(x.slice(-2))+'</b></span><span class="woord42">'+E(woord42(m,b,n,cap))+'</span></button>'
  }).join("")+'</div></section>'
 }
 
@@ -119,7 +118,10 @@ function animate15(sel,x){if(sel==="#card15")return;animate15Stap1(sel,x)}
 
 /* tik op een dag in de weekbalk: dezelfde beweging als vegen */
 function dayPick15(d){
- if(Date.now()-lastSwipe15<250)return;const day=$('card15')?.dataset.day;if(loopt38){if(loopt38.d!==d||loopt38.terug)loopt38.snel(d);return}
+ if(Date.now()-lastSwipe15<250)return;
+ /* een geboekte dag gaat meteen open */
+ const vast=selectMatch15(d);if(vast?.booker){back20=window.scrollY;edit13="";route12=false;week13=d;focusMatch=vast.id;render();window.scrollTo(0,0);return}
+ const day=$('card15')?.dataset.day;if(loopt38){if(loopt38.d!==d||loopt38.terug)loopt38.snel(d);return}
  if(day===d)return;
  if(!calm26()&&tab==="home"&&!flight26&&day&&page15().includes(d)){hold26=0;const w=maakWissel38(d,d>day?1:-1);if(w)return w.speel(1,0)}
  week13=d;choice15="";render()
@@ -198,7 +200,7 @@ function home20(list,week,d,next,tasks){
 function banner20Stap1(d,m){
  let seq=list20().filter(x=>!all131||short20(x)),idx=m?seq.findIndex(x=>x.id===m.id):-1;
  let prev=idx>=0?seq[idx-1]:seq.filter(x=>x.date<d).pop(),next=idx>=0?seq[idx+1]:seq.find(x=>x.date>d);
- return `<div class="row"><button class="back20" data-action="detailback">${pijl31(true)}${all131?'Alle speelavonden':tab==='planning'?'Planning':tab==='me'&&profilePage==='feed'?'Meldingen':tab==='radar'?'Banenkalender':tab==='me'?'Profiel':tab==='costs'?'Kosten':'Home'}</button>${B('In de planning','plan20',d,'back20')}</div>
+ return `<div class="row"><button class="back20" data-action="detailback">${pijl31(true)}${all131?'Alle speelavonden':tab==='planning'?'Planning':tab==='me'&&profilePage==='feed'?'Meldingen':tab==='radar'?'Banenkalender':wedstrijden48()?'Wedstrijden':tab==='me'?'Profiel':tab==='costs'?'Kosten':'Home'}</button>${B('In de planning','plan20',d,'back20')}</div>
  <section class="hero20 glassDate25" data-prev25="${E(prev?.id||"")}" data-next25="${E(next?.id||"")}"><img class="dateRacket25" src="assets/racket25.webp" alt=""><div class="dateGlass25"><span>${E(cap13(dt(d,{weekday:"long"})))}</span><h2>${E(dt(d,{day:"numeric",month:"long"}))}</h2></div></section>`
 }
 
@@ -283,24 +285,25 @@ function groupBookings25(list,al=""){
   return '<article class="tik29 '+(now?"now29 ":"")+(mine||!personal()?"mijn43":"")+'"><button data-action="show" data-id="'+E(m.id)+'" aria-label="'+E(cap13(dt(m.date))+", "+b.time+", "+b.club+", "+b.players.length+" van "+b.seats+" spelers")+'"><span class="stub29"><small>'+(now?"vandaag":soon?"morgen":d({weekday:"short"}))+'</small><b>'+d({day:"numeric"})+'</b><small>'+d({month:"short"})+'</small></span><span class="info29"><span><b>'+E(b.time)+'</b> tot '+E(end28(b,m))+'</span><strong>'+E(b.club)+(isSecond(m)?', baan '+b.n:'')+'</strong><span class="who29">'+b.players.map(p=>avatarMarkup(personal()?people[p.key]||{}:{},p.name)).join("")+(g>0?'<em>Nog '+g+' nodig</em>':!mine&&personal()?'<em class="not29">Zonder jou</em>':"")+'</span></span></button>'+(mine?'<button class="cal29" data-action="agenda" data-id="'+E(m.id)+'" aria-label="Zet in je agenda">'+ic28("cal",21)+'</button>':"")+'</article>'}).join("")+'</section>'
 }
 
-/* onder: reserves, afspreken en afmelden horen bij je eigen baan */
+/* onder: reserves, afspreken en afmelden horen bij je eigen baan.
+   Wie er niet speelt, ziet alleen dag, tijd, club en spelers. */
 function ticket28(b,m,onder){
- const mine=bookedFor(m,uid)&&keys13(b).includes(uid),nr=court28(b),live=current23(b),k=id13(m.id,b.n),s=sessions16[k],done=valid16(b,s)&&tally16(s).rounds.length&&(s.done||phase23(b,s)!=="Live"),pay=playerPaymentData().owe.find(x=>x.m.id===m.id&&x.n===b.n),two=isSecond(m),over28=matchFinished(m);
+ const open48=magBaan48(b),mine=bookedFor(m,uid)&&keys13(b).includes(uid),nr=court28(b),live=current23(b),k=id13(m.id,b.n),s=sessions16[k],done=valid16(b,s)&&tally16(s).rounds.length&&(s.done||phase23(b,s)!=="Live"),pay=playerPaymentData().owe.find(x=>x.m.id===m.id&&x.n===b.n),two=isSecond(m),over28=matchFinished(m);
  const dagen=Math.round((Date.parse(m.date)-Date.parse(today()))/864e5),wanneer=dagen===0?"Vandaag":dagen===1?"Morgen":dagen>1&&dagen<15?"Over "+dagen+" dagen":"";
- const facts=[nr?["Baan",nr]:two?["Baan",b.n]:null,b.price?["Per speler",money(cents16(b)/100)]:null,["Geboekt door",b.booker===uid?"Jij":unitName(b)]].filter(Boolean);
- return '<section class="tkt28"><div class="top28"><img src="'+IMG26.limoen+'" alt="" decoding="sync"><small>'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>'+(done||over28?"Gespeeld":"Geboekt")+'</small><p><b>'+E(b.time)+'</b></p><h3>'+E(b.club)+'</h3><em>'+(wanneer&&!over28?wanneer+", tot ":"Tot ")+E(end28(b,m))+'</em>'+wie43(b,m)+'</div><div class="low28"><dl style="--n:'+facts.length+'">'+facts.map(([a,v])=>'<div><dt>'+a+'</dt><dd>'+E(v)+'</dd></div>').join("")+'</dl>'+
+ const facts=!open48?[]:[nr?["Baan",nr]:two?["Baan",b.n]:null,b.price?["Per speler",money(cents16(b)/100)]:null,["Geboekt door",b.booker===uid?"Jij":unitName(b)]].filter(Boolean);
+ return '<section class="tkt28"><div class="top28"><img src="'+IMG26.limoen+'" alt="" decoding="sync"><small>'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>'+(done||over28?"Gespeeld":"Geboekt")+'</small><p><b>'+E(b.time)+'</b></p><h3>'+E(b.club)+'</h3><em>'+(wanneer&&!over28?wanneer+", tot ":"Tot ")+E(end28(b,m))+'</em>'+wie43(b,m)+'</div><div class="low28">'+(facts.length?'<dl style="--n:'+facts.length+'">'+facts.map(([a,v])=>'<div><dt>'+a+'</dt><dd>'+E(v)+'</dd></div>').join("")+'</dl>':"")+(open48?code48(b):'<p class="dicht48">Kosten en baangegevens zien alleen de spelers.</p>')+
  (done?'<button class="main28" data-result28="'+E(k)+'">'+ic28("cup")+'Bekijk de uitslag</button>':live?follow29(b,"main28"):"")+
- (pay?'<button class="owe28" data-action="tab" data-id="costs"><span>'+(pay.waiting?"Betaling gemeld":"Nog te betalen")+'<b>'+money(pay.amount)+'</b></span>'+ic28("go",18)+'</button>':"")+
- '<div class="acts28">'+(over28?"":'<button data-action="share" data-id="'+E(m.id)+'">'+ic28("up")+'Delen</button>')+(mine?'<button data-action="agenda" data-id="'+E(m.id)+'">'+ic28("cal")+'Agenda</button>':"")+'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">'+ic28("route")+'Route</a>'+(canBook(m,b.n)?'<button data-action="book" data-id="'+E(m.id+"|"+b.n)+'">'+ic28("edit")+'Wijzigen</button>':"")+(onder?.praat?praatKnop43(m):"")+'</div>'+(onder?.praat&&keep13===m.id?praat43(m):"")+
- (b.note&&!nr||b.deadline||b.link&&safeLink(b.link)||onder?.wacht?'<div class="extra28">'+(b.note&&!nr?'<p>'+E(b.note)+'</p>':"")+(b.deadline&&!over28?'<p>Gratis annuleren tot '+E(dt(b.deadline.slice(0,10),{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"")+", "+b.deadline.slice(11,16))+'</p>':"")+(onder?.wacht||"")+(b.link&&safeLink(b.link)?'<a href="'+E(safeLink(b.link))+'" target="_blank" rel="noopener noreferrer">Bekijk je reservering ↗</a>':"")+'</div>':"")+(onder?.af||"")+'</div></section>'
+ (pay&&(over28||validPay(b.tikkie))?'<button class="owe28" data-action="tab" data-id="costs"><span>'+(pay.waiting?"Betaling gemeld":"Nog te betalen")+'<b>'+money(pay.amount)+'</b></span>'+ic28("go",18)+'</button>':"")+
+ (!open48?"":'<div class="acts28">'+(over28?"":'<button data-action="share" data-id="'+E(m.id)+'">'+ic28("up")+'Delen</button>')+(mine?'<button data-action="agenda" data-id="'+E(m.id)+'">'+ic28("cal")+'Agenda</button>':"")+'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.club+", Friesland, Nederland")+'" rel="noopener noreferrer" target="_blank">'+ic28("route")+'Route</a>'+(canBook(m,b.n)?'<button data-action="book" data-id="'+E(m.id+"|"+b.n)+'">'+ic28("edit")+'Wijzigen</button>':"")+(onder?.praat?praatKnop43(m):"")+'</div>')+(onder?.praat&&keep13===m.id?praat43(m):"")+
+ (open48&&(b.note&&!nr||b.deadline||b.link&&safeLink(b.link))||onder?.wacht?'<div class="extra28">'+(open48&&b.note&&!nr?'<p>'+E(b.note)+'</p>':"")+(open48&&b.deadline&&!over28?'<p>Gratis annuleren tot '+E(dt(b.deadline.slice(0,10),{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"")+", "+b.deadline.slice(11,16))+'</p>':"")+(onder?.wacht||"")+(open48&&b.link&&safeLink(b.link)?'<a href="'+E(safeLink(b.link))+'" target="_blank" rel="noopener noreferrer">Bekijk je reservering ↗</a>':"")+'</div>':"")+(onder?.af||"")+'</div></section>'
 }
 
-/* wie er speelt, in twee teams zolang er vier spelers zijn */
-function wie43(b,m,geheim){
- const rij=volgorde37(b),namen=u=>b.players.find(p=>p.key===u),een=u=>{const p=namen(u),n=p?p.name:"Vrije plek",a=p?(p.old?"":p.guest?"guestInfo25":"who13"):!personal()?"signin":matchFinished(m)?"":m.signups?.[uid]?(vrijeBaan35(m)&&roster(m).confirmedWait.some(p=>p.key===uid)?"replace25":""):"join";
+/* wie er speelt, naast elkaar. Wie tegen wie moet, zie je vanaf een kwartier van tevoren bij de LiveScore */
+function wie43(b,m){
+ const rij=keys13(b),namen=u=>b.players.find(p=>p.key===u),een=u=>{const p=namen(u),n=p?p.name:"Vrije plek",a=p?(p.old?"":p.guest?"guestInfo25":"who13"):!personal()?"signin":matchFinished(m)?"":m.signups?.[uid]?(vrijeBaan35(m)&&roster(m).confirmedWait.some(p=>p.key===uid)?"replace25":""):"join";
   return '<button data-seat-who="'+E(p?.key||"")+'" '+(a?'data-action="'+a+'" data-id="'+E(p?u:m.id)+'"':"disabled")+' aria-label="'+E(n)+'">'+(p?avatarMarkup(personal()?people[u]||{}:{},n):vacancy131())+'<span>'+E(p?(u===uid?"Jij":n.replace(" · Gast","").split(" ")[0]):"Vrij")+'</span></button>'};
- const l=Array.from({length:Math.max(b.seats,rij.length)},(_,i)=>rij[i]),vier=l.length===4,teams=vier&&!geheim&&b.players.length===4;
- return '<div class="wie43'+(vier?teams?"":" los44":" veel43")+'">'+(teams?'<span>'+l.slice(0,2).map(een).join("")+'</span><i>tegen</i><span>'+l.slice(2).map(een).join("")+'</span>':l.map(een).join(""))+'</div>'
+ const l=Array.from({length:Math.max(b.seats,rij.length)},(_,i)=>rij[i]);
+ return '<div class="wie43'+(l.length===4?" los44":" veel43")+'">'+l.map(een).join("")+'</div>'
 }
 
 /* wie rijdt, wie neemt ballen mee */

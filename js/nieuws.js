@@ -1,24 +1,15 @@
 "use strict";
 /* Wat is er nieuw? Na een update één venster met alles wat je hebt gemist. Terug te lezen in je profiel.
-   Zet hier bij een nieuwe versie alleen neer wat spelers merken. Staat een versie er niet bij, dan komt er geen venster. */
+   Zet hier alleen de grote dingen neer, geen kleine verbeteringen. Staat een versie er niet bij, dan komt er geen venster. */
 const NIEUWS46=[
+ {v:48,op:"2027-01-01T17:00:00+01:00",punten:[
+  ["down","Kosten in één oogopslag","Bovenaan zie je wat je betaalt en krijgt, en wat je nog moet doen.","#costs"],
+  ["ball","Je wedstrijden onderin","Je volgende wedstrijd, je cijfers en al je uitslagen zitten nu in het menu.","games"],
+  ["key","Code van de padelbaan","Staat bij de speelavond. Alleen wie meespeelt ziet de code en de kosten."]]},
  {v:47,op:"2026-12-31T15:00:00+01:00",punten:[
-  ["bell","Meldingen blijven aan","Eén keer aanzetten is genoeg, ook als je opnieuw inlogt op deze telefoon."],
-  ["ball","Jouw plek op de baan","Kies je kant en je speelstijl, en zie meteen waar je staat.","speel25"],
-  ["cal","Fijner op je computer en tablet","Het menu staat links en je ziet de avond naast de kalender."]]},
- {v:46,op:"2026-12-31T12:00:00+01:00",punten:[
-  ["key","Na een week je pincode","Zeven dagen niet geopend? Dan meld je je één keer opnieuw aan. Je meldingen blijven komen."],
-  ["book","Lees wat er nieuw is","Na een update zie je het hier. Teruglezen kan altijd in je profiel."]]},
+  ["ball","Jouw plek op de baan","Kies je kant en je speelstijl, en zie meteen waar je staat.","speel25"]]},
  {v:45,op:"2026-12-30T23:18:00+01:00",punten:[
-  ["cal","Een vaste speeldag","Kun je elke week op dezelfde dag? Zet hem vast, dan sta je vanzelf op Ik kan.","vast45"],
-  ["bell","Sneller een invaller","Valt er iemand af? Dan krijgen de reserves als eerste een seintje."],
-  ["link","Betaalverzoek van je eigen bank","Je kunt nu ook een verzoek uit de app van je bank gebruiken."],
-  ["check","Meldingen opruimen","Zet alles in één keer op gelezen of haal alles weg.","feed"]]},
- {v:44,op:"2026-12-30T09:50:00+01:00",punten:[
-  ["clock","Starttijd aantikken","Bij het boeken tik je de tijd aan in plaats van hem te typen."]]},
- {v:43,op:"2026-12-30T08:25:00+01:00",punten:[
-  ["ball","Zie wie waar staat","Op de speeldag staan jullie met foto op de baan."],
-  ["people","Je eigen spelerskaart","Bovenaan je profiel staan je naam, je cijfers en je speelstijl."]]},
+  ["cal","Een vaste speeldag","Kun je elke week op dezelfde dag? Zet hem vast, dan sta je vanzelf op Ik kan.","vast45"]]},
  {v:41,op:"2026-12-29T16:46:00+01:00",punten:[
   ["up","Posters voor WhatsApp","Deel een speelavond als poster. Je maten antwoorden meteen via de link."]]},
  {v:39,op:"2026-12-29T11:15:00+01:00",punten:[
@@ -39,7 +30,7 @@ const gemist46=()=>{const v=gelezen46();return NIEUWS46.filter(x=>x.v>v)};
 
 function nieuwPunt46([icoon,kop,tekst,naar],los){
  const h='<i>'+ic28(icoon,24)+'</i><span><b>'+E(kop)+'</b><small>'+E(tekst)+'</small></span>';
- return naar?'<button class="punt46" data-action="profile" data-id="'+naar+'">'+h+ic28("go",18)+'</button>':'<div class="punt46">'+h+'</div>'
+ return naar?'<button class="punt46" data-action="'+(naar[0]==="#"?"tab":"profile")+'" data-id="'+naar.replace("#","")+'">'+h+ic28("go",18)+'</button>':'<div class="punt46">'+h+'</div>'
 }
 
 function nieuwVenster46(){
@@ -69,4 +60,4 @@ function na46(){
  },900)
 }
 
-document.addEventListener("click",e=>{if(e.target.closest?.('#nieuw46 [data-action="profile"]'))$("modal").close()},true);
+document.addEventListener("click",e=>{if(e.target.closest?.('#nieuw46 :is([data-action="profile"],[data-action="tab"])'))$("modal").close()},true);

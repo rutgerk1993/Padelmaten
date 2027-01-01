@@ -26,7 +26,7 @@ function pop47(x,y,w,foto,letters,eigen){
 
 /* zet de baan in een vak en laat hem bewegen zolang hij in beeld is */
 function baan47(vak,keuze,wie){
- const naam=()=>({left:"links",right:"rechts",both:"aan beide kanten"}[keuze().kant]||"")+" "+(keuze().stijl||"");
+ const naam=()=>({left:"links",right:"rechts",both:"aan beide kanten"}[keuze().kant]||"")+" "+stijlNaam48(keuze().stijl||"");
  vak.innerHTML='<svg viewBox="0 0 350 224" role="img"><defs><linearGradient id="gr47" x2="0" y2="1"><stop stop-color="#6b2c78"/><stop offset="1" stop-color="#8a4a98"/></linearGradient></defs>'+VAST47+'<path class="z47" fill="#d4f45a" fill-opacity=".3" stroke="#d4f45a" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/>'+LIJN47+kant47(0)+kant47(10)+net47()+'<g class="p47"></g></svg>';
  const zone=vak.querySelector(".z47"),spelers=vak.querySelector(".p47"),svg=vak.querySelector("svg"),begin=performance.now();let nu=null,z=null,loopt=0,vorig=begin,oud="";
  function beeld(tijd){

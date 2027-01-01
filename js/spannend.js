@@ -36,7 +36,7 @@ function zicht37(m){
 
 /* na het tekenen: de volgende speler landt zodra de vorige beweging klaar is */
 function na37(){
- stap37=false;if(tab!=="home"||livePage16)om37="";
+ stap37=false;
  if(!rij37.length||klok37)return;
  klok37=setTimeout(()=>{
   klok37=0;if(!rij37.length)return;
@@ -52,9 +52,6 @@ document.addEventListener("visibilitychange",()=>{
  if(weg37&&Date.now()-weg37>BEZOEK37&&bezoek37Nu){bezoek37Nu=null;rij37=[];zonder37=performance.now();if(loaded&&!booting30&&!$("modal").open)render()}
 });
 
-/* de eerste dag in deze week waar iemand nieuw is */
-const nieuwDag37=week=>{const a=(bezoek37Nu?.nieuw||[]).map(x=>matches[x.id]).filter(m=>m&&!m.cancelled&&!matchFinished(m)&&week.includes(m.date)).map(m=>m.date).sort();return a[0]||""};
-
 const plek37=n=>n===1?"nog één plek":"nog "+(["","","twee","drie","vier","vijf","zes","zeven","acht"][n]||n)+" plekken";
 /* alleen de voornaam, behalve als er twee zo heten */
 const naam37=u=>kort37({key:u,name:nameOf(u)});
@@ -63,9 +60,9 @@ function kort37(p){const v=String(p.name).trim().split(/\s+/)[0]||p.name;return 
 /* ---------- de week: een ring om de dag, met een stukje per speler ---------- */
 const GAT42=6.6;
 /* n van cap spelers; geboekt is een dicht rondje */
-function ring42(n,cap,mijn,boek){
+function ring42(n,cap,boek){
  const L=100/cap,g=cap>4?4.6:GAT42,c='<circle cx="22" cy="22" r="19.6" pathLength="100"';
- return '<span class="ring42 '+(mijn?"mijn42 ":"")+(boek?"boek42":n>=cap?"vol43":"")+'" aria-hidden="true"><i class="schijf42"></i><svg viewBox="0 0 44 44"><g class="spoor42">'+c+' stroke-dasharray="'+(L-g)+' '+g+'" stroke-dashoffset="'+-g/2+'"/></g>'+Array.from({length:boek?cap:Math.min(n,cap)},(_,i)=>c+' class="deel42" stroke-dasharray="'+(L-g)+' 100" stroke-dashoffset="'+-(i*L+g/2)+'"/>').join("")+'</svg><u class="puls42"></u></span>'
+ return '<span class="ring42 '+(boek?"boek42":n>=cap?"vol43":"")+'" aria-hidden="true"><i class="schijf42"></i><svg viewBox="0 0 44 44"><g class="spoor42">'+c+' stroke-dasharray="'+(L-g)+' '+g+'" stroke-dashoffset="'+-g/2+'"/></g>'+Array.from({length:boek?cap:Math.min(n,cap)},(_,i)=>c+' class="deel42" stroke-dasharray="'+(L-g)+' 100" stroke-dashoffset="'+-(i*L+g/2)+'"/>').join("")+'</svg><u class="puls42"></u></span>'
 }
 /* alleen een woordje als er iets te doen of te weten is; hoeveel er nog bij moeten zie je aan de ring */
 const woord42=(m,b,n,cap)=>n?b?.booker?b.time:n<cap?"":"boek":"";
@@ -118,56 +115,11 @@ function loot37(id,n,spelers){
  return o.map(i=>p[i])
 }
 
-let gezien37=[],om37="",draai37=false;
-try{const x=JSON.parse(localStorage.getItem("pm-teams37")||"[]");if(Array.isArray(x))gezien37=x}catch{}
-const teamSleutel37=b=>id13(b.id,b.n)+"|"+keys13(b).sort().join();
-const wist37=b=>gezien37.includes(teamSleutel37(b));
-function onthoud37(b){const k=teamSleutel37(b);if(gezien37.includes(k))return;gezien37=[...gezien37,k].slice(-40);try{localStorage.setItem("pm-teams37",JSON.stringify(gezien37))}catch{}}
 /* mijn baan als die vol is */
 function mijnVier37(m){if(!m||!personal())return null;const b=myCourt12(m);return b&&b.players.length===4&&keys13(b).includes(uid)?b:null}
-const geheim37=m=>{const b=mijnVier37(m);return !!b&&!b.booker&&!wist37(b)};
-/* zolang jij de teams nog niet hebt omgedraaid, verklapt de baan ze niet */
-function volgorde37(b){return !b.booker&&b.players.length===4&&personal()&&keys13(b).includes(uid)&&!wist37(b)?keys13(b):viewOrder13(b)}
-
-function teamKaart37(m,b,d){
- let p=viewOrder13(b);if(p.indexOf(uid)>1)p=[p[2],p[3],p[0],p[1]];if(p[1]===uid)p=[p[1],p[0],p[2],p[3]];
- const dicht=!wist37(b),naam=u=>kort37(b.players.find(x=>x.key===u)||{key:u,name:nameOf(u)}),
-  een=u=>'<span class="sp37" data-sp37="'+E(u)+'"><span class="kop37">'+avatarMarkup(people[u]||{},naam(u))+(dicht?'<i class="dicht37">?</i>':"")+'</span><b>'+E(naam(u))+'</b></span>',paar=(x,y)=>'<div class="paar37">'+een(x)+een(y)+'</div>';
- return '<section id="card15" data-day="'+d+'" class="teams37" data-state="teams" aria-live="polite" aria-label="'+E("Jij begint met "+naam(p[1])+" tegen "+naam(p[2])+" en "+naam(p[3]))+'"><span class="pil37">'+E(cap13(dt(d,{weekday:"long"})))+': de teams zijn geloot</span>'+paar(p[0],p[1])+'<div class="tegen37"><span>tegen</span></div>'+paar(p[2],p[3])+'<p>Zo begin je. Daarna wissel je elke ronde van partner.</p><div class="ops28">'+(!m.booker&&canBook(m,1)?B("Zoek een baan","find11",m.id):"")+B("Terug","terug37",m.id,"outline")+'</div></section>'
-}
-
-/* de kaart draait om; de eerste keer komen de spelers één voor één tevoorschijn */
-function draaiTeams37(id,open){
- const m=one13(id),b=mijnVier37(m);if(open&&!b)return;
- const oud=$("card15"),nieuw=open&&!wist37(b);if(oud)oud.dataset.h38=oud.offsetHeight;
- om37=open?id:"";hold26=0;clearTimeout(pend26);draai37=true;try{render()}finally{draai37=false}
- if(open)onthoud37(b);
- const c=$("card15");if(!c||calm26()){c?.querySelectorAll(".dicht37").forEach(e=>e.remove());return}
- const boven=box26(c).top-70,over=box26(c).bottom-innerHeight+96,dy=boven<0?boven:Math.max(0,Math.min(over,boven));if(open&&dy)window.scrollBy({top:dy,behavior:"smooth"});
- if(oud)dagWissel38(oud,open?0:1,open?1:0);busy26(nieuw?3000:820);
- if(!nieuw)return;
- c.querySelectorAll(".sp37").forEach((e,i)=>{
-  const t=[880,1420,2060,2060][i],over=e.querySelector(".dicht37"),av=e.querySelector(".avatar");
-  after29(play26(over,[{transform:"none"},{transform:"rotateY(90deg)"}],190,t,"ease-in","both"),()=>over.remove());
-  play26(av,[{transform:"rotateY(-90deg)"},{transform:"scale(1.14)",offset:.55},{transform:"none"}],480,t+190,"ease-out");
-  play26(e.querySelector("b"),[{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],360,t+300,zacht38);
-  if(i<3)setTimeout(buzz14,t+190)
- })
-}
-
-/* op de speeldag zelf: de spelers lopen naar hun plek */
-function toonBaan37(id){
- const b=mijnVier37(one13(id));if(!b)return;
- const van=new Map([...document.querySelectorAll(":is(.courtScene25,.wie43) [data-seat-who]")].map(e=>[e.dataset.seatWho,box26(e)]));
- onthoud37(b);buzz14();render();if(calm26())return;busy26(800);
- for(const e of document.querySelectorAll(":is(.courtScene25,.wie43) [data-seat-who]")){const a=van.get(e.dataset.seatWho),n=box26(e);if(a)play26(e,[{translate:(a.left-n.left)+"px "+(a.top-n.top)+"px",scale:"1.06"},{translate:"0 0",scale:"1"}],700,0,soft29)}
-}
 
 function doe37(a,id){
- if(a==="teams37")draaiTeams37(id,true);
- else if(a==="terug37")draaiTeams37(id,false);
- else if(a==="baan37")toonBaan37(id);
- else if(a==="namen37")namen39()
+ if(a==="namen37")namen39()
 }
 
 /* ---------- kleur van de kaart ---------- */
@@ -184,30 +136,6 @@ function cijfer38(card,delay){
  a?a.finished.then(na,()=>{b.textContent=n}):b.textContent=n
 }
 /* ---------- het kaartje van een geboekte avond ---------- */
-const plaats38=()=>new Map([...document.querySelectorAll("#card15 [data-sp38]")].map(e=>[e.dataset.sp38,box26(e)]));
-/* de kaart blijft liggen: het racket schuift weg, de baan komt op en de spelers lopen naar hun plek */
-function draaiKaart38(id){
- const kaart=document.querySelector("#card15 .ticket16"),van=plaats38(),r=kaart?.querySelector(".racket31"),rust=r?getComputedStyle(r).transform.replace("none",""):"",h=kaart&&box26(kaart).height,voet0=box26(kaart?.querySelector(".ticketFoot16"));
- /* de oude tekst vervaagt, in plaats van te verdwijnen */
- const kant=kaart?.querySelector(".front16"),weg=kant&&!calm26()?kant.cloneNode(true):null;if(weg){weg.querySelectorAll(".racket31,.ticketFaces16").forEach(e=>e.classList.contains("racket31")?e.remove():e.style.visibility="hidden");weg.classList.add("oud38");weg.removeAttribute("data-action");weg.inert=true;const q=getComputedStyle(kaart);weg.style.cssText="left:"+q.paddingLeft+";right:"+q.paddingRight+";top:"+q.paddingTop+";width:auto!important"}
- const resten=kaart&&!kant&&!calm26()?[...kaart.querySelectorAll(".reverse16,.gameField16,.door31")].map(e=>{const g=e.cloneNode(true);g.classList.add("oud38");g.inert=true;g.removeAttribute("data-action");g.querySelectorAll(".seat13").forEach(x=>x.style.visibility="hidden");g.style.cssText="left:"+e.offsetLeft+"px;top:"+e.offsetTop+"px;width:"+e.offsetWidth+"px!important;height:"+e.offsetHeight+"px;margin:0!important;max-width:none!important;z-index:0!important";return g}):[]
- flip16=flip16===id?"":id;hold26=0;clearTimeout(pend26);draai37=true;try{render()}finally{draai37=false}
- const k=document.querySelector("#card15 .ticket16");if(!k||calm26())return;busy26(860);
- if(weg){k.append(weg);after29(play26(weg,[{opacity:1},{opacity:0}],220,0,"linear","both"),()=>weg.remove())}
- for(const g of resten){k.append(g);after29(play26(g,[{opacity:1},{opacity:0}],240,0,"linear","both"),()=>g.remove())}
- const zelf=[...k.querySelectorAll("[data-sp38]")].filter(e=>!e.closest(".oud38")),open=k.classList.contains("turned16");
- if(open&&r){const g=r.cloneNode();k.prepend(g);after29(play26(g,[{transform:rust||"none",opacity:1},{transform:"translate(210px,20px) "+rust+" rotate(28deg)",opacity:0}],520,0,"cubic-bezier(.5,0,.8,.6)","both"),()=>g.remove())}
- else if(!open){const g=k.querySelector(".racket31"),t=g?getComputedStyle(g).transform.replace("none",""):"";play26(g,[{transform:"translate(210px,20px) "+t+" rotate(28deg)",opacity:0},{transform:t||"none",opacity:1}],760,60,zacht38)}
- /* de kaart krijgt meteen zijn eindmaat; alleen de rand, de knop en alles eronder glijden ernaartoe */
- const h1=box26(k).height,d=h-h1,D=Math.abs(d),q=getComputedStyle(k),vast=document.createElement("div");vast.className="grond38";vast.style.cssText="bottom:auto;top:"+-D+"px;height:"+(h1+D)+"px;will-change:transform;background:"+q.background;vast.style.backgroundSize="100% "+h1+"px";vast.style.backgroundPosition="0 100%";vast.style.backgroundRepeat="no-repeat";vast.style.backgroundColor="#d9f56b";
- k.style.isolation="isolate";if(d>0){k.style.setProperty("height",h+"px","important");k.style.setProperty("margin-bottom",-d+"px","important")}k.prepend(vast);const huis=$("card15");huis.classList.add("open40");
- const glij=(e,y)=>e&&Math.abs(y)>1?play26(e,[{transform:"translateY("+y+"px)"},{transform:"none"}],560,0,zacht38):null,voet=k.querySelector(".ticketFoot16");if(voet0)glij(voet,voet0.top-box26(voet).top);glij(document.querySelector("#view .side18"),d);
- after29(play26(vast,[{transform:"translateY("+d+"px)"},{transform:"none"}],560,0,zacht38),()=>{vast.remove();k.style.isolation="";k.style.removeProperty("height");k.style.removeProperty("margin-bottom");huis.classList.remove("open40")});
- const veld=k.querySelector(".gameField16:not(.oud38)");if(veld){const w=document.createElement("i");w.className="wis38";veld.prepend(w);veld.classList.add("kaal38");after29(play26(w,[{opacity:0},{opacity:1}],420,60,"ease-out","both"),()=>{veld.classList.remove("kaal38");w.remove()})}
- for(const e of k.querySelectorAll(".reverse16,.door31,.zin31,.front16 strong,.plek31,.score31"))if(!e.closest(".oud38"))play26(e,[{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],460,160,zacht38);
- zelf.forEach((e,i)=>{const a=van.get(e.dataset.sp38),b=box26(e);if(!a||!b.width)return;play26(e,[{transformOrigin:"0 0",transform:"translate("+(a.left-b.left)+"px,"+(a.top-b.top)+"px) scale("+a.width/b.width+")"},{transformOrigin:"0 0",transform:"none"}],680,40+i*45,zacht38);play26(e.parentElement.querySelector(".tag13"),[{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],320,520+i*45,zacht38)})
-}
-
 /* van Home naar de speeldag en terug, zelfde kleur: het is steeds dezelfde kaart. Hij schuift naar zijn plek, het racket,
    het grote cijfer en de spelers bewegen mee en de rest loopt in elkaar over. Er is nooit een lege kaart te zien. */
 function vloei44(before,opening){

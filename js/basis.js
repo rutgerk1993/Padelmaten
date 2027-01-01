@@ -1,7 +1,9 @@
 "use strict";
 /* Algemene hulpjes: meldingen op het scherm, vensters, delen, weergave */
 
-function notice(t,mis){const el=$("toast"),bad=mis===true||/mislukt|fout|niet gelukt|kan niet|ongeldig|verlopen|geen recht|geweigerd|niet bereikbaar|probeer opnieuw/i.test(t);el.className="status toast25 "+(bad?"error25":"");el.innerHTML='<span class="toastMark25" aria-hidden="true">'+(bad?"!":"✓")+'</span><span>'+E(String(t).replace(/^✓\s*/,''))+'</span>';el.style.display="flex";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",4000)}
+/* geen fout, maar ook niet iets dat gelukt is: dan hoort er geen vinkje bij */
+const LET48=/niet meer beschikbaar|^(Vul|Kies|Alleen|Geen|Nog (niet|geen)|Al gekozen|Boek eerst|Boeken kan zodra|Open Kosten|Draai je|Dit is de lokale)\b|^Een van de vier|regelt deze baan al|kon niet|lukt niet|is nog geen|nog niet|internet|verbinding|uitgeschakeld\. Vraag|uit deze groep verwijderd|klok van je telefoon|opnieuw\.$|iets ingevuld/i;
+function notice(t,mis){const el=$("toast"),bad=mis===true||/mislukt|fout|niet gelukt|kan niet|ongeldig|verlopen|geen recht|geweigerd|niet bereikbaar|probeer opnieuw/i.test(t);const let48=!bad&&LET48.test(t);el.className="status toast25 "+(bad?"error25":let48?"let48":"");el.innerHTML='<span class="toastMark25" aria-hidden="true">'+(bad||let48?"!":"✓")+'</span><span>'+E(String(t).replace(/^✓\s*/,''))+'</span>';el.style.display="flex";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",4000)}
 
 /* fouttekst voor op het scherm: nooit technische taal */
 function errtextStap1(e){if(["TypeError","ReferenceError","RangeError"].includes(e?.name))return "Er ging iets mis in de app. Probeer het nog eens.";return (e?.code?e.code+" — ":"")+(e?.message||String(e))}
@@ -89,7 +91,7 @@ function tick13(){const el=$("timer13");if(!el?.dataset?.start)return;const minu
 function dateLabel25(d){return cap13(dt(d,{weekday:"long",day:"numeric",month:"short"})).replace(/\./g,"")}
 
 /* ---------- 31: de bal uit het logo betekent overal iets goeds: compleet, gewonnen, gekozen ---------- */
-let filter31=false,kant31="",geteld31={};
+let filter31=false,geteld31={};
 /* één streepje: hoe vol is de avond */
 const vol32=(n,cap,cls="")=>'<i class="vol32 '+(n>=cap?"heel32 ":"")+cls+'" style="--n:'+Math.round(Math.min(1,n/cap)*100)+'%" aria-hidden="true"></i>';
 const pijl31=(terug=false)=>'<svg class="pijl31" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(terug?"M15 5l-7 7 7 7":"M9 5l7 7-7 7")+'"/></svg>';

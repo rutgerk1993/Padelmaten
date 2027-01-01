@@ -36,7 +36,7 @@ function before21(){
 }
 
 function after21Stap1(o){
- if(!o||!motion14()||draai37)return;
+ if(!o||!motion14())return;
  const c=$('card15'),day=c?.dataset.day;
  if(day&&day===o.day&&o.mode!==c.dataset.state&&c.dataset.state==="ticket")fx21(c,[{transform:'perspective(850px) rotateX(-24deg) scale(.93)',opacity:.2},{transform:'none',opacity:1}],640);
  const ticket=document.querySelector('.ticket16');
@@ -259,7 +259,7 @@ function look29(){
  for(const e of document.querySelectorAll(":is(.courtScene25,.wie43) [data-seat-who]"))if(e.dataset.seatWho)o.seats.set(e.dataset.seatWho,box26(e));
  o.court=box26(document.querySelector(".courtScene25,.wie43"));
  if(tab!==last26.tab)for(const e of document.querySelectorAll("#strip15 .week13>button,.calendar10 .datebtn")){const id=e.dataset.id||e.dataset.day;if(id&&!o.days.has(id))o.days.set(id,box26(e))}
- if(last26.tab==="costs"&&tab==="costs"){o.groups=new Map;o.kant=document.querySelector(".bills28")?.dataset.kant;for(const g of document.querySelectorAll(".bills28 .billGroup24")){const id=g.querySelector("[data-id]")?.dataset.id;if(id)o.groups.set(id,{el:g,r:box26(g),h:box26(g.closest(".panel")).height,name:g.closest(".panel").querySelector("h3")?.textContent})}for(const b of document.querySelectorAll(".billHead16"))o.state29.set(b.dataset.id,b.querySelector("span:last-child small")?.textContent.replace(/[▴▾\s]+$/,""))}
+ if(last26.tab==="costs"&&tab==="costs"){o.groups=new Map;for(const g of document.querySelectorAll("#view [data-k48]"))o.groups.set(g.dataset.k48,{el:g,r:box26(g)})}
  return o
 }
 

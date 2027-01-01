@@ -70,7 +70,7 @@ async function verwijder(db,root,u,all,FieldValue,today){
  for(const d of (await c("teams13").where("players","array-contains",u).get()).docs)if(!(all[d.data().match]?.date<today))await d.ref.delete();
  for(const k of ["payer","booker"])for(const d of (await c("offsets16").where(k,"==",u).get()).docs)if(d.data().state!=="ok")await d.ref.delete();
  await c("prefs20").doc(u).collection("settings").doc("main").delete();
- for(const k of ["today20","style20","cards13","notificationRequests","radarRequests23","aanvragen"])await c(k).doc(u).delete();
+ for(const k of ["today20","style20","cards13","notificationRequests","radarRequests23","aanvragen","online48","seintjes48"])await c(k).doc(u).delete();
  const claims=(await c("nameClaims").where("uid","==",u).get()).docs;
  await db.runTransaction(async tx=>{
   tx.set(c("removedPlayers").doc(u),{deletedAt:FieldValue.serverTimestamp()});tx.delete(c("players").doc(u));tx.delete(c("publicPlayers").doc(u));

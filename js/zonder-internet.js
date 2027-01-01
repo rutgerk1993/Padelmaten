@@ -23,7 +23,7 @@ function bewaarStraks(){
  if(!online||zonderNet||!loaded||booting30||!root||!personal()||!active()||!mirrorReady.matches||navigator.onLine===false||bewaarKlok)return;
  bewaarKlok=setTimeout(async()=>{
   bewaarKlok=0;if(voorlopig36)return;if(!personal()||!active()||!mirrorReady.matches||zonderNet)return;
-  try{await kluis("readwrite",s=>s.put(platteStand({at:Date.now(),uid,naam:authUser?.displayName||"",root,people:bronP36||people,matches:bron36||matches,cards13,teams13,signals13,totals131,sessions16,offsets16,claims12,pays12,changes34,tellers}),group))}catch{}
+  try{await kluis("readwrite",s=>s.put(platteStand({at:Date.now(),uid,naam:authUser?.displayName||"",root,people:bronP36||people,matches:bron36||matches,cards13,teams13,signals13,totals131,sessions16,offsets16,claims12,pays12,changes34,tellers,codes48}),group))}catch{}
   bewaardOp=Date.now();onthoudOpen()
  },Math.max(2500,bewaardOp+20000-Date.now()))
 }

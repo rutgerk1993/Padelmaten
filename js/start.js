@@ -50,7 +50,7 @@ document.addEventListener("click",e=>{
 for(const ev of ["focus","pageshow"])window.addEventListener(ev,()=>setTimeout(checkReturn33,250));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(checkReturn33,250)})
 document.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if(!b)return;if(!e.target.classList?.contains("tik36"))e.preventDefault();let a=b.dataset.action,id=b.dataset.id;const was36=naam36();if(was36==="tab|"+tab)tabPlek36[tab]=window.scrollY;if(nogNiet36()&&!VRIJ36.has(a)&&!startPM.open){later36(b);return}klikNa36++;if(a.endsWith("25")){action25(a,id);return}if(["mode21","date21","split21"].includes(a))return extra21(a,id);if(a.endsWith("34")){act34(a,id);return}if(a.endsWith("33")){handle33(a,id);return}if(a.endsWith("20")){handle20(a,id);return}
- if(a.endsWith("37")){doe37(a,id);return}if(a.endsWith("41")){doe41(a,id,b);return}if(a.endsWith("45")){doe45(a,id);return}if(a==="profiel47"){open27("foto");return}
+ if(a.endsWith("37")){doe37(a,id);return}if(a.endsWith("41")){doe41(a,id,b);return}if(a.endsWith("45")){doe45(a,id);return}if(a.endsWith("48")||a==="app48geld"){doe48(a,id);return}if(a==="profiel47"){open27("foto");return}
  if(["tab","profile","detailback","show","all13","find11","live16"].includes(a))empty20="";
  if(a.endsWith("16")){action16(a,id);return}if(a.endsWith("15")){action15(a,id);return}if(a.endsWith("13")){action13(a,id);return}if(a==="tab"||a==="profile"){if($("toast").querySelector('[data-action="undo12"]'))$("toast").style.display="none";livePage16="";expanded16="";all131=false;week13="";offset15=0;choice15="";}
  if(a==="claim12"||a==="free12"){actionWork(()=>claim12(id,a==="free12"));return}
@@ -292,12 +292,14 @@ document.addEventListener("dragover",e=>{if(drag13>=0)e.preventDefault()});
 document.addEventListener("drop",e=>{const el=e.target.closest('[data-action="swap13"]');if(el&&drag13>=0){e.preventDefault();pick13=drag13;drag13=-1;swap13(+el.dataset.id)}});
 document.addEventListener("dragend",()=>drag13=-1);
 document.addEventListener("change",e=>{if(e.target.id==="file131"){prepare131(e.target);return}if(e.target.id==="list13"){filter=e.target.value;week13="";render()}if(e.target.id==="theme13"){mode13=e.target.value;try{localStorage.setItem(online?"pm-theme":"pm-theme-demo",mode13)}catch{}theme13()}});
-let sessions16={},offsets16={},flip16="",demoCourt16="",livePage16="",lastClock16="";
+let sessions16={},offsets16={},demoCourt16="",livePage16="",lastClock16="";
 const start16memo=new Map;
 setInterval(clockCheck16,5000);
 document.addEventListener("visibilitychange",clockCheck16);
 const cents16=b=>Math.floor(Math.round(b.price*100)/b.seats);
 let expanded16="";
+/* bewaard onder de oude naam, overal getoond als dezelfde */
+const stijlNaam48=k=>k==='Ik ontdek het nog'?'Weet ik nog niet':k;
 const roles27={'Ik ontdek het nog':'Ik probeer van alles.',Aanvaller:'Ik maak het af aan het net.',Verdediger:'Ik krijg elke bal terug.',Allrounder:'Ik wissel graag van tempo.'}
 let drag21=null,blockClick21=0,ringUser21='';
 document.addEventListener('pointermove',e=>{
@@ -474,9 +476,8 @@ document.addEventListener("click",e=>{const b=e.target.closest?.("[data-scope28]
 /* schakelaars bewaren zichzelf */
 /* ---------- 31: filter van de radar, tabs bij Kosten, eerst teams en dan tellen, favorieten meteen bewaren ---------- */
 document.addEventListener("click",e=>{
- const t=e.target.closest?.("[data-filter31],[data-kant31],[data-start31],[data-teams31]");if(!t)return;
+ const t=e.target.closest?.("[data-filter31],[data-start31],[data-teams31]");if(!t)return;
  if("filter31" in t.dataset){filter31=!filter31;const f=$("filter31");if(f){f.hidden=!filter31;if(filter31&&!calm26())play26(f,[{opacity:0,transform:"translateY(-10px)"},{opacity:1,transform:"none"}],280,0,EASE26)}document.querySelector(".zoek31 [data-filter31]")?.setAttribute("aria-expanded",String(filter31));if(filter31&&!t.closest(".zoek31"))f?.scrollIntoView({block:"center",behavior:calm26()?"auto":"smooth"});return}
- if(t.dataset.kant31){if(kant31===t.dataset.kant31)return;const van=t.getAttribute("aria-pressed")==="true";kant31=t.dataset.kant31;expanded16="";render();if(!van&&!calm26())play26(document.querySelector(".bills28"),[{opacity:0,transform:"translateX("+(kant31==="uit"?24:-24)+"px)"},{opacity:1,transform:"none"}],280,0,EASE26);return}
  const k=t.dataset.start31||t.dataset.teams31;if(t.dataset.start31)geteld31[k]=true;else delete geteld31[k];render();$("score23")?.scrollTo?.(0,0)
 });
 let wacht31=0;

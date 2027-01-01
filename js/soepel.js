@@ -8,7 +8,7 @@ const wachters36=[];
 /* zet de bewaarde stand klaar; geeft false als die er niet is, te oud is of van een ander */
 function legStand36(d){
  uid=d.uid;authUser={uid,isAnonymous:false,displayName:d.naam,providerData:[],getIdToken:async()=>{throw Error(GEEN_NET)}};
- root=d.root;people=d.people;matches=d.matches;cards13=d.cards13||{};teams13=d.teams13||{};signals13=d.signals13||{};totals131=d.totals131||{};sessions16=d.sessions16||{};offsets16=d.offsets16||{};claims12=d.claims12||{};pays12=d.pays12||{};changes34=d.changes34||{};tellers=d.tellers||{};
+ root=d.root;people=d.people;matches=d.matches;cards13=d.cards13||{};teams13=d.teams13||{};signals13=d.signals13||{};totals131=d.totals131||{};sessions16=d.sessions16||{};offsets16=d.offsets16||{};claims12=d.claims12||{};pays12=d.pays12||{};changes34=d.changes34||{};tellers=d.tellers||{};codes48=d.codes48||{};
  bron36=matches;bronP36=people
 }
 
@@ -27,7 +27,7 @@ async function toonVoorlopig36(){
 
 /* de telefoon blijkt niet (meer) ingelogd als deze speler */
 async function vergeet36(){
- voorlopig36=0;people={};matches={};bron36=bronP36=null;cards13={};teams13={};signals13={};totals131={};sessions16={};offsets16={};claims12={};pays12={};changes34={};tellers={};wens36.clear();
+ voorlopig36=0;people={};matches={};bron36=bronP36=null;cards13={};teams13={};signals13={};totals131={};sessions16={};offsets16={};claims12={};pays12={};changes34={};tellers={};codes48={};wens36.clear();
  focusMatch=empty20=livePage16="";tab="home";welkom36=true;loaded=false;await wisStand()
 }
 
@@ -42,7 +42,7 @@ function echt36(){
 function wachtEcht36(ms=12000){return nogNiet36()?new Promise(ok=>{wachters36.push(ok);setTimeout(ok,ms)}):Promise.resolve()}
 
 /* bladeren kan altijd; iets wijzigen wacht tot de echte gegevens er zijn, de tik wordt onthouden */
-const VRIJ36=new Set(["tab","profile","detailback","show","selectday","guestday","month","all13","filter","paint","availability","brand20","preview20","plan20","prev15","next15","week13","close","reload","signin","yes15","maybe15","clear15","join","dayjoin","newyes20","newmaybe20","maybe20","unmaybe20","daystatus","ticket31","expand16","teams37","namen37","terug37","baan37","soort41","baan41","tekst41","app41","nee41"]);
+const VRIJ36=new Set(["tab","profile","detailback","show","selectday","guestday","month","all13","filter","paint","availability","brand20","preview20","plan20","prev15","next15","week13","close","reload","signin","yes15","maybe15","clear15","join","dayjoin","newyes20","newmaybe20","maybe20","unmaybe20","daystatus","ticket31","expand16","namen37","kopie48","avond48","alles48","soort41","baan41","tekst41","app41","nee41"]);
 let klikNa36=0;
 function later36(b){
  const {action,id}=b.dataset,nr=++klikNa36;b.classList.add("bezig36");
@@ -195,11 +195,11 @@ let stapel36=[],plek36=0,loopt36=0,tabPlek36={};
 const sessie36=Math.random().toString(36).slice(2,10);
 try{history.scrollRestoration="manual"}catch{}
 
-const vak36=()=>({tab,focusMatch,empty20,profilePage,livePage16,all131,week13,offset15,selectedDay,monthCursor,kant31,filter,return11});
+const vak36=()=>({tab,focusMatch,empty20,profilePage,livePage16,all131,week13,offset15,selectedDay,monthCursor,filter,return11});
 
 function zetVak36(s){
  tab=s.tab||"home";focusMatch=s.focusMatch&&matches[s.focusMatch]&&!matches[s.focusMatch].cancelled?s.focusMatch:"";empty20=s.empty20||"";profilePage=s.profilePage||"main";livePage16=s.livePage16||"";all131=!!s.all131;
- week13=s.week13>=today()?s.week13:"";offset15=s.offset15||0;selectedDay=s.selectedDay||"";monthCursor=s.monthCursor||"";kant31=s.kant31||"";filter=s.filter||"all";return11=s.return11||null;edit13="";route12=false
+ week13=s.week13>=today()?s.week13:"";offset15=s.offset15||0;selectedDay=s.selectedDay||"";monthCursor=s.monthCursor||"";filter=s.filter||"all";return11=s.return11||null;edit13="";route12=false
 }
 
 /* hoe heet het scherm dat nu te zien is */

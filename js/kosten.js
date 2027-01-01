@@ -7,23 +7,6 @@ async function copy33(id){
  try{await navigator.clipboard.writeText(text);$("check33").textContent="Gekopieerd · "+text}catch{window.prompt("Kopieer deze tekst",text)}
 }
 
-/* ---------- Kosten: het blok bovenaan in dezelfde stijl, met de spelers die al betaald hebben ---------- */
-function focus33(homeOnly=false){
- if(!personal()||!active())return"";
- const {owe,receive,history}=playerPaymentData(),out=owe.filter(x=>!x.waiting&&!x.o&&validPay(x.b.tikkie)),check=receive.filter(x=>x.waiting&&!x.o),list=[...check,...out,...receive.filter(x=>!x.o&&!x.waiting&&!x.old)],shown=new Set,parts=[];
- for(const x of list){
-  const b=x.b,key=b.id+"|"+b.n;if(shown.has(key))continue;shown.add(key);
-  const own=x.incoming,items=[...receive,...history].filter(y=>y.incoming&&y.b.id===b.id&&y.n===b.n),paid=y=>history.includes(y),done=items.filter(paid).length,todo=check.filter(y=>y.b.id===b.id&&y.n===b.n);
-  if(homeOnly&&own&&!todo.length&&(b.tikkie||b.date<shift(today(),-8)))continue;
-  const button=!online&&own&&!b.tikkie&&!todo.length?"":!own?pay11(b):todo.length?B("Controleer "+todo[0].name+" · "+money(todo[0].amount),"verify33",todo[0].k):B(b.tikkie?"Bekijk open bedragen":"Betaalverzoek toevoegen",b.tikkie?"bill16":"quick33",b.tikkie?x.k:key);
-  parts.push('<section class="panel pay33 pot29"><div class="top29b"><small>'+(own?"Je krijgt nog":"Je betaalt aan "+E(x.name))+'</small><h2>'+money(own?items.filter(y=>receive.includes(y)).reduce((n,y)=>n+y.amount,0):x.amount)+'</h2><p><b>'+E(b.club+(isSecond(b.m)?", baan "+b.n:""))+'</b>'+E(cap13(dt(b.date)))+'</p></div>'+
-   (own?'<div class="crew29"><div>'+items.map(y=>'<span class="'+(paid(y)?"ok29":y.waiting?"wait29b":"")+'" title="'+E(y.name+(paid(y)?", betaald":y.waiting?", heeft betaling gemeld":", nog open"))+'">'+avatarMarkup(people[y.person]||{},y.name)+(paid(y)?'<i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.500 4.500L19 7.500"/></svg></i>':"")+'</span>').join("")+'</div><span>'+done+' van '+items.length+' betaald</span></div>':"")+
-   button+(own?B("Hoe is dit verdeeld?","split21",key,"quiet10"):'<small class="tip29">Controleer daar de naam en het bedrag.</small>')+'</section>');
-  if(homeOnly)break
- }
- return parts.length?parts[0]+(parts.length>1?'<details class="panel more29"><summary>Meer betaalkaarten ('+(parts.length-1)+')</summary>'+parts.slice(1).join("")+'</details>':""):""
-}
-
 function remember33(x){
  const b=x.b;
  return JSON.stringify([x.k,b.date,b.booker,b.price,x.amount,b.tikkie])
@@ -60,8 +43,7 @@ function handle33(a,id){
  if(a==="verify33")return actionWork(async()=>{
  const x=playerPaymentData().receive.find(v=>v.k===id&&v.waiting&&!v.o);
  if(!x)throw Error("Melding gewijzigd. Open Kosten opnieuw.");
- if(!confirm("Staat "+money(x.amount)+" van "+x.name+" op je rekening voor "+dt(x.b.date)+"?"))return;
- await paid(x.b.id+"|"+x.key+"|"+x.n,x);notice("Ontvangst bevestigd ✓")
+ await paid(x.b.id+"|"+x.key+"|"+x.n,x);notice("Betaling van "+x.name+" ontvangen ✓")
  })
 }
 
@@ -100,12 +82,6 @@ async function onbetaald35(key){
  expanded16="";notice("De betaling staat weer open.")
 }
 
-function payActions12(x,incoming){
- const b=bookingUnit(x.m,x.n),u=incoming?x.key:uid,k=x.m.id+"|"+u+"|"+x.n,waiting=pending12(b,u);if(off16(b,u)?.state==="ask")return "<small>Verrekening voorgesteld · zie Kosten</small>";
- if(incoming)return (waiting?'<small>Te controleren</small>':"")+B("Ontvangen","paid",k,"outline")+(waiting?B("Niet ontvangen","unpay12",k,"quiet10"):"");
- return waiting?'<small>Gemeld · wacht op boeker</small>'+B("Intrekken","unpay12",k,"quiet10"):(off16(b,u)?"":online?pay11(b):"<small>Demo · geen echte betaling</small>")+B("Ik heb betaald","pay12",k,"outline");
-}
-
 async function pay12(k,remove,confirmed=false){
  const [id,u,t]=k.split("|"),n=+t,b=bookingUnit({...matches[id],id},n),key=key12(b,n,u);
 if(remove&&(!b||u!==uid&&b.booker!==uid||raw16(b,{key:u})||locked25(b)))throw Error("Deze ontvangst is definitief of niet van jou.");if(!remove&&off16(b,u)?.state==="ask")throw Error("Er loopt een voorstel."); if(!remove&&(!b||u!==uid||!b.booker||b.booker===uid||!keys13(b).includes(u)||b.paid?.includes(u)||b.m?.cancelled||matches[id].cancelled||due16(b,u)<=0))throw Error("Geen open betaling meer.");if(!remove&&!confirmed&&!confirm("Heb je "+money(due16(b,u))+" al aan "+unitName(b)+" betaald? Hiermee meld je de betaling aan de boeker."))return;
@@ -121,13 +97,7 @@ if(remove&&(!b||u!==uid&&b.booker!==uid||raw16(b,{key:u})||locked25(b)))throw Er
  })}
  else pays12[key]=remove?null:d;
  if(online)seintje45();
- notice(remove?"Melding ingetrokken":"De boeker kan je betaling controleren.")
-}
-
-function personalPayments(){
- const p=playerPaymentData();
- return (p.owe.length>1?"<h3>Totaal open · "+money(p.totalOwe)+"</h3>":"")+(p.owe.map(x=>`<section class="panel owing13"><strong>Nog te betalen</strong><h2>${money(x.amount)}</h2><p>${E(x.club)} · ${E(dt(x.m.date))} · Baan ${x.n}<br>Aan ${E(x.name)}</p>${payActions12(x,false)}</section>`).join("")||'<section class="panel owing13">Geen betalingen open ✓</section>')+
- '<details class="panel" '+(p.receive.some(x=>pending12(bookingUnit(x.m,x.n),x.key))?"open":"")+'><summary>Te ontvangen · '+money(p.totalReceive)+'</summary>'+p.receive.map(x=>`<div class="row historyrow"><div><strong>${E(x.name)}</strong><small>${E(dt(x.m.date))} · Baan ${x.n} · ${money(x.amount)}</small></div><div>${payActions12(x,true)}</div></div>`).join("")+'</details><small>Controleer de ontvanger en het bedrag. De boeker bevestigt de ontvangst.</small>'
+ notice(remove?u===uid?"Melding ingetrokken":nameOf(u)+" ziet dat het nog openstaat.":"De boeker kan je betaling controleren.")
 }
 
 function off16(b,u){
@@ -154,34 +124,95 @@ function ready16(x){return !x.o&&!x.waiting&&!x.old&&shareCents25(x.b,x.key)===c
 
 function pair16(x,rows){return ready16(x)&&rows.find(y=>y.person===x.person&&ready16(y)&&x.incoming!==y.incoming)}
 
-function costs(){
- const {owe,receive,history,totalReceive,totalOwe}=playerPaymentData(),rows=owe.concat(receive);
- function row(x,paid=false){
- const {b,k,person,o,incoming,waiting}=x,ask=o?.state==="ask",other=!incoming&&pair16(x,rows);
- const state=paid?"Afgerond":ask?"Voorstel":waiting?incoming?"Controleer je bank":"Gemeld":incoming?"Open":o?"Restbedrag":b.tikkie?"Betaalverzoek klaar":"Open";
- return '<div class="bill16"><button class="billHead16" data-action="bill16" data-id="'+E(k)+'">'+avatarMarkup(people[person]||{},x.name)+'<span>'+E(x.name)+'<small>'+E(b.club)+(isSecond(b.m)?', baan '+b.n:'')+'</small></span><span>'+money(paid?shareCents25(b,x.key)/100:x.amount)+'<small>'+state+' '+(expanded16===k?"▴":"▾")+'</small></span></button>'+
- (expanded16===k?'<div class="body16"><p>Baan '+b.n+' · '+money(b.price)+' / '+b.seats+' spelers</p>'+
- (o?'<p>'+money(o.credit/100)+(ask?" voorgesteld":" verrekend")+' met '+E(x.name)+' · '+E(dt(matches[offsets16[o.other].match]?.date||b.date))+'</p>':"")+
- (paid?(incoming?"Ontvangst verwerkt"+(b.paid?.includes(x.key)?B("Toch niet ontvangen","onbetaald35",b.id+"|"+x.key+"|"+b.n,"quiet10"):""):"Betaling verwerkt"):ask?
- ((o.from!==uid||!online?B(online?"Akkoord":"Demo · ander gaat akkoord","agree16",k):"")+B(o.from===uid?"Intrekken":"Afwijzen","reject16",k,"outline")):
- (o?"<p>Maak alleen het restbedrag onderling over. Het oude betaalverzoek geldt hier niet meer.</p>":"")+
- payActions12(x,incoming)+(incoming?B(b.tikkie?"Betaalverzoek wijzigen":"Betaalverzoek toevoegen","book",b.id+"|"+b.n,"quiet10"):"")+
- (other?B("Verreken "+money(Math.min(x.amount,other.amount))+" met "+x.name,"ask16",k,"light"):""))+'</div>':"")+'</div>'
+/* ---------- Kosten: eerst wat je moet doen, daarna per avond wie er betaald heeft ---------- */
+let open48="",alles48=false;
+const geld48=n=>Math.round(n*100)%100?money(n):money(n).replace(/,00$/,"");
+const dag48=b=>cap13(dt(b.date));
+const namen48=a=>names26(a.map(u=>String(u).trim().split(/\s+/)[0]));
+
+function kaart48(k,{gezicht,titel,sub,bedrag,knop="",meer="",cls=""}){
+ return '<section class="krt48 '+cls+'" data-k48="'+E(k)+'"><div class="kop48">'+(gezicht||"")+'<span><b>'+E(titel)+'</b><small>'+E(sub)+'</small></span>'+(bedrag?'<strong>'+geld48(bedrag)+'</strong>':"")+'</div>'+(knop?'<div class="kn48">'+knop+'</div>':"")+(meer?'<div class="meer48">'+meer+'</div>':"")+'</section>'
+}
+
+/* per baan die jij boekte: iedereen die jou iets betaalt */
+function avonden48({receive,history}){
+ const uit=new Map;
+ for(const x of receive.concat(history)){
+  if(!x.incoming)continue;const k=x.b.id+"|"+x.n;
+  if(!uit.has(k))uit.set(k,{k,b:x.b,rijen:[],open:0});
+  const a=uit.get(k),klaar=history.includes(x);a.rijen.push({...x,klaar});if(!klaar)a.open+=x.amount
  }
- const grouped24=(items,paid=false)=>[...new Set(items.map(x=>x.b.id))].map(id=>{const group=items.filter(x=>x.b.id===id);return '<div class="billGroup24"><h4>'+E(cap13(dt(group[0].b.date)))+'</h4>'+group.map(x=>row(x,paid)).join("")+'</div>'}).join("");
- const block=(name,items)=>items.length?'<section class="panel"><h3>'+name+'</h3>'+grouped24(items)+'</section>':"";
- const eerst=focus33(),kant=kant31||(receive.length&&(!owe.length||eerst.includes("Je krijgt nog")&&eerst.indexOf("Je krijgt nog")<(eerst.indexOf("Je betaalt aan")+1||1e9))?"in":"uit");
- return '<h1 class="titel31">Kosten</h1>'+eerst+(rows.length?'<div class="wit31 kosten31"><div class="totals16 seg31" role="group" aria-label="Welke bedragen">'+[["in","Ontvangen",totalReceive],["uit","Betalen",totalOwe]].map(([k,t,n])=>'<button data-kant31="'+k+'" aria-pressed="'+(kant===k)+'">'+t+' <b data-geld="'+k+'">'+money(n)+'</b></button>').join("")+'</div>'+
- (rows.some(x=>x.o?.state==="ask")?"<p>Open een voorstel om de verrekening te bekijken.</p>":owe.some(x=>pair16(x,rows))?"<p>Jullie hebben nog geld van elkaar tegoed. Open de betaling om te verrekenen.</p>":"")+
- '<div class="bills28" data-kant="'+kant+'">'+(kant==="uit"?block("Te betalen",owe):block("Te ontvangen",receive))+((kant==="uit"?owe:receive).length?"":'<p class="leeg31">'+(kant==="uit"?"Je hoeft niets te betalen.":"Je krijgt van niemand geld.")+'</p>')+'</div></div>':"")+(receive.filter(x=>x.waiting).length>1?B("Gemelde ontvangsten bevestigen","batch16","","wide"):"")+
- prijsMist35()+(!rows.length&&!prijsMist35()?'<p class="settled28">'+'<i class="vink32">'+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'+'</i>'+'Alles is afgehandeld.</p>':"")+
- (history.length?'<details class="panel"><summary>Afgerond · '+history.length+'</summary>'+grouped24(history,true)+'</details>':"")
+ for(const a of uit.values()){const plek=x=>a.b.players.findIndex(p=>payer25(p)===x.key);a.rijen.sort((x,y)=>plek(x)-plek(y))}
+ return [...uit.values()]
+}
+const stand48=x=>x.klaar?x.o?.state==="ok"?"Verrekend":"Betaald":x.waiting?"Gemeld":x.o?.state==="ask"?"Voorstel":"Nog niet";
+
+function gezichten48(a){
+ return '<div class="mens48">'+a.rijen.map(x=>'<div class="'+(x.klaar?"ok48":"")+'">'+avatarMarkup(people[x.person]||{},x.name)+'<b>'+E(String(x.name).split(" ")[0])+'</b><small>'+stand48(x)+'</small></div>').join("")+'</div>'
+}
+
+/* achter "Details": per speler iets aanpassen */
+function details48(a){
+ const {b,k}=a,rij=x=>{
+  const id=b.id+"|"+x.key+"|"+x.n,knop=x.klaar?b.paid?.includes(x.key)?B("Toch niet ontvangen","onbetaald35",id,"soft28"):"":x.o?.state==="ask"?"":B("Ontvangen","paid",id,"soft28");
+  return '<div class="rij48"><span><b>'+E(x.name)+'</b><small>'+geld48(x.klaar?shareCents25(b,x.key)/100:x.amount)+', '+stand48(x).toLowerCase()+(x.o?.state==="ok"&&!x.klaar?", "+geld48(x.o.credit/100)+" verrekend":"")+'</small></span>'+knop+'</div>'};
+ return '<div class="details48">'+a.rijen.map(rij).join("")+'<div class="links48">'+B("Hoe is dit verdeeld?","split21",k,"quiet10")+(locked25(b)||hasPayment25(b)?"":B(b.tikkie?"Betaalverzoek wijzigen":"Prijs of verzoek wijzigen","book",k,"quiet10"))+'</div></div>'
+}
+
+function avondKaart48(a,extra=""){
+ const {k,b}=a,n=a.rijen.filter(x=>x.klaar).length,wacht=a.rijen.filter(x=>!x.klaar&&!x.waiting&&!x.o&&!x.old),uit=open48===k;
+ return '<section class="krt48" data-k48="'+E(k)+'"><div class="kop48"><span><b>'+E(dag48(b))+'</b><small>'+E(b.club+(isSecond(b.m)?", baan "+b.n:""))+'</small></span><strong>'+geld48(a.open)+'</strong></div>'+gezichten48(a)+
+ '<div class="kn48">'+extra+(!extra&&validPay(b.tikkie)&&wacht.length&&matchFinished(b.m)?B("Herinner "+(wacht.length>2?"ze":namen48(wacht.map(x=>x.name)))+" via WhatsApp","app48geld",k,"rustig48"):"")+'<button class="rustig48 smal48" data-action="avond48" data-id="'+E(k)+'" aria-expanded="'+uit+'">'+(uit?"Sluiten":"Details")+'</button></div>'+(uit?details48(a):"")+'</section>'
+}
+
+function appGeld48(k){
+ const a=avonden48(playerPaymentData()).find(x=>x.k===k);if(!a)return;
+ const wie=a.rijen.filter(x=>!x.klaar&&!x.waiting&&!x.o&&!x.old);if(!wie.length)return;
+ return shareText("Hoi "+namen48(wie.map(x=>x.name))+"! Wil je "+geld48(cents16(a.b)/100)+" betalen voor padel op "+dt(a.b.date)+"? "+a.b.tikkie)
+}
+
+/* een bedrag dat jij moet betalen */
+function betaal48(x,rows,eerst){
+ const b=x.b,gewoon=!x.o&&shareCents25(b,uid)===cents16(b)&&validPay(b.tikkie),ruil=pair16(x,rows);
+ return kaart48(x.k,{cls:eerst?"doe48":"",gezicht:avatarMarkup(people[x.person]||{},x.name),titel:"Betaal "+x.name,sub:dag48(b)+(isSecond(b.m)?", baan "+b.n:""),bedrag:x.amount,
+  knop:(gewoon?online?'<a data-tik="'+E(x.k)+'" class="pay11 vol48" target="_blank" rel="noopener noreferrer" href="'+E(b.tikkie)+'">Betaal via '+E(bank45(b.tikkie))+' ↗</a>':'<small class="vol48">Demo, geen echte betaling</small>':"")+B("Al betaald","pay12",b.id+"|"+uid+"|"+x.n,"rustig48"),
+  meer:(gewoon?"":'<p>'+(x.o?"Een deel is al verrekend. Maak de rest zelf over, het oude betaalverzoek klopt niet meer.":"Dit is ook voor je gast of een afronding. Maak het bedrag zelf over.")+'</p>')+(ruil?B("Verreken "+geld48(Math.min(x.amount,ruil.amount))+" met "+x.name,"ask16",x.k,"quiet10"):"")})
+}
+
+function costs(){
+ const data=playerPaymentData(),{owe,receive,history}=data,rows=owe.concat(receive),klaar=x=>matchFinished(x.m||x.b.m),vraagt=x=>x.o?.state==="ask",
+  avonden=avonden48(data),mijn=(u,n)=>avatarMarkup(people[u]||{},n),kanBetalen=x=>!!x.o||validPay(x.b.tikkie)||shareCents25(x.b,uid)!==cents16(x.b),
+  som=a=>a.reduce((s,x)=>s+x.amount,0),datum=(a,b)=>(a.b||a).date.localeCompare((b.b||b).date);
+ const betaal=owe.filter(x=>klaar(x)&&!x.waiting&&!vraagt(x)&&kanBetalen(x)).sort(datum),
+  controleer=receive.filter(x=>x.waiting&&!vraagt(x)).sort(datum),
+  ruil=owe.filter(x=>vraagt(x)&&(x.o.from!==uid||!online)),
+  verzoek=avonden.filter(a=>klaar(a)&&a.open>0&&!a.b.tikkie&&!hasPayment25(a.b)&&!locked25(a.b)&&a.rijen.some(x=>!x.klaar&&!x.waiting&&!x.o)),
+  prijs=prijsMist35(),open=avonden.filter(a=>klaar(a)&&a.open>0).sort(datum);
+ const doen=[...betaal.map((x,i)=>betaal48(x,rows,!i)),
+  ...controleer.map(x=>kaart48(x.k,{gezicht:mijn(x.person,x.name),titel:x.name+" heeft betaald",sub:dag48(x.b)+". Staat het op je rekening?",bedrag:x.amount,knop:B("Ja, ontvangen",x.o?"paid":"verify33",x.o?x.b.id+"|"+x.key+"|"+x.n:x.k,"vol48")+B("Nog niet","unpay12",x.b.id+"|"+x.key+"|"+x.n,"rustig48")})),
+  ...ruil.map(x=>kaart48(x.k,{gezicht:mijn(x.person,x.name),titel:x.name+" wil verrekenen",sub:"Jullie strepen "+geld48(x.o.credit/100)+" tegen elkaar weg. Er gaat geen geld over.",bedrag:0,knop:B(online?"Akkoord":"Demo, ander gaat akkoord","agree16",x.k,"vol48")+B(x.o.from===uid?"Intrekken":"Afwijzen","reject16",x.k,"rustig48")})),
+  ...prijs.map(b=>kaart48("prijs|"+b.id+"|"+b.n,{titel:"Vul de prijs in",sub:dag48(b)+", "+b.club,bedrag:0,knop:B("Prijs invullen","book",b.id+"|"+b.n,"vol48")})),
+  ...verzoek.map(a=>kaart48("vraag|"+a.k,{titel:"Zet je betaalverzoek klaar",sub:dag48(a.b)+". Je maten kunnen dan betalen.",bedrag:0,knop:B("Betaalverzoek toevoegen","quick33",a.k,"vol48")}))];
+ const wacht=[...owe.filter(x=>x.waiting&&!vraagt(x)).map(x=>kaart48(x.k,{gezicht:mijn(x.person,x.name),titel:x.name+" controleert je betaling",sub:dag48(x.b)+". Je hoeft niets te doen.",bedrag:x.amount,meer:B("Toch niet betaald","unpay12",x.b.id+"|"+uid+"|"+x.n,"quiet10")})),
+  ...owe.filter(x=>klaar(x)&&!x.waiting&&!vraagt(x)&&!kanBetalen(x)).map(x=>{const r=pair16(x,rows);return kaart48(x.k,{gezicht:mijn(x.person,x.name),titel:x.name+" maakt nog een betaalverzoek",sub:dag48(x.b),bedrag:x.amount,meer:B("Al betaald","pay12",x.b.id+"|"+uid+"|"+x.n,"quiet10")+(r?B("Verreken "+geld48(Math.min(x.amount,r.amount)),"ask16",x.k,"quiet10"):"")})}),
+  ...(online?owe.filter(x=>vraagt(x)&&x.o.from===uid):[]).map(x=>kaart48(x.k,{gezicht:mijn(x.person,x.name),titel:x.name+" bekijkt je voorstel",sub:geld48(x.o.credit/100)+" verrekenen",bedrag:0,meer:B("Intrekken","reject16",x.k,"quiet10")}))];
+ const straks=[...avonden.filter(a=>!klaar(a)).map(a=>({b:a.b,h:avondKaart48(a,!a.b.tikkie&&!hasPayment25(a.b)?B("Betaalverzoek klaarzetten","quick33",a.k,"rustig48"):"")})),
+  ...owe.filter(x=>!klaar(x)&&!x.waiting&&!vraagt(x)).map(x=>({b:x.b,h:kaart48(x.k,{gezicht:mijn(x.person,x.name),titel:dag48(x.b),sub:"Aan "+x.name+", na het spelen",bedrag:x.amount,knop:!x.o&&online&&validPay(x.b.tikkie)&&shareCents25(x.b,uid)===cents16(x.b)?'<a data-tik="'+E(x.k)+'" class="pay11 rustig48" target="_blank" rel="noopener noreferrer" href="'+E(x.b.tikkie)+'">Alvast betalen ↗</a>'+B("Al betaald","pay12",x.b.id+"|"+uid+"|"+x.n,"rustig48"):""})}))].sort((a,b)=>datum(a,b)).map(x=>x.h);
+ const af=[...avonden.filter(a=>klaar(a)&&!(a.open>0)).map(a=>({b:a.b,a,t:a.rijen.length>1?"Van iedereen ontvangen":"Van "+(a.rijen[0]?.name||"")+" ontvangen",n:a.rijen.reduce((s,x)=>s+shareCents25(a.b,x.key),0)/100})),
+  ...history.filter(x=>!x.incoming).map(x=>({b:x.b,t:(x.o?.state==="ok"?"Verrekend met ":"Betaald aan ")+x.name,n:shareCents25(x.b,x.key)/100}))].sort((a,b)=>datum(b,a));
+ const afRij=x=>{const uit=x.a&&open48==="af|"+x.a.k,t='<span><b>'+E(dag48(x.b))+'</b><small>'+E(x.t)+'</small></span><strong>'+geld48(x.n)+'</strong><em aria-hidden="true">✓</em>';return x.a?'<button class="rij48" data-action="avond48" data-id="af|'+E(x.a.k)+'" aria-expanded="'+!!uit+'">'+t+'</button>'+(uit?details48(x.a):""):'<div class="rij48">'+t+'</div>'};
+ const blok=(t,l,klein="")=>l.length?'<section class="blok48"><h2>'+t+(klein?'<small>'+klein+'</small>':"")+'</h2>'+l.join("")+'</section>':"",rust=!doen.length&&!wacht.length&&!open.length,
+  totaal=[["Je betaalt nog",som(owe.filter(x=>klaar(x)&&!x.waiting))],["Je krijgt nog",som(receive.filter(klaar))]];
+ return '<h1 class="titel31">Kosten</h1><div class="twee48">'+totaal.map(([t,n])=>'<div class="'+(n>0?"":"nul48")+'"><small>'+t+'</small><b>'+geld48(n)+'</b></div>').join("")+'</div><div class="kol48"><div>'+
+ blok("Nu doen",doen)+(controleer.filter(x=>!x.o).length>1?B("Ze staan allemaal op mijn rekening","batch16","","rustig48 wide"):"")+
+ (rust?'<section class="krt48 goed48"><i aria-hidden="true">✓</i><b>'+(af.length||straks.length?"Alles is betaald":"Nog geen kosten")+'</b><small>'+(af.length||straks.length?"Je hoeft niets te doen.":"Hier zie je straks wat je betaalt en krijgt.")+'</small></section>':"")+
+ blok("Je krijgt nog",open.map(a=>avondKaart48(a)),"van "+open.length+(open.length===1?" avond":" avonden"))+'</div><div>'+blok("Wacht op een ander",wacht)+blok("Nog te spelen",straks)+
+ (af.length?'<section class="blok48"><h2>Afgerond'+(af.length>3?B(alles48?"Minder":"Alles bekijken","alles48","","quiet10"):"")+'</h2><div class="krt48">'+(alles48?af:af.slice(0,3)).map(afRij).join("")+'</div></section>':"")+'</div></div>'
 }
 
 /* gespeeld maar nog geen prijs: dan kan er ook niets verdeeld worden */
 function prijsMist35(){
- const l=Object.entries(matches).filter(([id,m])=>!m.cancelled&&m.booker&&m.date>=shift(today(),-14)&&matchFinished(m)).flatMap(([id,m])=>bookingUnits({...m,id})).filter(b=>b.booker===uid&&!(b.price>0));
- return l.length?'<section class="wit31 prijs35"><h3>Nog geen prijs ingevuld</h3>'+l.map(b=>'<div class="mist33"><span><b>'+E(cap13(dt(b.date)))+'</b>'+E(b.club)+'</span>'+B("Invullen","book",b.id+"|"+b.n,"outline")+'</div>').join("")+'</section>':""
+ return Object.entries(matches).filter(([id,m])=>!m.cancelled&&m.booker&&m.date>=shift(today(),-14)&&matchFinished(m)).flatMap(([id,m])=>bookingUnits({...m,id})).filter(b=>b.booker===uid&&!(b.price>0))
 }
 
 async function settle16(a,key){
@@ -206,13 +237,11 @@ async function settle16(a,key){
 }
 
 function action16(a,id){
- if(a==="bill16")expanded16=expanded16===id?"":id;
- else if(a==="batch16")return actionWork(async()=>{
+ if(a==="batch16")return actionWork(async()=>{
  const items=playerPaymentData().receive.filter(x=>x.waiting&&!x.old);
  if(confirm("Heb je deze bedragen allemaal op je rekening gecontroleerd?\n"+items.map(x=>x.name+" · "+dt(x.b.date)+" · "+money(x.amount)).join("\n")))for(const x of items)await paid(x.b.id+"|"+x.key+"|"+x.n,x)
  });
  else if(["ask16","agree16","reject16"].includes(a))return actionWork(()=>settle16(a,id));
- else if(a==="flip16"){draaiKaart38(id);return}
  else if(a==="screen16"){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>notice("Draai je telefoon voor breedbeeld."));return}
  else if(a==="exit16"){livePage16="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
  else if(a==="simulate16"||a==="live16"){
@@ -238,14 +267,13 @@ function setAngle28(input){
  input.nextElementSibling.textContent=angle+"°"
 }
 
+/* een kaart die klaar is vervaagt op zijn plek, de rest schuift rustig aan */
 function money29(o){
- if(!o.groups||o.kant!==document.querySelector(".bills28")?.dataset.kant)return;
- for(const b of document.querySelectorAll(".billHead16")){const was=o.state29.get(b.dataset.id),now=b.querySelector("span:last-child small")?.textContent.replace(/[▴▾\s]+$/,"");if(was&&was!==now&&now==="Gemeld"){busy26(900);strike29(b,60,900)}}
- const left=new Set([...document.querySelectorAll(".bills28 .billGroup24")].map(g=>g.querySelector("[data-id]")?.dataset.id));
- for(const [id,g] of o.groups){if(left.has(id)||g.r.bottom<0||g.r.top>innerHeight)continue;
-  busy26(980);const e=g.el;e.inert=true;e.classList.add("weg29");e.setAttribute("aria-hidden","true");Object.assign(e.style,{position:"fixed",left:g.r.left+"px",top:g.r.top+"px",width:g.r.width+"px",margin:0,zIndex:6});$("view").append(e);const row=e.querySelector(".billHead16");if(row)strike29(row,0,660);
-  after29(play26(e,[{opacity:1},{opacity:1,offset:.6},{opacity:0}],680,0,"linear","both"),()=>e.remove());
-  const p=[...document.querySelectorAll(".bills28>.panel")].find(x=>x.querySelector("h3")?.textContent===g.name)||document.querySelector(".bills28");play26(document.querySelector(".bills28 .leeg31"),[{opacity:0},{opacity:1}],300,760);
-  if(p){const h=box26(p).height;p.style.overflow="hidden";after29(play26(p,[{height:Math.max(g.h,g.r.bottom-box26(p).top)+"px"},{height:h+"px"}],420,520,soft29),()=>{p.style.overflow=""});for(const q of p.querySelectorAll(".billGroup24")){const a=o.groups.get(q.querySelector("[data-id]")?.dataset.id)?.r,b=box26(q);if(a&&Math.abs(a.top-b.top)>2)play26(q,[{transform:"translateY("+(a.top-b.top)+"px)"},{transform:"none"}],420,520,soft29)}}
-  break}
+ if(!o.groups||calm26())return;const nu=new Map([...document.querySelectorAll("#view [data-k48]")].map(e=>[e.dataset.k48,e]));let weg=false;
+ for(const [k,g] of o.groups){if(nu.has(k)||g.r.bottom<0||g.r.top>innerHeight)continue;weg=true;
+  const e=g.el;e.inert=true;e.removeAttribute("data-k48");e.setAttribute("aria-hidden","true");Object.assign(e.style,{position:"fixed",left:g.r.left+"px",top:g.r.top+"px",width:g.r.width+"px",margin:0,zIndex:6,pointerEvents:"none"});$("view").append(e);
+  after29(play26(e,[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.96)"}],260,0,"ease-out","both"),()=>e.remove())}
+ if(weg)busy26(520);
+ for(const [k,e] of nu){const a=o.groups.get(k)?.r,b=box26(e);if(a&&Math.abs(a.top-b.top)>2&&Math.abs(a.top-b.top)<innerHeight)play26(e,[{transform:"translateY("+(a.top-b.top)+"px)"},{transform:"none"}],360,weg?90:0,soft29)}
+ if(weg)play26(document.querySelector(".goed48>i"),[{transform:"scale(.4)",opacity:0},{transform:"scale(1.12)",opacity:1,offset:.6},{transform:"none"}],520,200,"ease-out")
 }

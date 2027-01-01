@@ -13,6 +13,8 @@ test('opstarten, alle tabbladen en aanmelden',{timeout:60000},async t=>{
  const d=groepsdata();d[basis+'matches/day-'+dag(2)]=avond(dag(2),['u2','u3','u4']);const o=await start({docs:d});t.after(o.stop);await o.klaar();
  await o.page.getByText('Jouw week',{exact:true}).waitFor();
  for(const tab of ['planning','costs','home']){await o.page.locator('#nav [data-id="'+tab+'"]').click();assert.ok(await o.X(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),tab+' is te breed')}
+ assert.equal(await o.X(()=>$('card15').dataset.day===today()),true);
+ await o.page.locator('#strip15 .week13>button[data-id="'+dag(2)+'"]').click();await o.page.waitForFunction(d=>$('card15').dataset.day===d&&performance.now()>hold26,dag(2));
  await o.page.getByRole('button',{name:/Ik kan/}).first().click();
  await o.page.waitForFunction(k=>NEP.docs[k].signups.u1,basis+'matches/day-'+dag(2));
  assert.deepEqual(o.fouten,[]);
@@ -141,11 +143,12 @@ test('favoriete clubs: een tik is meteen bewaard',{timeout:60000},async t=>{
  await tot(o,'NEP.docs["'+basis+'players/u1"].favoriteClubs?.length===2');await wacht(400);assert.equal(await o.page.locator('.kies31 input:checked').count(),2);assert.deepEqual(o.fouten,[]);
 });
 
-test('kosten: twee tabs, met de juiste bedragen',{timeout:60000},async t=>{
+test('kosten: totalen, wat je moet doen en wie er nog betaalt',{timeout:60000},async t=>{
  const d=groepsdata();d[basis+'matches/day-'+dag(-2)]=geboekt(dag(-2));d[basis+'matches/day-'+dag(-4)]=geboekt(dag(-4),{booker:'u2',bookerLabel:'Bo'});
  const o=await start({docs:d});t.after(o.stop);await o.klaar();await o.page.locator('#nav [data-id="costs"]').click();
- await o.page.locator('[data-kant31=in]').click();assert.equal(await o.page.locator('.billHead16').count(),3);await o.page.locator('[data-kant31=uit]').click();assert.equal(await o.page.locator('.billHead16').count(),1);
- assert.match(await o.page.locator('[data-kant31=uit]').innerText(),/9,00/);assert.match(await o.page.locator('[data-kant31=in]').innerText(),/27,00/);assert.deepEqual(o.fouten,[]);
+ assert.match((await o.page.locator('.twee48').innerText()).replace(/\s+/g,' '),/Je betaalt nog € 9 Je krijgt nog € 27/);
+ assert.equal(await o.page.locator('.mens48>div').count(),3);assert.match(await o.page.locator('#view').innerText(),/Bo/);
+ await o.page.locator('[data-action=avond48]').first().click();assert.equal(await o.page.locator('.details48 [data-action=paid]').count(),3);assert.deepEqual(o.fouten,[]);
 });
 
 test('alle bestanden horen bij dezelfde versie',()=>{

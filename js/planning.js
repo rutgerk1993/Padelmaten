@@ -1,7 +1,7 @@
 "use strict";
 /* De kalender */
 
-function antwoord32(guest){return guest?"":'<div class="paint13">'+["yes","maybe"].map((x,i)=>'<button data-action="paint" data-id="'+x+'" aria-pressed="'+(x===paint)+'" class="'+x+'">'+(i?"Misschien":"Ik kan")+'</button>').join("")+'</div>'}
+function antwoord32(guest){return guest?"":(paint==="view"?'<p class="eerst48">Tik eerst op <b>Ik kan</b>, daarna op je dagen.</p>':"")+'<div class="paint13">'+["yes","maybe"].map((x,i)=>'<button data-action="paint" data-id="'+x+'" aria-pressed="'+(x===paint)+'" class="'+x+'">'+(i?"Misschien":"Ik kan")+'</button>').join("")+'</div>'}
 
 /* ---------- planning: alleen de weken die nog komen ---------- */
 function month10(guest=false){
@@ -10,8 +10,8 @@ function month10(guest=false){
   const d=shift(start,i),gone=d<now||d>last;if(gone)return '<span class="gone28"></span>';
   const m=matchAt(d),r=m?roster(m):null,cap=m&&seatCount24(m),k=guest?"":r?.wait.some(p=>p.key===uid&&!p.maybe)?"reserve":calendarKind(d),first=d.slice(8)==="01";
   if(k==="reserve")res=true;
-  return '<button class="datebtn '+(d===now?"today14 ":"")+(r?.all.length||k?"":"leeg32 ")+E(k)+" "+(r&&r.players.length===cap?"complete25":r&&r.players.length===cap-1?"near13":"")+(sel===d?" dayselected":"")+(m?.booker?" geboekt43":"")+'" aria-label="'+E(dt(d))+', '+(r?r.players.length+" van "+cap+" spelers, "+r.wait.length+" reserves":"geen inschrijvingen")+(k==="yes"?", ik kan":k==="maybe"?", misschien":k==="reserve"?", reserve":"")+(m?.booker?", geboekt":"")+'" data-action="'+(guest?"guestday":"availability")+'" data-id="'+d+'">'+(first?'<em>'+E(dt(d,{month:"short"}).replace(".",""))+'</em>':"")+'<b>'+Number(d.slice(8))+'</b>'+(r?.players.length&&!(m.booker&&r.players.length>=cap)?vol32(r.players.length,cap):"")+(m?dagWie47(m,r,cap):"")+'</button>'}).join("");
- const uitleg=!guest&&paint!=="view"?'<span>Kies nu de dagen: tik of sleep.</span>':'<span>'+vol32(2,4)+'Spelers</span><span>'+vol32(4,4)+'Compleet</span><span><i class="geb43"></i>Geboekt</span>'+(res?'<span><i class="res"></i>Reserve</span>':"");
+  return '<button class="datebtn '+(d===now?"today14 ":"")+(r?.all.length||k?"":"leeg32 ")+E(k)+" "+(r&&r.players.length===cap?"complete25":r&&r.players.length===cap-1?"near13":"")+(sel===d?" dayselected":"")+(m?.booker?" geboekt43":"")+'" aria-label="'+E(dt(d))+', '+(r?r.players.length+" van "+cap+" spelers, "+r.wait.length+" reserves":"geen inschrijvingen")+(k==="yes"?", ik kan":k==="maybe"?", misschien":k==="reserve"?", reserve":"")+(m?.booker?", geboekt":"")+'" data-action="'+(guest?"guestday":"availability")+'" data-id="'+d+'">'+(first?'<em>'+E(dt(d,{month:"short"}).replace(".",""))+'</em>':"")+'<b>'+Number(d.slice(8))+'</b>'+(r?.players.length&&!(m.booker&&r.players.length>=cap)?ring42(r.players.length,cap,false):"")+(m?dagWie47(m,r,cap):"")+'</button>'}).join("");
+ const uitleg=!guest&&paint!=="view"?'<span>Kies nu de dagen: tik of sleep.</span>':'<span>'+ring42(2,4,false)+'Spelers</span><span>'+ring42(4,4,false)+'Compleet</span><span><i class="geb43"></i>Geboekt</span>'+(res?'<span><i class="res"></i>Reserve</span>':"");
  return '<h1 class="titel31">'+E(title)+'</h1><section class="panel cal28"><div class="calendar10">'+["Ma","Di","Wo","Do","Vr","Za","Zo"].map(x=>'<div class="calendarhead">'+x+'</div>').join("")+cellen+'</div><p class="key28">'+uitleg+'</p>'+antwoord32(guest)+'</section>'
 }
 

@@ -80,7 +80,7 @@ test('mobile and desktop 25 release, fictional data only',{timeout:90000},async 
  await page.locator('#nav [data-id="costs"]').click();await page.locator('#view').getByText(/Kosten/i).first().waitFor();await overflow();
  await page.locator('#nav [data-id="home"]').click();
  assert.equal(scans,0);assert.equal(await page.locator('#view .quick28').count(),0);
- await page.locator('#card15 .open28').click();
+ await page.locator('#strip15 .week13>button:has(.ring42)').first().click();await page.locator('#card15[data-state=near] .open28').click();
  assert.equal(await page.getByText('Reserveringsdetails',{exact:true}).count(),0);
  assert.equal(await page.getByText('Schuin van boven',{exact:true}).count(),0);assert.equal(await page.locator('.angle28').count(),0);assert.equal(await page.locator('.hero20').count(),0);if(shotDir)await page.screenshot({path:path.join(shotDir,'02-speeldag.png'),fullPage:true});assert.equal(await page.locator('.tkt28.open44 .wie43').first().evaluate(x=>x.querySelectorAll('[data-seat-who]').length===4),true);assert.equal(await page.locator('.open44 .low28 > .main28').count(),1);assert.ok(await page.locator('.open44 .acts28 button').count()>=2);const d=await page.locator('.head26 h2').innerText();assert.ok(d.length>0);
  const find=page.getByRole('button',{name:'Baan zoeken',exact:true});
@@ -110,7 +110,7 @@ test('mobile and desktop 25 release, fictional data only',{timeout:90000},async 
  await page.locator('.headeravatar101').click();await page.locator('[data-action=profile][data-id=account]').evaluate(x=>x.scrollIntoView({block:'center'}));await page.locator('[data-action=profile][data-id=account]').click();assert.equal(await page.locator('#prefsForm25').count(),0);
  await page.locator('#nav [data-id="home"]').click();
  await page.locator('.headeravatar101').click();await page.locator('.acc43').waitFor();for(const x of ['Spelregels','Groepslink delen','Weekoverzicht delen','Banenradar'])assert.equal(await page.locator('.links13').getByText(x,{exact:true}).count(),1);assert.equal(await page.locator('#theme13').count(),0);assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');await page.locator('#nav [data-id="home"]').click();await overflow();if(shotDir)await page.screenshot({path:path.join(shotDir,'06-home-dark.png'),fullPage:true});
- await page.locator('#card15 .open28').click();await page.locator('.wie43').waitFor();if(shotDir)await page.screenshot({path:path.join(shotDir,'07-detail-dark.png'),fullPage:true});
+ await page.locator('#strip15 .week13>button:has(.ring42)').first().click();await page.locator('#card15[data-state=near] .open28').click();await page.locator('.wie43').waitFor();if(shotDir)await page.screenshot({path:path.join(shotDir,'07-detail-dark.png'),fullPage:true});
  await page.setViewportSize({width:320,height:780});await overflow();await page.setViewportSize({width:1280,height:840});await overflow();if(shotDir)await page.screenshot({path:path.join(shotDir,'08-desktop.png'),fullPage:true});
  assert.deepEqual(errors,[]);
 });

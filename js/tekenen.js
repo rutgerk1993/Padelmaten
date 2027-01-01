@@ -18,7 +18,7 @@ function renderStap2(){
  renderStap1();next26={};if(!loaded||booting30)return;
  const card=card26(),now={tab,focus:focusMatch||"",day:$("card15")?.dataset.day||""},view=$("view"),seat=seat26();
  art26(card);bell26();agree26();
- if(last26.tab!==null&&!draai37){
+ if(last26.tab!==null){
   if(now.tab!==last26.tab){const a=TABS26.indexOf(last26.tab),b=TABS26.indexOf(now.tab),dir=a<0||b<0?0:Math.sign(b-a);tabs29(seen29,last26.tab,now.tab,dir)}
   else if(now.focus!==last26.focus){const opening=!!now.focus;busy26(820);if(!opening||!last26.focus)grow38(before,opening)}
   else if(c0&&before.day&&now.day&&before.day!==now.day)dagWissel38(c0,before.day,now.day);
@@ -26,7 +26,7 @@ function renderStap2(){
   if(before.cells.size&&now.tab===last26.tab)for(const [id,cls] of cells26())if(before.cells.has(id)&&before.cells.get(id)!==cls)play26(document.querySelector('.calendar10 [data-id="'+id+'"]'),[{transform:"scale(.86)"},{transform:"scale(1.06)",offset:.55},{transform:"none"}],240)
  }
  if(before.dag&&before.day!==now.day)glij31(before.dag,document.querySelector("#strip15 [aria-pressed=true]"));
- if(was29.tab!==null&&!draai37)news29(seen29,was29,now,before);
+ if(was29.tab!==null)news29(seen29,was29,now,before);
  if(tab==="home"&&!focusMatch)ringen42(flight26?flight26.day||now.day:"");
  last26=now;prepare26()
 }
@@ -40,10 +40,9 @@ function renderStap5(){const r=renderStap4.apply(this,arguments);if(!faceAsked28
 
 function render(){
  if(loaded&&personal()&&tab==="me"){haalOuder().catch(()=>{});if(["activity","feed"].includes(profilePage))volgActiviteit()}
- echt36();kijk37();const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}na36();na37();antwoord41();na47();na46();na45();return r}
+ echt36();kijk37();const r=renderStap5.apply(this,arguments);houdSchermAan();bewaarStraks();if(loaded&&!booting30){if(!calm26()&&!intro29)open29();}na36();na37();antwoord41();na47();na46();na45();na48();return r}
 
-function renderBase21(){if(!loaded)return;if(booting30&&!startupError&&root)return;const open47=focusMatch||naast47();if(!open47){edit13="";keep13=""}else if(edit13){const b=matches[open47]&&by13(open47,+edit13.slice(-1));if(!b||stamp13(b)!==draftStamp13){edit13="";pick13=-1}}setTimeout(tick13,0);const nav=$("nav"),view=$("view"),top=$("topactions"),ident=$("identity"),mode=$("mode"),headstatus=$("headstatus");nav.innerHTML=[["home","⌂","Home"],["planning","▦","Planning"],["costs","€","Kosten"]].map(([id,s,n])=>`<button class="${tab===id?"active":""}" data-action="tab" data-id="${id}"><span class="symbol" aria-hidden="true">${icon13(id)}</span>${n}</button>`).join("")+meer47();
- nav.style?.setProperty("--tab34",String(["home","planning","costs"].indexOf(tab)));
+function renderBase21(){if(!loaded)return;if(booting30&&!startupError&&root)return;const open47=focusMatch||naast47();if(!open47){edit13="";keep13=""}else if(edit13){const b=matches[open47]&&by13(open47,+edit13.slice(-1));if(!b||stamp13(b)!==draftStamp13){edit13="";pick13=-1}}setTimeout(tick13,0);const nav=$("nav"),view=$("view"),top=$("topactions"),ident=$("identity"),mode=$("mode"),headstatus=$("headstatus");nav.innerHTML=[["home","⌂","Home"],["planning","▦","Planning"],["costs","€","Kosten"]].map(([id,s,n])=>(id==="costs"&&personal()&&active()?'<button class="'+(wedstrijden48()?"active":"")+'" data-action="profile" data-id="games"><span class="symbol" aria-hidden="true">'+ic28("ball",24)+'</span>Wedstrijden</button>':"")+`<button class="${tab===id?"active":""}" data-action="tab" data-id="${id}"><span class="symbol" aria-hidden="true">${icon13(id)}</span>${n}</button>`).join("")+meer47();
  const pending32=voorlopig36?"":waiting32()
  if(pending32){
   ident.innerHTML="";nav.innerHTML="";mode.textContent="";if(top)top.innerHTML=""
@@ -51,7 +50,7 @@ function renderBase21(){if(!loaded)return;if(booting30&&!startupError&&root)retu
   view.innerHTML='<section class="panel" role="status"><h3>'+E(pending32)+'</h3><p class="muted">'+(loadFailure32?'Controleer je verbinding en probeer het opnieuw. Blijft dit gebeuren? Vraag de beheerder om de toegangsrechten te controleren.':'Dit duurt wat langer dan normaal. Je hoeft je naam niet opnieuw in te vullen.')+'</p>'+B("Opnieuw laden","reload","", "outline")+'</section>'
   return
  }
- if(top)top.innerHTML=(personal()?`<button class="headericon101 bell101 ${tab==="me"&&profilePage==="feed"?"current101":""}" data-action="profile" data-id="feed" aria-label="Meldingen" title="Meldingen"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>${Object.values(feed).some(n=>!n.read)?'<span class="dot101"></span>':""}</button><button class="headeravatar101 ${tab==="me"&&profilePage!=="feed"?"current101":""}" data-action="tab" data-id="me" aria-label="Mijn profiel" title="Mijn profiel">${photo131(uid)?'<img alt="" src="'+E(photo131(uid))+'">':E((me()?.name||authUser?.displayName||"Ik").trim().slice(0,2).toUpperCase())}</button>`:B("Aanmelden","signin"));
+ if(top)top.innerHTML=(personal()?`<button class="headericon101 bell101 ${tab==="me"&&profilePage==="feed"?"current101":""}" data-action="profile" data-id="feed" aria-label="Meldingen" title="Meldingen"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>${Object.values(feed).some(n=>!n.read)?'<span class="dot101"></span>':""}</button><button class="headeravatar101 ${tab==="me"&&profilePage!=="feed"&&!wedstrijden48()?"current101":""}" data-action="tab" data-id="me" aria-label="Mijn profiel" title="Mijn profiel">${photo131(uid)?'<img alt="" src="'+E(photo131(uid))+'">':E((me()?.name||authUser?.displayName||"Ik").trim().slice(0,2).toUpperCase())}</button>`:B("Aanmelden","signin"));
  if(!root&&startupError){mode.textContent="PadelMaten "+VERSIE;ident.innerHTML="";view.innerHTML='<section class="panel"><h2>De planning kon niet laden</h2><p>'+E(startupError)+'</p>'+B("Opnieuw proberen","reload")+'</section>';return}
  if(!root){mode.textContent="PadelMaten "+VERSIE+" · installatie";ident.innerHTML="";view.innerHTML=`<section class="panel"><h2>Groep nog niet geactiveerd</h2><p>De beheerder moet in Firebase eerst de groep koppelen. Gebruik dit apparaat-ID voor de installatie:</p><div class="kbd">${E(uid||"Nog geen apparaat-ID beschikbaar")}</div>${B("Kopieer apparaat-ID","uid","","outline")}<p class="muted">${E(startupError||"Maak de groepsinstellingen aan, vernieuw daarna de pagina.")}</p>${B("Opnieuw laden","reload","","outline")}</section>`;return}
  if(headstatus)headstatus.textContent=online&&personal()&&mirrorError?"Synchronisatie controleren":"";

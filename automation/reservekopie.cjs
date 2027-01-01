@@ -4,7 +4,7 @@
 const {gzipSync,gunzipSync}=require("node:zlib"),{createHash}=require("node:crypto");
 const MAP="reservekopie",BEWAAR=14,DEEL=700000;
 /* tijdelijke dingen en wat de robot zelf weer maakt */
-const NIET=new Set([MAP,"notificationOutbox24","notificationState","notificationFeed","notificationRequests","push","courtChecks","courtAccess16","radarResults23","radarRequests23","automationStatus","publicPlayers","publicMatches","courtReports","slots20","fouten","tellers"]);
+const NIET=new Set([MAP,"notificationOutbox24","notificationState","notificationFeed","notificationRequests","push","courtChecks","courtAccess16","radarResults23","radarRequests23","automationStatus","publicPlayers","publicMatches","courtReports","slots20","fouten","tellers","online48","seintjes48","codes48"]);
 /* deze verzameling heeft per speler een eigen laag eronder */
 const DIEP={prefs20:"settings"};
 

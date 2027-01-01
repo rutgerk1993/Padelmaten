@@ -14,7 +14,7 @@ function meer47(){
  if(!active())return "";
  const nieuw=Object.values(feed).filter(f=>!f.read).length,foto=photo131(uid);
  return radar+knop(tab==="me"&&profilePage==="feed","profile","feed",ic28("bell",24),"Meldingen",nieuw?'<em aria-label="'+nieuw+' ongelezen">'+(nieuw>9?"9+":nieuw)+'</em>':"")+
- knop(tab==="me"&&profilePage!=="feed","tab","me",foto?'<img src="'+E(foto)+'" alt="">':'<i>'+E((nameOf(uid)||"Ik").trim().slice(0,1).toUpperCase())+'</i>','<span class="wie47"><b>'+E(nameOf(uid))+'</b><small>'+E(naam39(uid,profile29(uid)).naam)+'</small></span>',"","ik47")
+ knop(tab==="me"&&profilePage!=="feed"&&!wedstrijden48(),"tab","me",foto?'<img src="'+E(foto)+'" alt="">':'<i>'+E((nameOf(uid)||"Ik").trim().slice(0,1).toUpperCase())+'</i>','<span class="wie47"><b>'+E(nameOf(uid))+'</b><small>'+E(naam39(uid,profile29(uid)).naam)+'</small></span>',"","ik47")
 }
 
 /* in de kalender staat per dag wie er meedoet */

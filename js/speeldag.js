@@ -10,8 +10,8 @@ function kaart44(m,units,o){
  const r=roster(m),n=r.players.length,cap=seatCount24(m),t=spec25(m,1),plek=place20(m),g=m.guests25?.[uid],knop=(icon,naam,a,id=m.id)=>'<button data-action="'+a+'" data-id="'+E(id)+'"'+(a==="find11"?' aria-label="Baan zoeken"':"")+'>'+ic28(icon)+naam+'</button>';
  const knoppen=[o.delen&&knop("up","Delen","share"),o.zoek&&knop("find","Zoeken","find11"),o.gast&&knop("plus","Gast","guest25"),o.tijd&&knop("clock","Starttijd","time25",m.id+"|1"),o.praat&&praatKnop43(m)].filter(Boolean),
   gast=g&&!o.over?'<p class="gast44"><span><b>Jouw gast</b> · '+E(g.name)+'</span>'+B("Verwijderen","removeGuest25",m.id,"text28")+'</p>':"";
- return '<section class="tkt28 open44"><div class="top28"><img src="'+IMG26.paars+'" alt="" decoding="sync"><small>'+E(o.kop)+'</small><p><b>'+n+'<u>/'+cap+'</u></b></p><h3>'+E(plek==="Locatie volgt"?"Plek volgt":plek)+'</h3><em>'+E(t.time==="18:00–20:00"?"Tussen 18:00 en 20:00":"Om "+t.time)+'</em>'+units.map(b=>wie43(b,m,o.geheim)).join("")+'</div><div class="low28">'+
-  (o.tekst?'<p class="tekst44">'+E(o.tekst)+'</p>':"")+o.main+(o.geheim?B("Bekijk de teams","baan37",m.id,"rand44 baan37"):"")+(o.lock||"")+
+ return '<section class="tkt28 open44"><div class="top28"><img src="'+IMG26.paars+'" alt="" decoding="sync"><small>'+E(o.kop)+'</small><p><b>'+n+'<u>/'+cap+'</u></b></p><h3>'+E(plek==="Locatie volgt"?"Plek volgt":plek)+'</h3><em>'+E(t.time==="18:00–20:00"?"Tussen 18:00 en 20:00":"Om "+t.time)+'</em>'+units.map(b=>wie43(b,m)).join("")+'</div><div class="low28">'+
+  (o.tekst?'<p class="tekst44">'+E(o.tekst)+'</p>':"")+o.main+(o.lock||"")+
   (knoppen.length?'<div class="acts28" style="--n:'+knoppen.length+'">'+knoppen.join("")+'</div>':"")+(o.praat&&keep13===m.id?praat43(m):"")+
   (gast||o.wacht?'<div class="extra28">'+gast+o.wacht+'</div>':"")+o.af+'</div></section>'
 }
@@ -33,9 +33,9 @@ function fullMatchCard(m){
  const af=own&&!over&&!begun?B(wait?"Van de reservelijst af":"Afmelden","join",m.id,"af43 off28"):"",onder={praat:own&&!over,wacht:extra||over?"":reserveList25(r),af};
  return '<article class="card detailCard25 day28 '+(booked?"booked28":"")+'">'+progress25(m,r).replace(/<p class="when26">.*?<\/p>/,"")+
  (booked?units.filter(b=>b.booker).map((b,i,a)=>ticket28(b,m,i===Math.max(0,a.findIndex(x=>x.players.some(p=>p.key===uid)))?onder:null)).join("")+(hint||wacht?'<p class="hint28">'+E(hint)+wacht+'</p>':"")+main:
-  kaart44(m,units,{...onder,over,kop,tekst:own||left>0?hint:"",main,lock,geheim:!!mijnVier37(m)&&geheim37(m),delen:!over&&!wa,zoek:!over,gast:own&&!over&&!m.guests25?.[uid],tijd:inFour&&!over})+(wacht?'<p class="hint28">'+wacht+'</p>':""))+swap+
+  kaart44(m,units,{...onder,over,kop,tekst:own||left>0?hint:"",main,lock,delen:!over&&!wa,zoek:!over,gast:own&&!over&&!m.guests25?.[uid],tijd:inFour&&!over})+(wacht?'<p class="hint28">'+wacht+'</p>':""))+swap+
  (extra?'<div class="second28"><b>Genoeg spelers voor een tweede baan</b><small>'+E(names26(r.confirmedWait.slice(0,4).map(p=>p.name)))+' staan reserve.</small>'+(booked&&canBook(m,2)?B("Tweede baan boeken","book",m.id+"|2","main28"):"")+'</div>':"")+
- (urgency(m)?'<p class="flag">Let op: gratis annuleren kan bijna niet meer.</p>':"")+(booked?lock:"")+
+ (urgency(m)&&units.some(magBaan48)?'<p class="flag">Let op: gratis annuleren kan bijna niet meer.</p>':"")+(booked?lock:"")+
  (admin()?'<details class="admin28"><summary>Beheer</summary>'+(m.legacy||[]).map((n,i)=>B("Oude inschrijving · "+n+" ×","legacyremove",m.id+"|legacy|"+i,"outline")).join("")+(m.legacyWait||[]).map((n,i)=>B("Oude reserve · "+n+" ×","legacyremove",m.id+"|legacyWait|"+i,"outline")).join("")+B("Speelavond verwijderen","cancel",m.id,"danger")+'</details>':"")+'</article>'
 }
 
@@ -81,7 +81,7 @@ function courtScene25(cells){return '<div class="courtScene25 top29" role="group
 function vrij31(){return '<span class="avatar empty space131 vrij31" role="img" aria-label="Vrije plek"><img src="'+IMG26.ball+'" alt=""></span>'}
 
 function court13(b,m,guest=false,actions=""){
- const key=id13(m.id,b.n),edit=edit13===key,ids=guest?keys13(b):edit?draft13:volgorde37(b),t=teams13[key],ok=can13(m,b)&&!valid16(b,sessions16[key])&&b.players.length===4&&!b.players.some(p=>p.old||p.guest),score=!guest&&t?.score&&JSON.stringify(ids)===JSON.stringify(t.players)&&!edit?t.score:"";
+ const key=id13(m.id,b.n),edit=edit13===key,ids=guest?keys13(b):edit?draft13:viewOrder13(b),t=teams13[key],ok=can13(m,b)&&!valid16(b,sessions16[key])&&b.players.length===4&&!b.players.some(p=>p.old||p.guest),score=!guest&&t?.score&&JSON.stringify(ids)===JSON.stringify(t.players)&&!edit?t.score:"";
  const cells=Array.from({length:b.seats},(_,i)=>{
  const u=ids[i],p=b.players.find(p=>p.key===u),label=p?.name||"Vrije plek",action=edit?"swap13":p?(guest||p.old?"":p.guest?"guestInfo25":"who13"):guest?"signin":m.signups?.[uid]?"":"join";
  return `<button class="seat13 ${edit&&pick13===i?"picked13":""}" data-seat-who="${E(p?.key||"")}" aria-label="${E(label)}" title="${E(label)}" ${edit?'draggable="true"':""} ${action?'data-action="'+action+'" data-id="'+E(edit?i:p?u:m.id)+'"':"disabled"}>${p?avatarMarkup(guest?{}:people[u]||{},label):vrij31()}<span class="tag13">${E(label)}${p?.guest?" · Gast":""}</span></button>`});

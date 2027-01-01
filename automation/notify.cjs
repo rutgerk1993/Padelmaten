@@ -186,7 +186,7 @@ async function ronde({db,messaging,FieldValue,env,plek,adres=""}){
   else if(kind==="payments")target.searchParams.set("open","kosten");
   else if(kind==="vast")target.searchParams.set("open","week45");
   else if(kind==="beheer")target.searchParams.set("open","leden45");
-  else if(ref.id==="weekly")target.searchParams.set("open","planning");
+  else if(["weekly","herinner48"].includes(ref.id))target.searchParams.set("open","planning");
   else if(item){target.searchParams.set("dag",item.date);target.searchParams.set("wedstrijd",ref.id)}
   if(item&&kind!=="test"&&kind!=="payments")recipients=recipients.filter(u=>!prefs.get(u)?.mine||item.signups?.[u]||item.maybeSignups?.[u]||item.booker===u||item.second?.booker===u);
   const users=[...new Set(recipients)].filter(u=>active.includes(u)&&(kind==="test"||people[u].notifications?.[kind]!==false));if(!users.length)return;
@@ -362,6 +362,8 @@ async function ronde({db,messaging,FieldValue,env,plek,adres=""}){
 
  }
  for(const doc of requests.docs){const u=doc.id,t=stamp(doc.data().requestedAt);if(active.includes(u)&&t&&now.getTime()-t<7*86400000)await sendEvent(root.collection("notificationState").doc("test"),"test|"+u+"|"+t,[u],"🎾 PadelMaten testmelding","De meldingsdienst heeft je aanvraag verwerkt.","test")}
+ /* de beheerder vraagt iemand zijn planning in te vullen; 's nachts blijft het een dag liggen */
+ for(const doc of (await root.collection("seintjes48").get()).docs){const u=doc.id,t=stamp(doc.data().at);if(active.includes(u)&&t&&now.getTime()-t<24*3600000)await sendEvent(root.collection("notificationState").doc("herinner48"),"herinner48|"+u+"|"+t,[u],"🎾 Vul je planning in","Vergeet je planning niet in te vullen. Op welke dagen kun je spelen?","reminders")}
  /* de beheerder hoort het als iemand wil meedoen of is gestopt */
  if(active.includes(settings.adminUid)){
   const ref=root.collection("notificationState").doc("leden"),baas=[settings.adminUid];
